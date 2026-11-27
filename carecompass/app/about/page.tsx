@@ -32,7 +32,7 @@ export default function AboutPage() {
   if (!mounted) return null;
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-white via-blue-50/20 to-indigo-50/10 dark:from-[#020617] dark:via-[#050b18] dark:to-[#020814] text-gray-900 dark:text-gray-100 selection:bg-blue-500/20">
+    <div className="min-h-screen text-gray-900 dark:text-gray-100 selection:bg-blue-500/20">
       
       {/* ─── NAVIGATION ─── */}
       <nav className="fixed top-0 w-full z-50 border-b border-white/60 dark:border-white/[0.08] backdrop-blur-[40px] bg-white/40 dark:bg-[#030712]/30 px-4 md:px-6 py-4">
