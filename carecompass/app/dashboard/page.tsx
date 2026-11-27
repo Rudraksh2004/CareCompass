@@ -6,25 +6,24 @@ import { useAuth } from "@/context/AuthContext";
 import { getUserReminders } from "@/services/reminderService";
 import { getHealthLogs } from "@/services/healthService";
 import { getEmergencyProfile } from "@/services/emergencyService";
-import { 
-  Activity, 
-  AlertCircle, 
-  Clock, 
-  FileText, 
-  MessageSquare, 
-  Pill, 
-  Sparkles, 
-  TrendingUp, 
-  ShieldCheck,
-  Zap,
-  Microscope,
-  Box,
-  ChevronRight,
-  Stethoscope,
+import {
+  Activity,
+  AlertCircle,
+  ArrowUpRight,
   Bot,
-  User as UserIcon,
+  Brain,
+  CheckCircle2,
+  Clock,
+  FileText,
   HeartPulse,
-  Brain
+  LineChart,
+  MessageSquare,
+  Microscope,
+  Pill,
+  Plus,
+  ShieldCheck,
+  Sparkles,
+  Stethoscope,
 } from "lucide-react";
 
 interface Reminder {
@@ -35,6 +34,18 @@ interface Reminder {
   takenTimes?: string[];
 }
 
+interface HealthLog {
+  id?: string;
+  type: string;
+  value: string;
+}
+
+interface EmergencyProfile {
+  bloodGroup?: string;
+  allergies?: string;
+  emergencyContact?: string;
+}
+
 const getTodayKey = () => {
   const now = new Date();
   const year = now.getFullYear();
@@ -43,27 +54,152 @@ const getTodayKey = () => {
   return `${year}-${month}-${day}`;
 };
 
+const getGreeting = () => {
+  const hour = new Date().getHours();
+  if (hour < 12) return "Good morning";
+  if (hour < 17) return "Good afternoon";
+  return "Good evening";
+};
+
+const MODULE_ACCENTS = {
+  blue: {
+    glow: "from-blue-500/10 via-sky-500/5 to-transparent",
+    iconBg: "bg-blue-500/10 dark:bg-blue-500/15 ring-1 ring-blue-500/20",
+    iconText: "text-blue-600 dark:text-blue-400",
+    hoverBorder: "hover:border-blue-500/30 dark:hover:border-blue-400/30",
+    badge: "text-blue-600 dark:text-blue-400 bg-blue-500/10",
+  },
+  indigo: {
+    glow: "from-indigo-500/10 via-violet-500/5 to-transparent",
+    iconBg: "bg-indigo-500/10 dark:bg-indigo-500/15 ring-1 ring-indigo-500/20",
+    iconText: "text-indigo-600 dark:text-indigo-400",
+    hoverBorder: "hover:border-indigo-500/30 dark:hover:border-indigo-400/30",
+    badge: "text-indigo-600 dark:text-indigo-400 bg-indigo-500/10",
+  },
+  emerald: {
+    glow: "from-emerald-500/10 via-teal-500/5 to-transparent",
+    iconBg: "bg-emerald-500/10 dark:bg-emerald-500/15 ring-1 ring-emerald-500/20",
+    iconText: "text-emerald-600 dark:text-emerald-400",
+    hoverBorder: "hover:border-emerald-500/30 dark:hover:border-emerald-400/30",
+    badge: "text-emerald-600 dark:text-emerald-400 bg-emerald-500/10",
+  },
+  violet: {
+    glow: "from-violet-500/10 via-purple-500/5 to-transparent",
+    iconBg: "bg-violet-500/10 dark:bg-violet-500/15 ring-1 ring-violet-500/20",
+    iconText: "text-violet-600 dark:text-violet-400",
+    hoverBorder: "hover:border-violet-500/30 dark:hover:border-violet-400/30",
+    badge: "text-violet-600 dark:text-violet-400 bg-violet-500/10",
+  },
+  rose: {
+    glow: "from-rose-500/10 via-pink-500/5 to-transparent",
+    iconBg: "bg-rose-500/10 dark:bg-rose-500/15 ring-1 ring-rose-500/20",
+    iconText: "text-rose-600 dark:text-rose-400",
+    hoverBorder: "hover:border-rose-500/30 dark:hover:border-rose-400/30",
+    badge: "text-rose-600 dark:text-rose-400 bg-rose-500/10",
+  },
+  amber: {
+    glow: "from-amber-500/10 via-orange-500/5 to-transparent",
+    iconBg: "bg-amber-500/10 dark:bg-amber-500/15 ring-1 ring-amber-500/20",
+    iconText: "text-amber-600 dark:text-amber-400",
+    hoverBorder: "hover:border-amber-500/30 dark:hover:border-amber-400/30",
+    badge: "text-amber-600 dark:text-amber-400 bg-amber-500/10",
+  },
+} as const;
+
+type AccentKey = keyof typeof MODULE_ACCENTS;
+
+const DIAGNOSTIC_MODULES: {
+  icon: React.ReactNode;
+  title: string;
+  tag: string;
+  desc: string;
+  route: string;
+  accent: AccentKey;
+}[] = [
+  {
+    icon: <FileText className="w-5 h-5" />,
+    title: "Report Explainer",
+    tag: "Lab AI",
+    desc: "Translate complex lab panels and radiology reports into clear insights.",
+    route: "/dashboard/report",
+    accent: "blue",
+  },
+  {
+    icon: <Stethoscope className="w-5 h-5" />,
+    title: "Disease Predictor",
+    tag: "Synthesis",
+    desc: "Evaluate symptom patterns with hybrid bio-marker risk modeling.",
+    route: "/dashboard/disease-predictor",
+    accent: "indigo",
+  },
+  {
+    icon: <Pill className="w-5 h-5" />,
+    title: "Prescription Sync",
+    tag: "Rx Scan",
+    desc: "Digitize handwritten prescriptions into structured dosage schedules.",
+    route: "/dashboard/prescription",
+    accent: "emerald",
+  },
+  {
+    icon: <MessageSquare className="w-5 h-5" />,
+    title: "Virtual Consultation",
+    tag: "24/7 Chat",
+    desc: "Conversational clinical guidance tailored to your health context.",
+    route: "/dashboard/chat",
+    accent: "violet",
+  },
+  {
+    icon: <Clock className="w-5 h-5" />,
+    title: "Medicine Tracker",
+    tag: "Adherence",
+    desc: "Track daily doses, streak consistency, and timely reminders.",
+    route: "/dashboard/reminders",
+    accent: "rose",
+  },
+  {
+    icon: <Microscope className="w-5 h-5" />,
+    title: "Bio-Catalog",
+    tag: "Pharmacology",
+    desc: "Explore medication interactions, compositions, and safety notes.",
+    route: "/dashboard/medicine",
+    accent: "amber",
+  },
+];
+
 export default function DashboardPage() {
   const { user } = useAuth();
 
   const [reminderCount, setReminderCount] = useState(0);
-  const [healthActive, setHealthActive] = useState(false);
+  const [latestWeight, setLatestWeight] = useState<string | null>(null);
+  const [healthLogCount, setHealthLogCount] = useState(0);
   const [reminders, setReminders] = useState<Reminder[]>([]);
-  const [emergencyProfile, setEmergencyProfile] = useState<any>(null);
+  const [emergencyProfile, setEmergencyProfile] = useState<EmergencyProfile | null>(null);
+  const [dataLoading, setDataLoading] = useState(true);
 
   useEffect(() => {
     const loadData = async () => {
       if (!user) return;
+      setDataLoading(true);
       try {
-        const reminderData = await getUserReminders(user.uid);
-        setReminders(reminderData as Reminder[]);
-        setReminderCount(reminderData?.length || 0);
-        const logs = await getHealthLogs(user.uid, "weight");
-        setHealthActive((logs?.length || 0) > 0);
-        const emergency = await getEmergencyProfile(user.uid);
-        setEmergencyProfile(emergency);
+        const [reminderData, logs, emergency] = await Promise.all([
+          getUserReminders(user.uid),
+          getHealthLogs(user.uid, "weight"),
+          getEmergencyProfile(user.uid),
+        ]);
+
+        const typedReminders = (reminderData || []) as Reminder[];
+        setReminders(typedReminders);
+        setReminderCount(typedReminders.length);
+
+        const typedLogs = (logs || []) as HealthLog[];
+        setHealthLogCount(typedLogs.length);
+        setLatestWeight(typedLogs.length > 0 ? typedLogs[0].value : null);
+
+        setEmergencyProfile((emergency as EmergencyProfile) || null);
       } catch (err) {
         console.error("Dashboard load error:", err);
+      } finally {
+        setDataLoading(false);
       }
     };
     loadData();
@@ -79,143 +215,491 @@ export default function DashboardPage() {
       totalDoses += times.length;
       takenToday += takenTimes.filter((t) => t.startsWith(today)).length;
     });
-    return { 
-      totalDoses, 
-      takenToday, 
-      progressPercent: totalDoses === 0 ? 0 : Math.round((takenToday / totalDoses) * 100) 
-    };
+    const progressPercent =
+      totalDoses === 0 ? 0 : Math.min(100, Math.round((takenToday / totalDoses) * 100));
+    return { totalDoses, takenToday, progressPercent };
   }, [reminders]);
 
+  const displayName = useMemo(() => {
+    if (user?.displayName) return user.displayName.split(" ")[0];
+    if (user?.email) {
+      const prefix = user.email.split("@")[0];
+      return prefix.charAt(0).toUpperCase() + prefix.slice(1);
+    }
+    return "Explorer";
+  }, [user]);
+
   const secureUID = user?.uid ? user.uid.slice(0, 12).toUpperCase() : "SECURE-ID";
+  const todayLabel = new Date().toLocaleDateString("en-US", {
+    weekday: "short",
+    month: "short",
+    day: "numeric",
+  });
+
+  // Circular progress ring math
+  const ringRadius = 22;
+  const ringCircumference = 2 * Math.PI * ringRadius;
+  const ringOffset =
+    ringCircumference - (adherenceData.progressPercent / 100) * ringCircumference;
 
   return (
-    <div className="max-w-7xl mx-auto space-y-10 pb-20">
-      {/* 🔮 ULTRA-PREMIUM DASHBOARD HEADER (Consistent with other pages) */}
-      <div className="relative group overflow-hidden rounded-[2rem] md:rounded-[2.5rem] border border-white/80 dark:border-white/[0.05] bg-white/[0.4] dark:bg-[#030712]/40 backdrop-blur-[60px] p-6 md:p-10 transition-all duration-700 hover:shadow-2xl">
-        <div className="absolute top-0 right-0 w-96 h-96 bg-blue-500/10 blur-[100px] -mr-48 -mt-48 transition-all group-hover:bg-blue-500/20" />
-        <div className="absolute bottom-0 left-0 w-80 h-80 bg-emerald-500/10 blur-[100px] -ml-40 -mb-40" />
+    <div className="max-w-7xl mx-auto space-y-8 pb-20">
+      {/* ─── HERO COMMAND BANNER ─── */}
+      <section className="relative overflow-hidden rounded-[2rem] md:rounded-[2.5rem] border border-white/80 dark:border-white/[0.08] bg-white/60 dark:bg-[#080f1e]/70 backdrop-blur-2xl p-6 sm:p-8 md:p-10 shadow-[0_20px_60px_-20px_rgba(15,23,42,0.12)] dark:shadow-[0_24px_70px_-20px_rgba(0,0,0,0.65)]">
+        {/* Ambient corner glows */}
+        <div className="pointer-events-none absolute -top-24 -right-24 w-80 h-80 rounded-full bg-gradient-to-br from-blue-500/20 via-indigo-500/10 to-transparent blur-3xl" />
+        <div className="pointer-events-none absolute -bottom-24 -left-24 w-72 h-72 rounded-full bg-gradient-to-tr from-emerald-500/15 via-teal-500/10 to-transparent blur-3xl" />
 
-        <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6 md:gap-8">
-          <div className="space-y-4">
-            <div className="flex items-center gap-3">
-              <div className="p-2 md:p-3 rounded-2xl bg-indigo-600/10 dark:bg-indigo-600/20 text-indigo-600 dark:text-indigo-400">
-                <Sparkles className="w-6 h-6 md:w-8 md:h-8" strokeWidth={2.5} />
-              </div>
-              <h1 className="text-3xl md:text-5xl font-black tracking-tight bg-gradient-to-r from-gray-900 via-gray-700 to-gray-500 dark:from-white dark:via-gray-300 dark:to-gray-500 bg-clip-text text-transparent">
-                Command Center
-              </h1>
+        <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-8">
+          <div className="space-y-4 max-w-2xl">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-700 dark:text-emerald-300 text-[11px] font-bold tracking-wide">
+                <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+                Clinical Core Online
+              </span>
+              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-900/5 dark:bg-white/[0.06] text-slate-600 dark:text-slate-300 text-[11px] font-semibold">
+                {todayLabel}
+              </span>
             </div>
-            <p className="text-gray-700 dark:text-gray-400 font-bold max-w-xl text-base md:text-lg leading-relaxed">
-              Synthesizing high-fidelity anatomical diagnostics and real-time biological data for your holistic health overview.
+
+            <div className="flex items-start sm:items-center gap-3.5">
+              <div className="hidden sm:flex w-12 h-12 rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white items-center justify-center shadow-lg shadow-blue-600/25 shrink-0">
+                <Sparkles className="w-6 h-6" />
+              </div>
+              <div>
+                <h1 className="text-2xl sm:text-4xl font-black tracking-tight text-slate-900 dark:text-white">
+                  {getGreeting()},{" "}
+                  <span className="bg-gradient-to-r from-blue-600 via-indigo-600 to-emerald-500 dark:from-blue-400 dark:via-indigo-400 dark:to-emerald-400 bg-clip-text text-transparent">
+                    {displayName}
+                  </span>
+                </h1>
+                <p className="text-sm sm:text-base text-slate-600 dark:text-slate-400 font-medium mt-1 leading-relaxed">
+                  Your unified health command center — monitor medication adherence, vitals, and AI diagnostics in one place.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          {/* Right side: Quick Actions + Core ID */}
+          <div className="flex flex-col sm:flex-row lg:flex-col xl:flex-row items-stretch sm:items-center gap-3 shrink-0">
+            <div className="px-5 py-3.5 rounded-2xl bg-white/70 dark:bg-white/[0.04] border border-slate-200/80 dark:border-white/[0.08] backdrop-blur-md">
+              <p className="text-[10px] font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400">
+                Secure Core ID
+              </p>
+              <div className="flex items-center gap-2 mt-1">
+                <ShieldCheck className="w-4 h-4 text-emerald-500" />
+                <span className="text-xs font-mono font-bold text-slate-800 dark:text-slate-200 tracking-wider">
+                  {secureUID}
+                </span>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2.5">
+              <Link
+                href="/dashboard/chat"
+                className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-2xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 font-bold text-xs sm:text-sm shadow-lg shadow-slate-900/15 dark:shadow-white/10 hover:opacity-90 hover:-translate-y-0.5 transition-all"
+              >
+                <Bot className="w-4 h-4" />
+                Ask AI
+              </Link>
+              <Link
+                href="/dashboard/health"
+                className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-2xl bg-white/80 dark:bg-white/[0.06] border border-slate-200/80 dark:border-white/[0.1] text-slate-800 dark:text-white font-bold text-xs sm:text-sm hover:bg-white dark:hover:bg-white/[0.1] hover:-translate-y-0.5 transition-all"
+              >
+                <LineChart className="w-4 h-4 text-blue-600 dark:text-blue-400" />
+                Log Vitals
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ─── KPI METRIC BENTO ROW ─── */}
+      <section className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5">
+        {/* 1. Adherence Ring */}
+        <Link
+          href="/dashboard/reminders"
+          className="group relative overflow-hidden rounded-3xl border border-white/80 dark:border-white/[0.08] bg-white/60 dark:bg-[#080f1e]/65 backdrop-blur-xl p-6 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:border-emerald-500/30"
+        >
+          <div className="flex items-center justify-between mb-4">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              Today&apos;s Adherence
+            </span>
+            <ArrowUpRight className="w-4 h-4 text-slate-400 group-hover:text-emerald-500 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+          </div>
+          <div className="flex items-center justify-between gap-4">
+            <div>
+              <div className="text-3xl font-black tracking-tight text-slate-900 dark:text-white">
+                {dataLoading ? "—" : `${adherenceData.progressPercent}%`}
+              </div>
+              <p className="text-xs font-medium text-slate-500 dark:text-slate-400 mt-1">
+                {adherenceData.totalDoses === 0
+                  ? "No doses scheduled"
+                  : `${adherenceData.takenToday} of ${adherenceData.totalDoses} doses taken`}
+              </p>
+            </div>
+            <div className="relative w-14 h-14 flex items-center justify-center shrink-0">
+              <svg className="w-14 h-14 -rotate-90" viewBox="0 0 56 56">
+                <circle
+                  cx="28"
+                  cy="28"
+                  r={ringRadius}
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="5"
+                  className="text-slate-200/80 dark:text-white/[0.08]"
+                />
+                <circle
+                  cx="28"
+                  cy="28"
+                  r={ringRadius}
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="5"
+                  strokeLinecap="round"
+                  strokeDasharray={ringCircumference}
+                  strokeDashoffset={ringOffset}
+                  className="text-emerald-500 transition-all duration-700"
+                />
+              </svg>
+              <CheckCircle2 className="w-4 h-4 text-emerald-500 absolute" />
+            </div>
+          </div>
+        </Link>
+
+        {/* 2. Active Reminders */}
+        <Link
+          href="/dashboard/reminders"
+          className="group relative overflow-hidden rounded-3xl border border-white/80 dark:border-white/[0.08] bg-white/60 dark:bg-[#080f1e]/65 backdrop-blur-xl p-6 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:border-blue-500/30"
+        >
+          <div className="flex items-center justify-between mb-4">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              Active Reminders
+            </span>
+            <div className="w-9 h-9 rounded-xl bg-blue-500/10 ring-1 ring-blue-500/20 flex items-center justify-center text-blue-600 dark:text-blue-400">
+              <Clock className="w-4 h-4" />
+            </div>
+          </div>
+          <div className="text-3xl font-black tracking-tight text-slate-900 dark:text-white">
+            {dataLoading ? "—" : reminderCount}
+          </div>
+          <p className="text-xs font-medium text-slate-500 dark:text-slate-400 mt-1">
+            {reminderCount === 1 ? "Medication schedule active" : "Medication schedules active"}
+          </p>
+        </Link>
+
+        {/* 3. Health Vitals */}
+        <Link
+          href="/dashboard/health"
+          className="group relative overflow-hidden rounded-3xl border border-white/80 dark:border-white/[0.08] bg-white/60 dark:bg-[#080f1e]/65 backdrop-blur-xl p-6 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:border-indigo-500/30"
+        >
+          <div className="flex items-center justify-between mb-4">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              Latest Weight Log
+            </span>
+            <div className="w-9 h-9 rounded-xl bg-indigo-500/10 ring-1 ring-indigo-500/20 flex items-center justify-center text-indigo-600 dark:text-indigo-400">
+              <Activity className="w-4 h-4" />
+            </div>
+          </div>
+          <div className="text-3xl font-black tracking-tight text-slate-900 dark:text-white">
+            {dataLoading ? "—" : latestWeight ? `${latestWeight} kg` : "Not logged"}
+          </div>
+          <p className="text-xs font-medium text-slate-500 dark:text-slate-400 mt-1">
+            {healthLogCount > 0
+              ? `${healthLogCount} recorded biometric ${healthLogCount === 1 ? "entry" : "entries"}`
+              : "Tap to record your first vital"}
+          </p>
+        </Link>
+
+        {/* 4. AI Predictor Hub */}
+        <Link
+          href="/dashboard/disease-predictor"
+          className="group relative overflow-hidden rounded-3xl border border-white/80 dark:border-white/[0.08] bg-white/60 dark:bg-[#080f1e]/65 backdrop-blur-xl p-6 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:border-violet-500/30"
+        >
+          <div className="flex items-center justify-between mb-4">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              Diagnostic Engine
+            </span>
+            <div className="w-9 h-9 rounded-xl bg-violet-500/10 ring-1 ring-violet-500/20 flex items-center justify-center text-violet-600 dark:text-violet-400">
+              <Brain className="w-4 h-4" />
+            </div>
+          </div>
+          <div className="flex items-center gap-2.5">
+            <span className="text-2xl sm:text-3xl font-black tracking-tight text-slate-900 dark:text-white">
+              Operational
+            </span>
+            <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 shadow-[0_0_10px_rgba(16,185,129,0.7)]" />
+          </div>
+          <p className="text-xs font-medium text-slate-500 dark:text-slate-400 mt-1">
+            Hybrid symptom &amp; bio-marker AI ready
+          </p>
+        </Link>
+      </section>
+
+      {/* ─── SPOTLIGHT PROTOCOL NODES ─── */}
+      <section className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        {/* AI Disease Predictor */}
+        <div className="relative group overflow-hidden rounded-[2rem] bg-gradient-to-br from-indigo-600 via-blue-600 to-cyan-600 p-7 sm:p-9 flex flex-col justify-between min-h-[260px] shadow-xl shadow-indigo-600/20">
+          {/* Decorative rings */}
+          <div className="pointer-events-none absolute -right-12 -bottom-12 w-56 h-56 rounded-full border border-white/15" />
+          <div className="pointer-events-none absolute -right-4 -bottom-4 w-36 h-36 rounded-full border border-white/20" />
+          <div className="pointer-events-none absolute top-0 right-0 w-64 h-64 bg-white/10 blur-3xl rounded-full -mr-20 -mt-20" />
+
+          <div className="relative z-10 space-y-3">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 backdrop-blur-md border border-white/20 text-white text-[11px] font-bold uppercase tracking-wider">
+              <Sparkles className="w-3.5 h-3.5" />
+              AI Clinical Synthesis
+            </div>
+            <div className="flex items-center gap-3.5 pt-1">
+              <div className="w-12 h-12 rounded-2xl bg-white text-indigo-600 flex items-center justify-center shadow-lg shrink-0">
+                <Activity className="w-6 h-6" />
+              </div>
+              <h2 className="text-2xl sm:text-3xl font-black text-white tracking-tight">
+                Disease Predictor
+              </h2>
+            </div>
+            <p className="text-blue-50/85 text-sm font-medium leading-relaxed max-w-md">
+              Run hybrid bio-marker analysis and symptom correlation to surface early risk insights and specialist recommendations.
             </p>
           </div>
 
-          <div className="flex flex-wrap gap-4">
-            <div className="px-6 py-4 md:px-8 md:py-5 rounded-[1.5rem] md:rounded-[2rem] bg-white/40 dark:bg-white/5 border border-white/60 dark:border-white/[0.05] backdrop-blur-md">
-              <p className="text-[10px] font-black uppercase tracking-widest text-gray-600 dark:text-gray-400 mb-1">Secure Core ID</p>
-              <div className="flex items-center gap-2">
-                <div className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse shadow-[0_0_10px_rgba(16,185,129,0.5)]" />
-                <span className="text-xs md:text-sm font-black text-gray-800 dark:text-gray-200 uppercase tracking-tighter">{secureUID}</span>
+          <div className="relative z-10 pt-6 flex items-center justify-between">
+            <span className="text-xs font-semibold text-white/75">
+              Non-diagnostic guidance
+            </span>
+            <Link
+              href="/dashboard/disease-predictor"
+              className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-white text-indigo-700 font-bold text-xs sm:text-sm shadow-lg hover:scale-[1.03] active:scale-[0.98] transition-transform"
+            >
+              Initiate Bio-Sync
+              <ArrowUpRight className="w-4 h-4" />
+            </Link>
+          </div>
+        </div>
+
+        {/* Emergency Protocol Card (Configured vs Setup State) */}
+        {emergencyProfile ? (
+          <div className="relative group overflow-hidden rounded-[2rem] bg-gradient-to-br from-rose-600 via-red-600 to-orange-600 p-7 sm:p-9 flex flex-col justify-between min-h-[260px] shadow-xl shadow-rose-600/20">
+            <div className="pointer-events-none absolute -right-12 -bottom-12 w-56 h-56 rounded-full border border-white/15" />
+            <div className="pointer-events-none absolute top-0 right-0 w-64 h-64 bg-white/10 blur-3xl rounded-full -mr-20 -mt-20" />
+
+            <div className="relative z-10 space-y-3">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 backdrop-blur-md border border-white/20 text-white text-[11px] font-bold uppercase tracking-wider">
+                <HeartPulse className="w-3.5 h-3.5" />
+                Rapid Response Ready
               </div>
+              <div className="flex items-center gap-3.5 pt-1">
+                <div className="w-12 h-12 rounded-2xl bg-white text-rose-600 flex items-center justify-center shadow-lg shrink-0">
+                  <AlertCircle className="w-6 h-6" />
+                </div>
+                <div>
+                  <h2 className="text-2xl sm:text-3xl font-black text-white tracking-tight">
+                    Emergency Card
+                  </h2>
+                  <p className="text-rose-100/80 text-xs font-mono font-semibold mt-0.5">
+                    ID: {user?.uid ? user.uid.slice(0, 10).toUpperCase() : "AUTH-REF"}
+                  </p>
+                </div>
+              </div>
+              <p className="text-rose-50/85 text-sm font-medium leading-relaxed max-w-md">
+                Instant QR-accessible medical profile with critical blood group, allergy alerts, and emergency contacts.
+              </p>
+            </div>
+
+            <div className="relative z-10 pt-6 flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-center gap-2.5">
+                <span className="px-4 py-2 rounded-xl bg-white/15 backdrop-blur-md border border-white/25 text-white text-xs font-bold">
+                  Blood: {emergencyProfile.bloodGroup || "N/A"}
+                </span>
+              </div>
+              <Link
+                href="/dashboard/emergency"
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-white text-rose-600 font-bold text-xs sm:text-sm shadow-lg hover:scale-[1.03] active:scale-[0.98] transition-transform"
+              >
+                Open Card
+                <ArrowUpRight className="w-4 h-4" />
+              </Link>
             </div>
           </div>
-        </div>
-      </div>
+        ) : (
+          <div className="relative group overflow-hidden rounded-[2rem] border border-rose-500/20 dark:border-rose-500/25 bg-gradient-to-br from-rose-50/90 via-white/80 to-orange-50/70 dark:from-rose-950/40 dark:via-[#080f1e]/80 dark:to-orange-950/30 backdrop-blur-xl p-7 sm:p-9 flex flex-col justify-between min-h-[260px] shadow-xl">
+            <div className="relative z-10 space-y-3">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-rose-500/10 border border-rose-500/20 text-rose-600 dark:text-rose-400 text-[11px] font-bold uppercase tracking-wider">
+                <HeartPulse className="w-3.5 h-3.5" />
+                Action Recommended
+              </div>
+              <div className="flex items-center gap-3.5 pt-1">
+                <div className="w-12 h-12 rounded-2xl bg-rose-500 text-white flex items-center justify-center shadow-lg shadow-rose-500/25 shrink-0">
+                  <AlertCircle className="w-6 h-6" />
+                </div>
+                <h2 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tracking-tight">
+                  Emergency Card
+                </h2>
+              </div>
+              <p className="text-slate-600 dark:text-slate-400 text-sm font-medium leading-relaxed max-w-md">
+                Set up your scannable emergency medical ID with blood group, allergies, and ICE contacts for rapid first-responder access.
+              </p>
+            </div>
 
-      {/* 📊 CORE METRIC CLUSTER */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        {[
-          { label: "Active Reminders", val: reminderCount, icon: <Clock />, color: "from-blue-600/20 to-indigo-600/10", border: "border-blue-500/20" },
-          { label: "Adherence Pulse", val: `${adherenceData.progressPercent}%`, icon: <Activity />, color: "from-emerald-600/20 to-teal-600/10", border: "border-emerald-500/20" },
-          { label: "Predictor Hub", val: "Operational", icon: <Brain />, color: "from-purple-600/20 to-indigo-600/10", border: "border-purple-500/20" }
-        ].map((stat, i) => (
-          <div key={i} className={`relative overflow-hidden rounded-[2rem] border ${stat.border} bg-white/[0.4] dark:bg-[#030712]/40 backdrop-blur-md p-6 md:p-8 transition-all duration-500 hover:-translate-y-2 hover:shadow-xl`}>
-             <div className="flex items-center justify-between mb-4 md:mb-6">
-                <div className="p-2 md:p-3 rounded-xl bg-gray-900/5 dark:bg-white/5 text-gray-700 dark:text-gray-400">
-                   {stat.icon}
-                </div>
-                <p className="text-[10px] font-black uppercase tracking-widest text-gray-600 dark:text-gray-400">{stat.label}</p>
-             </div>
-             <h3 className="text-3xl md:text-4xl font-black text-gray-900 dark:text-white tracking-tighter">{stat.val}</h3>
-          </div>
-        ))}
-      </div>
-
-      {/* 🚑 PROTOCOL ACCESS NODES */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-        {/* Emergency Node */}
-        {emergencyProfile && (
-          <div className="relative group overflow-hidden rounded-[2.5rem] bg-gradient-to-br from-red-600 to-rose-700 p-8 md:p-10 flex flex-col justify-between h-auto min-h-[260px] md:h-[300px] gap-6">
-             <div className="relative z-10">
-                <div className="flex items-center gap-3 md:gap-4 mb-2 md:mb-4">
-                   <div className="w-10 h-10 md:w-12 md:h-12 rounded-2xl bg-white flex items-center justify-center text-red-600 shadow-xl">
-                      <AlertCircle size={20} />
-                   </div>
-                   <h3 className="text-2xl md:text-3xl font-black text-white tracking-tighter uppercase">Emergency Protocol</h3>
-                </div>
-                <p className="text-red-100/60 font-bold text-xs md:text-sm tracking-widest">Medical ID: {user?.uid ? user.uid.slice(0, 10).toUpperCase() : "AUTH-REF"}</p>
-             </div>
-             <div className="relative z-10 flex items-center justify-between">
-                <div className="flex gap-4">
-                   <span className="px-4 py-2 md:px-6 md:py-3 rounded-xl bg-white/10 text-white text-[10px] md:text-xs font-black uppercase tracking-widest border border-white/20 whitespace-nowrap">Blood: {emergencyProfile.bloodGroup || "-"}</span>
-                </div>
-                <Link href="/dashboard/emergency" className="px-6 py-3 md:px-8 md:py-4 rounded-xl md:rounded-2xl bg-white text-red-600 font-black text-[10px] md:text-xs uppercase tracking-widest shadow-xl hover:scale-105 transition-transform">
-                   Access
-                </Link>
-             </div>
+            <div className="relative z-10 pt-6 flex items-center justify-end">
+              <Link
+                href="/dashboard/emergency"
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs sm:text-sm shadow-lg shadow-rose-600/25 hover:scale-[1.03] active:scale-[0.98] transition-all"
+              >
+                <Plus className="w-4 h-4" />
+                Configure Emergency ID
+              </Link>
+            </div>
           </div>
         )}
+      </section>
 
-        {/* AI Predictor Scan */}
-        <div className="relative group overflow-hidden rounded-[2.5rem] bg-gradient-to-br from-indigo-600 to-blue-700 p-8 md:p-10 flex flex-col justify-between h-auto min-h-[260px] md:h-[300px] gap-6">
-           <div className="relative z-10">
-              <div className="flex items-center gap-3 md:gap-4 mb-2 md:mb-4">
-                 <div className="w-10 h-10 md:w-12 md:h-12 rounded-2xl bg-white flex items-center justify-center text-indigo-600 shadow-xl">
-                    <Activity size={20} />
-                 </div>
-                 <h3 className="text-2xl md:text-3xl font-black text-white tracking-tighter uppercase">Disease Predictor</h3>
-              </div>
-              <p className="text-indigo-100/60 font-bold text-xs md:text-sm tracking-widest leading-relaxed max-w-sm">Execute hybrid bio-marker analysis and regional epidemiological synthesis.</p>
-           </div>
-           <div className="relative z-10 text-right">
-              <Link href="/dashboard/disease-predictor" className="inline-block px-8 py-3 md:px-10 md:py-4 rounded-xl md:rounded-2xl bg-white text-indigo-600 font-black text-[10px] md:text-xs uppercase tracking-widest shadow-xl hover:scale-105 transition-transform">
-                 Initiate Bio-Sync →
-              </Link>
-           </div>
+      {/* ─── TODAY'S MEDICATION SCHEDULE PREVIEW ─── */}
+      <section className="rounded-[2rem] border border-white/80 dark:border-white/[0.08] bg-white/60 dark:bg-[#080f1e]/65 backdrop-blur-xl p-6 sm:p-8 shadow-sm">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-rose-500/10 ring-1 ring-rose-500/20 flex items-center justify-center text-rose-600 dark:text-rose-400">
+              <Pill className="w-5 h-5" />
+            </div>
+            <div>
+              <h3 className="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white">
+                Today&apos;s Medication Schedule
+              </h3>
+              <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">
+                {reminders.length > 0
+                  ? `${adherenceData.takenToday} of ${adherenceData.totalDoses} scheduled doses completed today`
+                  : "Stay consistent by adding your daily prescriptions"}
+              </p>
+            </div>
+          </div>
+          <Link
+            href="/dashboard/reminders"
+            className="inline-flex items-center gap-1.5 text-xs font-bold text-blue-600 dark:text-blue-400 hover:underline self-start sm:self-center"
+          >
+            {reminders.length > 0 ? "Manage schedule" : "Add reminder"}
+            <ArrowUpRight className="w-3.5 h-3.5" />
+          </Link>
         </div>
-      </div>
 
-      {/* 🛠️ CORE OPERATIVES MATRIX */}
-      <div className="space-y-8">
-        <div className="flex items-center gap-4 px-2">
-           <h4 className="text-[12px] font-black text-gray-600 dark:text-gray-400 uppercase tracking-[0.4em] leading-none">Diagnostic Modules</h4>
-           <div className="h-px w-full bg-gray-200 dark:bg-white/10" />
-        </div>
+        {reminders.length > 0 ? (
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            {reminders.slice(0, 3).map((rem) => {
+              const today = getTodayKey();
+              const takenCount = (rem.takenTimes || []).filter((t) =>
+                t.startsWith(today)
+              ).length;
+              const totalCount = rem.times?.length || 0;
+              const allDone = totalCount > 0 && takenCount >= totalCount;
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {[
-            { icon: <FileText size={18} />, title: "Report Explainer", desc: "Neuro-linguistic analysis.", route: "/dashboard/report", color: "blue" },
-            { icon: <Stethoscope size={18} />, title: "Predictor Node", desc: "Diagnostic synthesis engine.", route: "/dashboard/disease-predictor", color: "indigo" },
-            { icon: <Pill size={18} />, title: "Prescription Sync", desc: "Pharmacological digitizer.", route: "/dashboard/prescription", color: "emerald" },
-            { icon: <MessageSquare size={18} />, title: "Virtual Consultation", desc: "High-fidelity AI consultation.", route: "/dashboard/chat", color: "indigo" },
-            { icon: <Clock size={18} />, title: "Medicine Tracker", desc: "Pulse scheduling & relay.", route: "/dashboard/reminders", color: "rose" },
-            { icon: <Microscope size={18} />, title: "Bio-Catalog", desc: "Deep pharmaceutical ledger.", route: "/dashboard/medicine", color: "amber" }
-          ].map((feature, i) => (
-            <Link key={i} href={feature.route} className="group relative overflow-hidden rounded-[2rem] border border-white/80 dark:border-white/[0.05] bg-white/[0.4] dark:bg-[#030712]/40 backdrop-blur-md p-6 md:p-8 transition-all duration-500 hover:-translate-y-2 hover:shadow-2xl">
-               <div className={`absolute -inset-1 bg-gradient-to-br from-${feature.color}-500/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500`} />
-               <div className="flex items-center gap-4 md:gap-5 relative z-10">
-                  <div className={`w-10 h-10 md:w-12 md:h-12 rounded-xl bg-${feature.color}-500/10 flex items-center justify-center text-${feature.color}-600 dark:text-${feature.color}-400`}>
-                    {feature.icon}
+              return (
+                <Link
+                  key={rem.id}
+                  href="/dashboard/reminders"
+                  className="flex flex-col justify-between gap-3 p-4 rounded-2xl bg-white/80 dark:bg-white/[0.03] border border-slate-200/70 dark:border-white/[0.07] hover:border-blue-500/30 transition-all"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div>
+                      <p className="font-bold text-sm text-slate-900 dark:text-white">
+                        {rem.medicineName}
+                      </p>
+                      {rem.dosage && (
+                        <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">
+                          {rem.dosage}
+                        </p>
+                      )}
+                    </div>
+                    <span
+                      className={`px-2.5 py-1 rounded-full text-[10px] font-bold ${
+                        allDone
+                          ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400"
+                          : "bg-amber-500/15 text-amber-600 dark:text-amber-400"
+                      }`}
+                    >
+                      {allDone ? "Completed" : `${takenCount}/${totalCount} taken`}
+                    </span>
                   </div>
-                  <div>
-                    <h5 className="font-black text-gray-900 dark:text-white tracking-tight uppercase text-xs md:text-sm mb-1">{feature.title}</h5>
-                    <p className="text-[10px] md:text-[11px] font-bold text-gray-700 dark:text-gray-400">{feature.desc}</p>
+                  <div className="flex flex-wrap gap-1.5">
+                    {(rem.times || []).slice(0, 4).map((time, idx) => (
+                      <span
+                        key={idx}
+                        className="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-white/[0.06] text-[11px] font-mono font-semibold text-slate-600 dark:text-slate-300"
+                      >
+                        {time}
+                      </span>
+                    ))}
                   </div>
-               </div>
+                </Link>
+              );
+            })}
+          </div>
+        ) : (
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-4 p-5 rounded-2xl border border-dashed border-slate-300/80 dark:border-white/[0.12] bg-white/40 dark:bg-white/[0.02]">
+            <p className="text-sm text-slate-600 dark:text-slate-400 font-medium text-center sm:text-left">
+              No active medication reminders yet. Create a schedule to track daily adherence.
+            </p>
+            <Link
+              href="/dashboard/reminders"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition-colors shrink-0"
+            >
+              <Plus className="w-4 h-4" />
+              New Reminder
             </Link>
-          ))}
+          </div>
+        )}
+      </section>
+
+      {/* ─── DIAGNOSTIC MODULES MATRIX ─── */}
+      <section className="space-y-6">
+        <div className="flex items-center gap-4 px-1">
+          <h3 className="text-xs font-black text-slate-500 dark:text-slate-400 uppercase tracking-[0.25em] whitespace-nowrap">
+            Diagnostic Modules
+          </h3>
+          <div className="h-px w-full bg-gradient-to-r from-slate-300/80 via-slate-200/40 to-transparent dark:from-white/15 dark:via-white/5" />
         </div>
-      </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+          {DIAGNOSTIC_MODULES.map((feature) => {
+            const accent = MODULE_ACCENTS[feature.accent];
+            return (
+              <Link
+                key={feature.route + feature.title}
+                href={feature.route}
+                className={`group relative overflow-hidden rounded-3xl border border-white/80 dark:border-white/[0.08] bg-white/60 dark:bg-[#080f1e]/65 backdrop-blur-xl p-6 transition-all duration-300 hover:-translate-y-1.5 hover:shadow-2xl ${accent.hoverBorder}`}
+              >
+                <div
+                  className={`pointer-events-none absolute inset-0 bg-gradient-to-br ${accent.glow} opacity-0 group-hover:opacity-100 transition-opacity duration-300`}
+                />
+                <div className="relative z-10 flex flex-col justify-between h-full gap-4">
+                  <div className="flex items-start justify-between gap-3">
+                    <div
+                      className={`w-12 h-12 rounded-2xl flex items-center justify-center transition-transform duration-300 group-hover:scale-110 ${accent.iconBg} ${accent.iconText}`}
+                    >
+                      {feature.icon}
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <span
+                        className={`px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider ${accent.badge}`}
+                      >
+                        {feature.tag}
+                      </span>
+                      <ArrowUpRight className="w-4 h-4 text-slate-400 group-hover:text-slate-900 dark:group-hover:text-white group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all" />
+                    </div>
+                  </div>
+
+                  <div>
+                    <h4 className="font-extrabold text-slate-900 dark:text-white text-base tracking-tight mb-1">
+                      {feature.title}
+                    </h4>
+                    <p className="text-xs font-medium text-slate-600 dark:text-slate-400 leading-relaxed">
+                      {feature.desc}
+                    </p>
+                  </div>
+                </div>
+              </Link>
+            );
+          })}
+        </div>
+      </section>
     </div>
   );
 }
