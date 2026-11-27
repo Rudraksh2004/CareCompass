@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useRef } from "react";
+import React from "react";
 import Link from "next/link";
 import { useTheme } from "@/context/ThemeContext";
 import {
@@ -13,70 +13,6 @@ import {
   FileText,
   Activity,
 } from "lucide-react";
-
-/* ─── Starfield Canvas ─── */
-const StarField = ({ isDark }: { isDark: boolean }) => {
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
-
-    let animationFrameId: number;
-    let stars: { x: number; y: number; size: number; speed: number; opacity: number; pulse: number }[] = [];
-
-    const initStars = () => {
-      stars = [];
-      const count = isDark ? 100 : 45;
-      for (let i = 0; i < count; i++) {
-        stars.push({
-          x: Math.random() * canvas.width,
-          y: Math.random() * canvas.height,
-          size: Math.random() * 1.6 + 0.4,
-          speed: Math.random() * 0.2 + 0.05,
-          opacity: Math.random() * 0.6 + 0.2,
-          pulse: Math.random() * Math.PI * 2,
-        });
-      }
-    };
-
-    const resize = () => {
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
-      initStars();
-    };
-
-    const draw = () => {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      stars.forEach((star) => {
-        star.pulse += 0.012;
-        const flicker = 0.55 + Math.sin(star.pulse) * 0.45;
-        ctx.fillStyle = isDark
-          ? `rgba(147, 197, 253, ${star.opacity * flicker * 0.55})`
-          : `rgba(59, 130, 246, ${star.opacity * flicker * 0.18})`;
-        ctx.beginPath();
-        ctx.arc(star.x, star.y, star.size, 0, Math.PI * 2);
-        ctx.fill();
-        star.y -= star.speed;
-        if (star.y < 0) star.y = canvas.height;
-      });
-      animationFrameId = window.requestAnimationFrame(draw);
-    };
-
-    window.addEventListener("resize", resize);
-    resize();
-    draw();
-
-    return () => {
-      window.removeEventListener("resize", resize);
-      window.cancelAnimationFrame(animationFrameId);
-    };
-  }, [isDark]);
-
-  return <canvas ref={canvasRef} className="absolute inset-0 pointer-events-none" />;
-};
 
 interface AuthShellProps {
   mode: "login" | "signup";
@@ -91,29 +27,6 @@ export default function AuthShell({ mode, children }: AuthShellProps) {
 
   return (
     <div className="relative isolate min-h-screen flex flex-col justify-between text-slate-900 dark:text-slate-100 overflow-x-hidden transition-colors duration-500">
-      {/* ─── LUMINOUS AURORA & MESH BACKGROUND ─── */}
-      <div className="fixed inset-0 -z-10 pointer-events-none bg-gradient-to-br from-[#e8f0fe] via-[#f3f6fc] to-[#e6f7f1] dark:from-[#020617] dark:via-[#060d1f] dark:to-[#021019] transition-colors duration-700">
-        <div className="absolute top-[-18%] left-1/2 -translate-x-1/2 w-[1000px] h-[560px] rounded-full bg-gradient-to-b from-blue-400/35 via-indigo-300/25 to-transparent dark:from-blue-500/25 dark:via-indigo-500/15 dark:to-transparent blur-[110px]" />
-
-        <div className="absolute inset-0 overflow-hidden">
-          <div className="absolute -top-[12%] -left-[10%] w-[60%] h-[60%] rounded-full bg-sky-400/30 dark:bg-blue-600/22 blur-[120px] animate-fluid-mesh" />
-          <div className="absolute top-[24%] -right-[12%] w-[52%] h-[52%] rounded-full bg-indigo-400/25 dark:bg-indigo-600/20 blur-[120px] animate-fluid-mesh [animation-delay:4s]" />
-          <div className="absolute -bottom-[15%] left-[12%] w-[58%] h-[58%] rounded-full bg-emerald-400/25 dark:bg-emerald-500/18 blur-[120px] animate-fluid-mesh [animation-delay:2s]" />
-        </div>
-
-        <div
-          className="absolute inset-0 opacity-[0.32] dark:opacity-[0.15]"
-          style={{
-            backgroundImage:
-              "linear-gradient(to right, rgba(59, 130, 246, 0.08) 1px, transparent 1px), linear-gradient(to bottom, rgba(59, 130, 246, 0.08) 1px, transparent 1px)",
-            backgroundSize: "56px 56px",
-            maskImage: "radial-gradient(ellipse 80% 75% at 50% 35%, #000 35%, transparent 100%)",
-            WebkitMaskImage: "radial-gradient(ellipse 80% 75% at 50% 35%, #000 35%, transparent 100%)",
-          }}
-        />
-
-        <StarField isDark={isDark} />
-      </div>
 
       {/* ─── TOP BAR ─── */}
       <div className="w-full max-w-6xl mx-auto px-5 md:px-8 pt-6 flex items-center justify-between z-20">
