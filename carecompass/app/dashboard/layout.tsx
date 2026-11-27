@@ -36,7 +36,7 @@ export default function DashboardLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const { user } = useAuth();
+  const { user, loading } = useAuth();
   const router = useRouter();
   const pathname = usePathname();
   const { theme, toggleTheme } = useTheme();
@@ -44,6 +44,12 @@ export default function DashboardLayout({
   const [collapsed, setCollapsed] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [profilePhoto, setProfilePhoto] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!loading && !user) {
+      router.replace("/auth/login");
+    }
+  }, [loading, user, router]);
 
   useEffect(() => {
     const fetchProfile = async () => {
@@ -60,6 +66,10 @@ export default function DashboardLayout({
     };
     fetchProfile();
   }, [user]);
+
+  if (loading || !user) {
+    return null;
+  }
 
   const handleLogout = async () => {
     await logout();
