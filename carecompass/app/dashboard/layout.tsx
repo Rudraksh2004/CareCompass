@@ -87,25 +87,7 @@ export default function DashboardLayout({
   };
 
   return (
-    <div className="relative min-h-screen flex overflow-x-hidden bg-gradient-to-br from-slate-50 via-blue-50/30 to-indigo-50/20 dark:from-[#020617] dark:via-[#0a0f1f] dark:to-[#030b1a] text-gray-900 dark:text-gray-100 transition-colors duration-700">
-      
-      {/* ─── LIQUID GLASS AMBIENT BACKGROUND ─── */}
-      <div className="fixed inset-0 -z-10 pointer-events-none overflow-hidden">
-        {/* Deep mesh gradients */}
-        <div className="absolute top-[-20%] left-[-10%] w-[1000px] h-[1000px] rounded-full bg-gradient-to-br from-blue-600/20 via-indigo-500/10 to-transparent blur-[120px] animate-float opacity-70" />
-        <div className="absolute bottom-[-20%] right-[-10%] w-[1200px] h-[1200px] rounded-full bg-gradient-to-tl from-emerald-600/15 via-teal-500/10 to-transparent blur-[130px] animate-float-reverse opacity-60" />
-        
-        {/* Floating Bio-Orbs */}
-        <div className="absolute top-[20%] right-[15%] w-[400px] h-[400px] rounded-full bg-indigo-500/10 blur-[100px] animate-pulse-slow" />
-        <div className="absolute bottom-[20%] left-[10%] w-[500px] h-[500px] rounded-full bg-blue-500/8 blur-[110px] animate-pulse-slow delay-1000" />
-        
-        {/* Neural Grid Overlay */}
-        <div className="absolute inset-0 opacity-[0.03] dark:opacity-[0.07] [mask-image:radial-gradient(ellipse_at_center,black,transparent_80%)]" 
-             style={{ backgroundImage: 'linear-gradient(rgba(255,255,255,0.1) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.1) 1px, transparent 1px)', backgroundSize: '60px 60px' }} />
-        
-        {/* Grainy Noise Overlay */}
-        <div className="absolute inset-0 opacity-[0.03] pointer-events-none mix-blend-overlay" style={{ backgroundImage: 'url("https://grainy-gradients.vercel.app/noise.svg")' }} />
-      </div>
+    <div className="relative min-h-screen flex overflow-x-hidden text-gray-900 dark:text-gray-100 transition-colors duration-700">
 
       {/* MOBILE OVERLAY */}
       {mobileMenuOpen && (
