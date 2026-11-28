@@ -334,95 +334,90 @@ export default function DashboardLayout({
           <div className="max-w-[1400px] mx-auto">{children}</div>
         </div>
 
-        {/* ─── DASHBOARD FOOTER (Liquid Glass) ─── */}
-        <footer className="mt-auto relative border-t border-white/80 dark:border-white/[0.08] bg-white/40 dark:bg-[#030712]/30 backdrop-blur-[100px] overflow-hidden">
-          <div className="absolute top-0 left-0 w-full h-[1px] bg-gradient-to-r from-transparent via-blue-500/30 to-transparent animate-pulse" />
-          
-          <div className="max-w-[1400px] mx-auto px-10 pt-16 pb-8">
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 lg:gap-8 mb-16">
-              {/* Identity Node */}
-              <div className="space-y-6 text-center md:text-left">
-                <div className="flex items-center justify-center md:justify-start gap-4 group cursor-pointer">
-                  <img src="/logo.png" alt="CareCompass" className="w-10 h-10 transition-transform group-hover:rotate-12 duration-500" />
-                  <span className="text-xl font-black tracking-tighter italic dark:text-white text-gray-900">CareCompass</span>
-                </div>
-                <p className="text-[10px] font-bold text-gray-800 dark:text-gray-400 leading-relaxed uppercase tracking-widest italic">
-                  Advanced High-Fidelity <br />Health Intelligence Node.
-                </p>
-                <div className="flex items-center justify-center md:justify-start gap-3">
-                  {[
-                    { icon: (
+        {/* ─── COMPACT DASHBOARD FOOTER (Liquid Glass) ─── */}
+        <footer className="mt-auto relative border-t border-white/80 dark:border-white/[0.08] bg-white/60 dark:bg-[#060d1f]/75 backdrop-blur-2xl backdrop-saturate-150 overflow-hidden">
+          <div className="pointer-events-none absolute inset-x-10 top-0 h-px bg-gradient-to-r from-transparent via-blue-500/40 to-transparent" />
+
+          <div className="max-w-[1400px] mx-auto px-6 md:px-10 py-5">
+            <div className="flex flex-col lg:flex-row items-center justify-between gap-4">
+              {/* Brand */}
+              <div className="flex items-center gap-3">
+                <Link href="/dashboard" className="flex items-center gap-2.5 group">
+                  <img
+                    src="/logo.png"
+                    alt="CareCompass"
+                    className="w-7 h-7 transition-transform duration-300 group-hover:scale-105"
+                  />
+                  <span className="text-base font-extrabold tracking-tight bg-gradient-to-r from-slate-900 via-blue-600 to-emerald-500 dark:from-white dark:via-blue-400 dark:to-emerald-400 bg-clip-text text-transparent">
+                    CareCompass
+                  </span>
+                </Link>
+                <span className="hidden sm:inline-block h-3.5 w-px bg-slate-300/70 dark:bg-white/10" />
+                <span className="hidden sm:inline-block text-xs font-medium text-slate-500 dark:text-slate-400">
+                  AI Health Intelligence
+                </span>
+              </div>
+
+              {/* Compact Quick Links */}
+              <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-1.5 text-xs font-semibold text-slate-600 dark:text-slate-400">
+                <Link href="/dashboard/report" className="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">
+                  Report Explainer
+                </Link>
+                <Link href="/dashboard/disease-predictor" className="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">
+                  Predictor
+                </Link>
+                <Link href="/dashboard/reminders" className="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">
+                  Reminders
+                </Link>
+                <Link href="/dashboard/emergency" className="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">
+                  Emergency
+                </Link>
+                <Link href="/about" className="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">
+                  About
+                </Link>
+              </div>
+
+              {/* Social Links */}
+              <div className="flex items-center gap-2">
+                {[
+                  {
+                    label: "Instagram",
+                    icon: (
                       <svg className="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24">
                         <path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932 6.064-6.932zm-1.292 19.494h2.039L6.486 3.24H4.298l13.311 17.407z" />
                       </svg>
-                    ), href: "https://www.instagram.com/__ninja18__/" },
-                    { icon: <Linkedin size={14} />, href: "https://www.linkedin.com/in/rudraksh-ganguly-411a39328/" },
-                    { icon: <Github size={14} />, href: "https://github.com/Rudraksh2004" },
-                  ].map((soc, i) => (
-                    <a 
-                      key={i} 
-                      href={soc.href} 
-                      target="_blank" 
-                      rel="noopener noreferrer" 
-                      className="w-9 h-9 rounded-xl bg-white/40 dark:bg-white/[0.05] border border-white/80 dark:border-white/[0.08] flex items-center justify-center text-gray-700 dark:text-gray-400 hover:text-blue-500 transition-all shadow-sm"
-                    >
-                      {soc.icon}
-                    </a>
-                  ))}
-                </div>
-              </div>
-
-              {/* Module Protocol */}
-              <div className="text-center md:text-left">
-                <h4 className="text-[9px] font-black text-gray-950 dark:text-white uppercase tracking-[0.4em] mb-8 opacity-70">Services Node</h4>
-                <div className="flex flex-col gap-4 text-[11px] font-black text-gray-700 dark:text-gray-400 tracking-tight uppercase italic">
-                  <Link href="/dashboard/report" className="hover:text-blue-600 transition-all">Report Analyzer</Link>
-                  <Link href="/dashboard/disease-predictor" className="hover:text-blue-600 transition-all">Predictor Engine</Link>
-                  <Link href="/dashboard/reminders" className="hover:text-blue-600 transition-all">Medication Lab</Link>
-                </div>
-              </div>
-
-              {/* Arch Node */}
-              <div className="text-center md:text-left">
-                <h4 className="text-[9px] font-black text-gray-950 dark:text-white uppercase tracking-[0.4em] mb-8 opacity-70">Architecture</h4>
-                <div className="flex flex-col gap-4 text-[11px] font-black text-gray-700 dark:text-gray-400 tracking-tight uppercase italic">
-                  <Link href="/about" className="hover:text-blue-600 transition-all">About Us</Link>
-                  <span className="hover:text-blue-600 cursor-pointer transition-all">Security Specs</span>
-                  <span className="hover:text-blue-600 cursor-pointer transition-all">Compliance Node</span>
-                  <span className="hover:text-blue-600 cursor-pointer transition-all">Protocol Docs</span>
-                </div>
-              </div>
-
-              {/* Legal Node */}
-              <div className="text-center md:text-left">
-                <h4 className="text-[9px] font-black text-gray-950 dark:text-white uppercase tracking-[0.4em] mb-8 opacity-70">Compliance Deck</h4>
-                <div className="flex flex-col gap-4 text-[11px] font-black text-gray-700 dark:text-gray-400 tracking-tight uppercase italic">
-                  <span className="hover:text-blue-600 cursor-pointer transition-all">Privacy Sandbox</span>
-                  <span className="hover:text-blue-600 cursor-pointer transition-all">Usage Protocol</span>
-                </div>
+                    ),
+                    href: "https://www.instagram.com/__ninja18__/",
+                  },
+                  { label: "LinkedIn", icon: <Linkedin size={14} />, href: "https://www.linkedin.com/in/rudraksh-ganguly-411a39328/" },
+                  { label: "GitHub", icon: <Github size={14} />, href: "https://github.com/Rudraksh2004" },
+                ].map((soc) => (
+                  <a
+                    key={soc.label}
+                    href={soc.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={soc.label}
+                    className="w-8 h-8 rounded-full bg-white/75 dark:bg-white/[0.05] border border-slate-200/80 dark:border-white/[0.08] flex items-center justify-center text-slate-600 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 hover:border-blue-500/30 transition-all shadow-sm"
+                  >
+                    {soc.icon}
+                  </a>
+                ))}
               </div>
             </div>
 
-            {/* Bottom: Status & Copyright */}
-            <div className="pt-10 border-t border-white/60 dark:border-white/[0.05] flex flex-col md:flex-row justify-between items-center gap-6">
-              <p className="text-[9px] font-black text-gray-800 dark:text-gray-400 uppercase tracking-widest italic">
-                © {new Date().getFullYear()} CareCompass Protocol Bureau. Integrity Verified.
+            {/* Slim Bottom Status Row */}
+            <div className="mt-4 pt-3.5 border-t border-slate-200/60 dark:border-white/[0.06] flex flex-col sm:flex-row justify-between items-center gap-2 text-[11px]">
+              <p className="text-slate-500 dark:text-slate-400 font-medium">
+                © {new Date().getFullYear()} CareCompass. Informational companion only — not a substitute for clinical care.
               </p>
-              <div className="flex items-center gap-6">
-                <span className="text-[8px] font-black text-emerald-600 dark:text-emerald-500 uppercase tracking-[0.3em] flex items-center gap-2">
-                  <div className="relative w-2 h-2 rounded-full bg-emerald-600 dark:bg-emerald-500">
-                    <div className="absolute inset-0 rounded-full bg-emerald-600 dark:bg-emerald-500 animate-ping opacity-40" />
-                  </div>
-                  Core Active
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-[10px] font-bold text-emerald-600 dark:text-emerald-400">
+                <span className="relative flex h-1.5 w-1.5">
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+                  <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-500" />
                 </span>
-                <div className="flex gap-2">
-                  {["🧪","🛡️"].map(e => (
-                    <div key={e} className="w-8 h-8 rounded-lg bg-white/50 dark:bg-white/[0.03] border border-white dark:border-white/[0.08] flex items-center justify-center text-xs shadow-inner">
-                      {e}
-                    </div>
-                  ))}
-                </div>
-              </div>
+                Core Active
+              </span>
             </div>
           </div>
         </footer>
