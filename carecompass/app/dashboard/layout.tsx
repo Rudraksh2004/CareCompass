@@ -334,90 +334,131 @@ export default function DashboardLayout({
           <div className="max-w-[1400px] mx-auto">{children}</div>
         </div>
 
-        {/* ─── COMPACT DASHBOARD FOOTER (Liquid Glass) ─── */}
-        <footer className="mt-auto relative border-t border-white/80 dark:border-white/[0.08] bg-white/60 dark:bg-[#060d1f]/75 backdrop-blur-2xl backdrop-saturate-150 overflow-hidden">
-          <div className="pointer-events-none absolute inset-x-10 top-0 h-px bg-gradient-to-r from-transparent via-blue-500/40 to-transparent" />
+        {/* ─── DASHBOARD FOOTER (Liquid Glass) ─── */}
+        <footer className="mt-auto relative border-t border-white/80 dark:border-white/[0.08] ring-1 ring-inset ring-white/40 dark:ring-white/[0.03] bg-white/65 dark:bg-[#060d1f]/80 backdrop-blur-2xl backdrop-saturate-150 overflow-hidden">
+          <div className="pointer-events-none absolute inset-x-12 top-0 h-px bg-gradient-to-r from-transparent via-blue-500/45 to-transparent" />
+          <div className="pointer-events-none absolute -bottom-24 right-10 w-64 h-64 rounded-full bg-blue-500/[0.06] blur-3xl" />
 
-          <div className="max-w-[1400px] mx-auto px-6 md:px-10 py-5">
-            <div className="flex flex-col lg:flex-row items-center justify-between gap-4">
-              {/* Brand */}
-              <div className="flex items-center gap-3">
-                <Link href="/dashboard" className="flex items-center gap-2.5 group">
-                  <img
-                    src="/logo.png"
-                    alt="CareCompass"
-                    className="w-7 h-7 transition-transform duration-300 group-hover:scale-105"
-                  />
-                  <span className="text-base font-extrabold tracking-tight bg-gradient-to-r from-slate-900 via-blue-600 to-emerald-500 dark:from-white dark:via-blue-400 dark:to-emerald-400 bg-clip-text text-transparent">
-                    CareCompass
-                  </span>
+          <div className="max-w-[1400px] mx-auto px-6 md:px-10 pt-10 pb-6 relative z-10">
+            <div className="grid grid-cols-1 md:grid-cols-12 gap-8 mb-8">
+              {/* Brand & Socials */}
+              <div className="md:col-span-5 space-y-4">
+                <Link href="/dashboard" className="inline-flex items-center gap-3 group">
+                  <div className="p-1.5 rounded-xl bg-gradient-to-tr from-blue-500/10 via-indigo-500/10 to-emerald-500/10 border border-white/70 dark:border-white/[0.08] shadow-sm">
+                    <img
+                      src="/logo.png"
+                      alt="CareCompass"
+                      className="w-7 h-7 transition-transform duration-300 group-hover:scale-110"
+                    />
+                  </div>
+                  <div>
+                    <span className="text-lg font-extrabold tracking-tight bg-gradient-to-r from-slate-900 via-blue-600 to-emerald-500 dark:from-white dark:via-blue-400 dark:to-emerald-400 bg-clip-text text-transparent block leading-none">
+                      CareCompass
+                    </span>
+                    <span className="text-[10px] font-semibold text-slate-500 dark:text-slate-400 tracking-wide">
+                      AI Health Intelligence
+                    </span>
+                  </div>
                 </Link>
-                <span className="hidden sm:inline-block h-3.5 w-px bg-slate-300/70 dark:bg-white/10" />
-                <span className="hidden sm:inline-block text-xs font-medium text-slate-500 dark:text-slate-400">
-                  AI Health Intelligence
-                </span>
+
+                <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed max-w-sm">
+                  Unified clinical clarity for lab reports, prescriptions, medication adherence, and emergency readiness — powered by Google Gemini.
+                </p>
+
+                <div className="flex items-center gap-2.5 pt-1">
+                  {[
+                    {
+                      label: "Instagram",
+                      icon: (
+                        <svg className="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24">
+                          <path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932 6.064-6.932zm-1.292 19.494h2.039L6.486 3.24H4.298l13.311 17.407z" />
+                        </svg>
+                      ),
+                      href: "https://www.instagram.com/__ninja18__/",
+                    },
+                    { label: "LinkedIn", icon: <Linkedin size={14} />, href: "https://www.linkedin.com/in/rudraksh-ganguly-411a39328/" },
+                    { label: "GitHub", icon: <Github size={14} />, href: "https://github.com/Rudraksh2004" },
+                  ].map((soc) => (
+                    <a
+                      key={soc.label}
+                      href={soc.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={soc.label}
+                      className="w-8 h-8 rounded-full bg-white/80 dark:bg-white/[0.05] border border-slate-200/80 dark:border-white/[0.08] flex items-center justify-center text-slate-600 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 hover:border-blue-500/35 hover:-translate-y-0.5 transition-all shadow-sm"
+                    >
+                      {soc.icon}
+                    </a>
+                  ))}
+                </div>
               </div>
 
-              {/* Compact Quick Links */}
-              <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-1.5 text-xs font-semibold text-slate-600 dark:text-slate-400">
-                <Link href="/dashboard/report" className="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">
-                  Report Explainer
-                </Link>
-                <Link href="/dashboard/disease-predictor" className="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">
-                  Predictor
-                </Link>
-                <Link href="/dashboard/reminders" className="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">
-                  Reminders
-                </Link>
-                <Link href="/dashboard/emergency" className="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">
-                  Emergency
-                </Link>
-                <Link href="/about" className="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">
-                  About
-                </Link>
+              {/* Clinical Modules */}
+              <div className="md:col-span-3">
+                <h4 className="text-[11px] font-bold text-slate-900 dark:text-white uppercase tracking-[0.18em] mb-3.5">
+                  Clinical Tools
+                </h4>
+                <div className="flex flex-col gap-2.5 text-xs font-medium text-slate-600 dark:text-slate-400">
+                  <Link href="/dashboard/report" className="hover:text-blue-600 dark:hover:text-blue-400 transition-colors w-fit">
+                    Report Explainer
+                  </Link>
+                  <Link href="/dashboard/disease-predictor" className="hover:text-blue-600 dark:hover:text-blue-400 transition-colors w-fit">
+                    Disease Predictor
+                  </Link>
+                  <Link href="/dashboard/prescription" className="hover:text-blue-600 dark:hover:text-blue-400 transition-colors w-fit">
+                    Prescription Simplifier
+                  </Link>
+                  <Link href="/dashboard/chat" className="hover:text-blue-600 dark:hover:text-blue-400 transition-colors w-fit">
+                    AI Health Chat
+                  </Link>
+                </div>
               </div>
 
-              {/* Social Links */}
-              <div className="flex items-center gap-2">
-                {[
-                  {
-                    label: "Instagram",
-                    icon: (
-                      <svg className="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24">
-                        <path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932 6.064-6.932zm-1.292 19.494h2.039L6.486 3.24H4.298l13.311 17.407z" />
-                      </svg>
-                    ),
-                    href: "https://www.instagram.com/__ninja18__/",
-                  },
-                  { label: "LinkedIn", icon: <Linkedin size={14} />, href: "https://www.linkedin.com/in/rudraksh-ganguly-411a39328/" },
-                  { label: "GitHub", icon: <Github size={14} />, href: "https://github.com/Rudraksh2004" },
-                ].map((soc) => (
-                  <a
-                    key={soc.label}
-                    href={soc.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={soc.label}
-                    className="w-8 h-8 rounded-full bg-white/75 dark:bg-white/[0.05] border border-slate-200/80 dark:border-white/[0.08] flex items-center justify-center text-slate-600 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 hover:border-blue-500/30 transition-all shadow-sm"
-                  >
-                    {soc.icon}
-                  </a>
-                ))}
+              {/* Care & Safety */}
+              <div className="md:col-span-4 space-y-4">
+                <div>
+                  <h4 className="text-[11px] font-bold text-slate-900 dark:text-white uppercase tracking-[0.18em] mb-3.5">
+                    Care &amp; Platform
+                  </h4>
+                  <div className="grid grid-cols-2 gap-x-4 gap-y-2.5 text-xs font-medium text-slate-600 dark:text-slate-400">
+                    <Link href="/dashboard/reminders" className="hover:text-blue-600 dark:hover:text-blue-400 transition-colors w-fit">
+                      Reminders
+                    </Link>
+                    <Link href="/dashboard/health" className="hover:text-blue-600 dark:hover:text-blue-400 transition-colors w-fit">
+                      Health Tracking
+                    </Link>
+                    <Link href="/dashboard/emergency" className="hover:text-blue-600 dark:hover:text-blue-400 transition-colors w-fit">
+                      Emergency Card
+                    </Link>
+                    <Link href="/about" className="hover:text-blue-600 dark:hover:text-blue-400 transition-colors w-fit">
+                      About Us
+                    </Link>
+                  </div>
+                </div>
+
+                <div className="p-3 rounded-2xl bg-slate-100/70 dark:bg-white/[0.03] border border-slate-200/70 dark:border-white/[0.06] text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
+                  Informational health companion only. Always consult a qualified physician for medical decisions.
+                </div>
               </div>
             </div>
 
-            {/* Slim Bottom Status Row */}
-            <div className="mt-4 pt-3.5 border-t border-slate-200/60 dark:border-white/[0.06] flex flex-col sm:flex-row justify-between items-center gap-2 text-[11px]">
+            {/* Bottom Status Row */}
+            <div className="pt-5 border-t border-slate-200/70 dark:border-white/[0.06] flex flex-col sm:flex-row justify-between items-center gap-3 text-xs">
               <p className="text-slate-500 dark:text-slate-400 font-medium">
-                © {new Date().getFullYear()} CareCompass. Informational companion only — not a substitute for clinical care.
+                © {new Date().getFullYear()} CareCompass. All rights reserved.
               </p>
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-[10px] font-bold text-emerald-600 dark:text-emerald-400">
-                <span className="relative flex h-1.5 w-1.5">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-                  <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-500" />
+              <div className="flex items-center gap-3">
+                <span className="px-2.5 py-1 rounded-full bg-blue-500/10 border border-blue-500/20 text-[10px] font-semibold text-blue-600 dark:text-blue-400">
+                  Encrypted Silos
                 </span>
-                Core Active
-              </span>
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
+                  <span className="relative flex h-1.5 w-1.5">
+                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+                    <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-500" />
+                  </span>
+                  Core Active
+                </span>
+              </div>
             </div>
           </div>
         </footer>
