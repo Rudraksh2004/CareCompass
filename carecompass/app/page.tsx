@@ -102,6 +102,8 @@ export default function Home() {
   const [mobileMenu, setMobileMenu] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [navVisible, setNavVisible] = useState(true);
+  const [activeSection, setActiveSection] = useState<string>("");
+  const [scrollProgress, setScrollProgress] = useState(0);
   const [email, setEmail] = useState("");
   const [subscribed, setSubscribed] = useState(false);
 
@@ -109,6 +111,8 @@ export default function Home() {
   const revealRefs = useRef<HTMLDivElement[]>([]);
 
   useEffect(() => {
+    const sectionIds = ["modules", "protocol", "security", "faq"];
+
     const handleScroll = () => {
       const currentScrollY = window.scrollY;
       setScrolled(currentScrollY > 40);
@@ -118,6 +122,24 @@ export default function Home() {
         setNavVisible(true);
       }
       lastScrollYRef.current = currentScrollY;
+
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      setScrollProgress(docHeight > 0 ? Math.min(100, Math.max(0, (currentScrollY / docHeight) * 100)) : 0);
+
+      if (currentScrollY < 320) {
+        setActiveSection("");
+        return;
+      }
+
+      const probeY = currentScrollY + 180;
+      let currentActive = "";
+      for (const id of sectionIds) {
+        const el = document.getElementById(id);
+        if (el && el.offsetTop <= probeY) {
+          currentActive = id;
+        }
+      }
+      setActiveSection(currentActive);
     };
 
     window.addEventListener("scroll", handleScroll, { passive: true });
@@ -156,76 +178,101 @@ export default function Home() {
 
       {/* ─── FLOATING NAVBAR ─── */}
       <header
-        className={`fixed left-0 right-0 mx-auto z-50 transition-all duration-500 ${
+        className={`fixed left-0 right-0 mx-auto z-50 overflow-hidden transition-all duration-500 ease-out ${
           navVisible ? "translate-y-0 opacity-100" : "-translate-y-28 opacity-0"
         } ${
           scrolled
-            ? "top-3 max-w-[92%] md:max-w-4xl rounded-2xl shadow-xl shadow-slate-900/5 dark:shadow-black/40"
-            : "top-5 max-w-[95%] md:max-w-6xl rounded-2xl md:rounded-3xl shadow-lg shadow-slate-900/5 dark:shadow-black/30"
-        } border border-white/70 dark:border-white/[0.08] backdrop-blur-2xl bg-white/75 dark:bg-[#050b18]/75`}
+            ? "top-3 max-w-[92%] md:max-w-4xl rounded-2xl md:rounded-full shadow-[0_14px_40px_-10px_rgba(37,99,235,0.16)] dark:shadow-[0_18px_50px_-12px_rgba(0,0,0,0.7)]"
+            : "top-5 max-w-[95%] md:max-w-6xl rounded-2xl md:rounded-full shadow-[0_10px_35px_-10px_rgba(15,23,42,0.08)] dark:shadow-[0_14px_40px_-12px_rgba(0,0,0,0.55)]"
+        } border border-white/80 dark:border-white/[0.1] ring-1 ring-inset ring-white/50 dark:ring-white/[0.05] backdrop-blur-2xl backdrop-saturate-150 bg-white/80 dark:bg-[#060d1f]/80`}
       >
+        {/* Top specular hairline */}
+        <div className="pointer-events-none absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-blue-400/50 dark:via-blue-400/35 to-transparent" />
+
         <div
-          className={`px-4 md:px-7 flex items-center justify-between gap-4 transition-all duration-300 ${
-            scrolled ? "py-2.5" : "py-3.5"
+          className={`px-4 md:px-6 flex items-center justify-between gap-4 transition-all duration-300 ${
+            scrolled ? "py-2" : "py-2.5 md:py-3"
           }`}
         >
           <Link href="/" className="flex items-center gap-2.5 group shrink-0">
-            <img
-              src="/logo.png"
-              alt="CareCompass"
-              className="w-8 h-8 md:w-9 md:h-9 transition-transform duration-300 group-hover:scale-105"
-            />
-            <span className="text-lg md:text-xl font-bold tracking-tight bg-gradient-to-r from-blue-600 via-indigo-600 to-emerald-500 dark:from-blue-400 dark:via-indigo-400 dark:to-emerald-400 bg-clip-text text-transparent">
-              CareCompass
-            </span>
+            <div className="relative flex items-center justify-center">
+              <div className="absolute -inset-1.5 rounded-full bg-gradient-to-tr from-blue-500/25 via-indigo-500/20 to-emerald-400/25 blur-md opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+              <img
+                src="/logo.png"
+                alt="CareCompass"
+                className="relative w-8 h-8 md:w-9 md:h-9 transition-transform duration-300 group-hover:scale-105 group-hover:drop-shadow-[0_0_10px_rgba(59,130,246,0.35)]"
+              />
+            </div>
+            <div className="flex items-center gap-2">
+              <span className="text-lg md:text-xl font-bold tracking-tight bg-gradient-to-r from-blue-600 via-indigo-600 to-emerald-500 dark:from-blue-400 dark:via-indigo-300 dark:to-emerald-400 bg-clip-text text-transparent">
+                CareCompass
+              </span>
+              <span className="hidden xl:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold tracking-wide bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                AI
+              </span>
+            </div>
           </Link>
 
-          <nav className="hidden md:flex items-center gap-8">
-            {["Modules", "Protocol", "Security", "FAQ"].map((item) => (
-              <a
-                key={item}
-                href={`#${item.toLowerCase()}`}
-                className="text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
-              >
-                {item}
-              </a>
-            ))}
+          <nav
+            aria-label="Primary Navigation"
+            className="hidden md:flex items-center gap-1 p-1 rounded-full bg-slate-100/75 dark:bg-white/[0.04] border border-slate-200/70 dark:border-white/[0.07] shadow-inner shadow-slate-900/[0.02]"
+          >
+            {["Modules", "Protocol", "Security", "FAQ"].map((item) => {
+              const id = item.toLowerCase();
+              const isActive = activeSection === id;
+              return (
+                <a
+                  key={item}
+                  href={`#${id}`}
+                  className={`relative px-4 py-1.5 rounded-full text-xs font-semibold tracking-wide transition-all duration-200 ${
+                    isActive
+                      ? "bg-white dark:bg-white/12 text-blue-600 dark:text-blue-300 shadow-sm shadow-slate-900/5 ring-1 ring-slate-200/70 dark:ring-white/10"
+                      : "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-white/60 dark:hover:bg-white/[0.06]"
+                  }`}
+                >
+                  {item}
+                </a>
+              );
+            })}
           </nav>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={toggleTheme}
               aria-label="Toggle color theme"
-              className="w-9 h-9 md:w-10 md:h-10 rounded-xl border border-slate-200/80 dark:border-white/[0.1] bg-white/70 dark:bg-white/[0.05] flex items-center justify-center hover:scale-105 transition-all cursor-pointer"
+              className="w-9 h-9 md:w-10 md:h-10 rounded-full border border-slate-200/80 dark:border-white/[0.1] bg-white/80 dark:bg-white/[0.05] flex items-center justify-center hover:scale-105 hover:border-blue-500/30 hover:shadow-md hover:shadow-blue-500/10 active:scale-95 transition-all cursor-pointer group"
             >
               {isDark ? (
-                <Moon className="w-4 h-4 text-blue-400" />
+                <Moon className="w-4 h-4 text-blue-400 transition-transform duration-300 group-hover:-rotate-12" />
               ) : (
-                <Sun className="w-4 h-4 text-amber-500" />
+                <Sun className="w-4 h-4 text-amber-500 transition-transform duration-300 group-hover:rotate-45" />
               )}
             </button>
 
             {user ? (
               <Link
                 href="/dashboard"
-                className="px-4 md:px-5 py-2 md:py-2.5 bg-slate-900 dark:bg-white text-white dark:text-slate-900 rounded-xl font-semibold text-xs md:text-sm shadow-md hover:opacity-90 transition-all inline-flex items-center gap-1.5"
+                className="group/cta px-4 md:px-5 py-2 md:py-2.5 bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 dark:from-white dark:via-slate-100 dark:to-white text-white dark:text-slate-900 rounded-full font-semibold text-xs md:text-sm shadow-md hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200 inline-flex items-center gap-1.5"
               >
-                Dashboard <ArrowRight className="w-3.5 h-3.5" />
+                Dashboard
+                <ArrowRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover/cta:translate-x-0.5" />
               </Link>
             ) : (
               <>
                 <Link
                   href="/auth/login"
-                  className="hidden sm:inline-flex px-3.5 py-2 text-xs md:text-sm font-semibold text-slate-700 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
+                  className="hidden sm:inline-flex px-4 py-2 rounded-full text-xs md:text-sm font-semibold text-slate-700 dark:text-slate-200 hover:text-blue-600 dark:hover:text-blue-300 hover:bg-slate-100/80 dark:hover:bg-white/[0.06] transition-all"
                 >
                   Log in
                 </Link>
                 <Link
                   href="/auth/signup"
-                  className="hidden sm:inline-flex px-4 md:px-5 py-2 md:py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-semibold text-xs md:text-sm shadow-md shadow-blue-600/25 transition-all"
+                  className="hidden sm:inline-flex group/cta px-4 md:px-5 py-2 md:py-2.5 bg-gradient-to-r from-blue-600 via-indigo-600 to-blue-600 bg-[length:200%_100%] hover:bg-right text-white rounded-full font-semibold text-xs md:text-sm shadow-lg shadow-blue-600/25 hover:shadow-blue-600/40 hover:-translate-y-0.5 active:translate-y-0 transition-all duration-300 items-center gap-1.5"
                 >
                   Get Started
+                  <ArrowRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover/cta:translate-x-0.5" />
                 </Link>
               </>
             )}
@@ -234,35 +281,53 @@ export default function Home() {
               type="button"
               onClick={() => setMobileMenu(!mobileMenu)}
               aria-label="Toggle mobile menu"
-              className="md:hidden w-9 h-9 rounded-xl border border-slate-200 dark:border-white/[0.1] bg-white/70 dark:bg-white/[0.05] flex items-center justify-center"
+              className="md:hidden w-9 h-9 rounded-full border border-slate-200 dark:border-white/[0.1] bg-white/80 dark:bg-white/[0.05] flex items-center justify-center hover:border-blue-500/30 transition-colors cursor-pointer"
             >
               {mobileMenu ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
             </button>
           </div>
         </div>
 
+        {/* Subtle Scroll Progress Line */}
+        {scrolled && (
+          <div className="h-[2px] w-full bg-slate-200/40 dark:bg-white/[0.04]">
+            <div
+              className="h-full bg-gradient-to-r from-blue-500 via-indigo-500 to-emerald-400 transition-[width] duration-150 ease-out"
+              style={{ width: `${scrollProgress}%` }}
+            />
+          </div>
+        )}
+
         {/* Mobile Menu */}
         {mobileMenu && (
-          <div className="md:hidden border-t border-slate-200/70 dark:border-white/[0.08] px-6 py-6 space-y-5 bg-white/95 dark:bg-[#050b18]/95 rounded-b-2xl">
-            <div className="flex flex-col gap-3">
-              {["Modules", "Protocol", "Security", "FAQ"].map((item) => (
-                <a
-                  key={item}
-                  href={`#${item.toLowerCase()}`}
-                  onClick={() => setMobileMenu(false)}
-                  className="text-base font-semibold text-slate-800 dark:text-slate-200 hover:text-blue-600 py-1"
-                >
-                  {item}
-                </a>
-              ))}
+          <div className="md:hidden border-t border-slate-200/70 dark:border-white/[0.08] px-5 py-5 space-y-4 bg-white/95 dark:bg-[#060d1f]/95 backdrop-blur-2xl rounded-b-2xl">
+            <div className="grid grid-cols-2 gap-2">
+              {["Modules", "Protocol", "Security", "FAQ"].map((item) => {
+                const id = item.toLowerCase();
+                const isActive = activeSection === id;
+                return (
+                  <a
+                    key={item}
+                    href={`#${id}`}
+                    onClick={() => setMobileMenu(false)}
+                    className={`px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all ${
+                      isActive
+                        ? "bg-blue-50 dark:bg-blue-500/15 text-blue-600 dark:text-blue-300 border border-blue-200/70 dark:border-blue-500/25"
+                        : "text-slate-700 dark:text-slate-200 bg-slate-100/60 dark:bg-white/[0.04] hover:bg-slate-100 dark:hover:bg-white/[0.08]"
+                    }`}
+                  >
+                    {item}
+                  </a>
+                );
+              })}
             </div>
-            <div className="h-px bg-slate-200 dark:bg-white/10" />
+            <div className="h-px bg-slate-200/80 dark:bg-white/10" />
             <div className="flex flex-col gap-2.5">
               {user ? (
                 <Link
                   href="/dashboard"
                   onClick={() => setMobileMenu(false)}
-                  className="w-full py-3 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 font-semibold text-sm flex items-center justify-center gap-2"
+                  className="w-full py-3 rounded-full bg-gradient-to-r from-slate-900 to-slate-800 dark:from-white dark:to-slate-100 text-white dark:text-slate-900 font-semibold text-sm flex items-center justify-center gap-2 shadow-md"
                 >
                   Open Dashboard <ArrowRight className="w-4 h-4" />
                 </Link>
@@ -271,14 +336,14 @@ export default function Home() {
                   <Link
                     href="/auth/login"
                     onClick={() => setMobileMenu(false)}
-                    className="w-full py-3 rounded-xl border border-slate-200 dark:border-white/10 font-semibold text-sm text-center"
+                    className="w-full py-2.5 rounded-full border border-slate-200 dark:border-white/15 font-semibold text-sm text-center text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-white/[0.05] transition-colors"
                   >
                     Log in
                   </Link>
                   <Link
                     href="/auth/signup"
                     onClick={() => setMobileMenu(false)}
-                    className="w-full py-3 rounded-xl bg-blue-600 text-white font-semibold text-sm text-center"
+                    className="w-full py-2.5 rounded-full bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-semibold text-sm text-center shadow-lg shadow-blue-600/25"
                   >
                     Get Started Free
                   </Link>
