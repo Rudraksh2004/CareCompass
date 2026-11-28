@@ -245,44 +245,57 @@ export default function DashboardPage() {
   return (
     <div className="max-w-7xl mx-auto space-y-8 pb-20">
       {/* ─── HERO COMMAND BANNER ─── */}
-      <section className="relative overflow-hidden rounded-[2rem] md:rounded-[2.5rem] border border-white/80 dark:border-white/[0.08] bg-white/60 dark:bg-[#080f1e]/70 backdrop-blur-2xl p-6 sm:p-8 md:p-10 shadow-[0_20px_60px_-20px_rgba(15,23,42,0.12)] dark:shadow-[0_24px_70px_-20px_rgba(0,0,0,0.65)]">
+      <section className="relative overflow-hidden rounded-[2rem] md:rounded-[2.25rem] border border-white/80 dark:border-white/[0.09] ring-1 ring-inset ring-white/50 dark:ring-white/[0.04] bg-white/70 dark:bg-[#070e1f]/80 backdrop-blur-2xl backdrop-saturate-150 p-6 sm:p-8 md:p-10 shadow-[0_24px_70px_-20px_rgba(37,99,235,0.14)] dark:shadow-[0_28px_80px_-20px_rgba(0,0,0,0.75)]">
+        {/* Top specular highlight */}
+        <div className="pointer-events-none absolute inset-x-12 top-0 h-px bg-gradient-to-r from-transparent via-blue-400/60 dark:via-blue-400/40 to-transparent" />
         {/* Ambient corner glows */}
-        <div className="pointer-events-none absolute -top-24 -right-24 w-80 h-80 rounded-full bg-gradient-to-br from-blue-500/20 via-indigo-500/10 to-transparent blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-24 -left-24 w-72 h-72 rounded-full bg-gradient-to-tr from-emerald-500/15 via-teal-500/10 to-transparent blur-3xl" />
+        <div className="pointer-events-none absolute -top-28 -right-24 w-96 h-96 rounded-full bg-gradient-to-br from-blue-500/20 via-indigo-500/15 to-transparent blur-3xl" />
+        <div className="pointer-events-none absolute -bottom-28 -left-24 w-80 h-80 rounded-full bg-gradient-to-tr from-emerald-500/15 via-teal-500/10 to-transparent blur-3xl" />
+        {/* Subtle dot matrix */}
+        <div
+          className="pointer-events-none absolute inset-0 opacity-[0.35] dark:opacity-[0.15]"
+          style={{
+            backgroundImage: "radial-gradient(rgba(100,116,139,0.22) 1px, transparent 1px)",
+            backgroundSize: "24px 24px",
+          }}
+        />
 
         <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-8">
           <div className="space-y-4 max-w-2xl">
             <div className="flex flex-wrap items-center gap-2.5">
-              <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-700 dark:text-emerald-300 text-[11px] font-bold tracking-wide">
-                <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+              <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-emerald-700 dark:text-emerald-300 text-[11px] font-bold tracking-wide shadow-sm shadow-emerald-500/5">
+                <span className="relative flex h-2 w-2">
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+                  <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
+                </span>
                 Clinical Core Online
               </span>
-              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-900/5 dark:bg-white/[0.06] text-slate-600 dark:text-slate-300 text-[11px] font-semibold">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/80 dark:bg-white/[0.06] border border-slate-200/70 dark:border-white/[0.08] text-slate-600 dark:text-slate-300 text-[11px] font-semibold">
                 {todayLabel}
               </span>
             </div>
 
-            <div className="flex items-start sm:items-center gap-3.5">
-              <div className="hidden sm:flex w-12 h-12 rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white items-center justify-center shadow-lg shadow-blue-600/25 shrink-0">
+            <div className="flex items-start sm:items-center gap-4">
+              <div className="hidden sm:flex relative w-13 h-13 rounded-2xl bg-gradient-to-br from-blue-600 via-indigo-600 to-emerald-500 text-white items-center justify-center shadow-lg shadow-blue-600/30 shrink-0">
                 <Sparkles className="w-6 h-6" />
               </div>
               <div>
-                <h1 className="text-2xl sm:text-4xl font-black tracking-tight text-slate-900 dark:text-white">
+                <h1 className="text-2xl sm:text-4xl font-black tracking-tight text-slate-900 dark:text-white leading-[1.12]">
                   {getGreeting()},{" "}
-                  <span className="bg-gradient-to-r from-blue-600 via-indigo-600 to-emerald-500 dark:from-blue-400 dark:via-indigo-400 dark:to-emerald-400 bg-clip-text text-transparent">
+                  <span className="bg-gradient-to-r from-blue-600 via-indigo-600 to-emerald-500 dark:from-blue-400 dark:via-indigo-300 dark:to-emerald-400 bg-clip-text text-transparent">
                     {displayName}
                   </span>
                 </h1>
-                <p className="text-sm sm:text-base text-slate-600 dark:text-slate-400 font-medium mt-1 leading-relaxed">
+                <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300/90 font-medium mt-1.5 leading-relaxed">
                   Your unified health command center — monitor medication adherence, vitals, and AI diagnostics in one place.
                 </p>
               </div>
             </div>
           </div>
 
-          {/* Right side: Quick Actions + Core ID */}
+          {/* Right side: Core ID + Quick Actions */}
           <div className="flex flex-col sm:flex-row lg:flex-col xl:flex-row items-stretch sm:items-center gap-3 shrink-0">
-            <div className="px-5 py-3.5 rounded-2xl bg-white/70 dark:bg-white/[0.04] border border-slate-200/80 dark:border-white/[0.08] backdrop-blur-md">
+            <div className="px-4 py-3 rounded-2xl bg-white/80 dark:bg-white/[0.04] border border-slate-200/80 dark:border-white/[0.08] backdrop-blur-md shadow-sm">
               <p className="text-[10px] font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400">
                 Secure Core ID
               </p>
@@ -297,14 +310,14 @@ export default function DashboardPage() {
             <div className="flex items-center gap-2.5">
               <Link
                 href="/dashboard/chat"
-                className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-2xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 font-bold text-xs sm:text-sm shadow-lg shadow-slate-900/15 dark:shadow-white/10 hover:opacity-90 hover:-translate-y-0.5 transition-all"
+                className="group/btn flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-2xl bg-gradient-to-r from-blue-600 via-indigo-600 to-blue-600 bg-[length:200%_100%] hover:bg-right text-white font-bold text-xs sm:text-sm shadow-lg shadow-blue-600/25 hover:shadow-blue-600/40 hover:-translate-y-0.5 active:translate-y-0 transition-all duration-300"
               >
                 <Bot className="w-4 h-4" />
                 Ask AI
               </Link>
               <Link
                 href="/dashboard/health"
-                className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-2xl bg-white/80 dark:bg-white/[0.06] border border-slate-200/80 dark:border-white/[0.1] text-slate-800 dark:text-white font-bold text-xs sm:text-sm hover:bg-white dark:hover:bg-white/[0.1] hover:-translate-y-0.5 transition-all"
+                className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-2xl bg-white/85 dark:bg-white/[0.06] border border-slate-200/80 dark:border-white/[0.1] text-slate-800 dark:text-white font-bold text-xs sm:text-sm hover:bg-white dark:hover:bg-white/[0.1] hover:border-blue-500/30 hover:-translate-y-0.5 transition-all shadow-sm"
               >
                 <LineChart className="w-4 h-4 text-blue-600 dark:text-blue-400" />
                 Log Vitals
@@ -319,8 +332,9 @@ export default function DashboardPage() {
         {/* 1. Adherence Ring */}
         <Link
           href="/dashboard/reminders"
-          className="group relative overflow-hidden rounded-3xl border border-white/80 dark:border-white/[0.08] bg-white/60 dark:bg-[#080f1e]/65 backdrop-blur-xl p-6 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:border-emerald-500/30"
+          className="group relative overflow-hidden rounded-3xl border border-white/80 dark:border-white/[0.08] ring-1 ring-inset ring-white/40 dark:ring-white/[0.03] bg-white/70 dark:bg-[#080f1e]/75 backdrop-blur-xl p-6 transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_20px_45px_-15px_rgba(16,185,129,0.2)] hover:border-emerald-500/35"
         >
+          <div className="pointer-events-none absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent via-emerald-400/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
           <div className="flex items-center justify-between mb-4">
             <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
               Today&apos;s Adherence
@@ -329,17 +343,27 @@ export default function DashboardPage() {
           </div>
           <div className="flex items-center justify-between gap-4">
             <div>
-              <div className="text-3xl font-black tracking-tight text-slate-900 dark:text-white">
-                {dataLoading ? "—" : `${adherenceData.progressPercent}%`}
-              </div>
-              <p className="text-xs font-medium text-slate-500 dark:text-slate-400 mt-1">
+              {dataLoading ? (
+                <div className="h-9 w-20 rounded-lg bg-slate-200/70 dark:bg-white/10 animate-pulse" />
+              ) : (
+                <div className="text-3xl font-black tracking-tight text-slate-900 dark:text-white">
+                  {adherenceData.progressPercent}%
+                </div>
+              )}
+              <p className="text-xs font-medium text-slate-500 dark:text-slate-400 mt-1.5">
                 {adherenceData.totalDoses === 0
                   ? "No doses scheduled"
                   : `${adherenceData.takenToday} of ${adherenceData.totalDoses} doses taken`}
               </p>
             </div>
             <div className="relative w-14 h-14 flex items-center justify-center shrink-0">
-              <svg className="w-14 h-14 -rotate-90" viewBox="0 0 56 56">
+              <svg className="w-14 h-14 -rotate-90 drop-shadow-[0_0_8px_rgba(16,185,129,0.25)]" viewBox="0 0 56 56">
+                <defs>
+                  <linearGradient id="adherenceGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stopColor="#10b981" />
+                    <stop offset="100%" stopColor="#3b82f6" />
+                  </linearGradient>
+                </defs>
                 <circle
                   cx="28"
                   cy="28"
@@ -354,12 +378,12 @@ export default function DashboardPage() {
                   cy="28"
                   r={ringRadius}
                   fill="none"
-                  stroke="currentColor"
+                  stroke="url(#adherenceGrad)"
                   strokeWidth="5"
                   strokeLinecap="round"
                   strokeDasharray={ringCircumference}
                   strokeDashoffset={ringOffset}
-                  className="text-emerald-500 transition-all duration-700"
+                  className="transition-all duration-700"
                 />
               </svg>
               <CheckCircle2 className="w-4 h-4 text-emerald-500 absolute" />
@@ -370,20 +394,25 @@ export default function DashboardPage() {
         {/* 2. Active Reminders */}
         <Link
           href="/dashboard/reminders"
-          className="group relative overflow-hidden rounded-3xl border border-white/80 dark:border-white/[0.08] bg-white/60 dark:bg-[#080f1e]/65 backdrop-blur-xl p-6 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:border-blue-500/30"
+          className="group relative overflow-hidden rounded-3xl border border-white/80 dark:border-white/[0.08] ring-1 ring-inset ring-white/40 dark:ring-white/[0.03] bg-white/70 dark:bg-[#080f1e]/75 backdrop-blur-xl p-6 transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_20px_45px_-15px_rgba(59,130,246,0.2)] hover:border-blue-500/35"
         >
+          <div className="pointer-events-none absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent via-blue-400/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
           <div className="flex items-center justify-between mb-4">
             <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
               Active Reminders
             </span>
-            <div className="w-9 h-9 rounded-xl bg-blue-500/10 ring-1 ring-blue-500/20 flex items-center justify-center text-blue-600 dark:text-blue-400">
+            <div className="w-9 h-9 rounded-xl bg-blue-500/10 ring-1 ring-blue-500/20 flex items-center justify-center text-blue-600 dark:text-blue-400 group-hover:scale-110 transition-transform">
               <Clock className="w-4 h-4" />
             </div>
           </div>
-          <div className="text-3xl font-black tracking-tight text-slate-900 dark:text-white">
-            {dataLoading ? "—" : reminderCount}
-          </div>
-          <p className="text-xs font-medium text-slate-500 dark:text-slate-400 mt-1">
+          {dataLoading ? (
+            <div className="h-9 w-16 rounded-lg bg-slate-200/70 dark:bg-white/10 animate-pulse" />
+          ) : (
+            <div className="text-3xl font-black tracking-tight text-slate-900 dark:text-white">
+              {reminderCount}
+            </div>
+          )}
+          <p className="text-xs font-medium text-slate-500 dark:text-slate-400 mt-1.5">
             {reminderCount === 1 ? "Medication schedule active" : "Medication schedules active"}
           </p>
         </Link>
@@ -391,20 +420,30 @@ export default function DashboardPage() {
         {/* 3. Health Vitals */}
         <Link
           href="/dashboard/health"
-          className="group relative overflow-hidden rounded-3xl border border-white/80 dark:border-white/[0.08] bg-white/60 dark:bg-[#080f1e]/65 backdrop-blur-xl p-6 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:border-indigo-500/30"
+          className="group relative overflow-hidden rounded-3xl border border-white/80 dark:border-white/[0.08] ring-1 ring-inset ring-white/40 dark:ring-white/[0.03] bg-white/70 dark:bg-[#080f1e]/75 backdrop-blur-xl p-6 transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_20px_45px_-15px_rgba(99,102,241,0.2)] hover:border-indigo-500/35"
         >
+          <div className="pointer-events-none absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent via-indigo-400/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
           <div className="flex items-center justify-between mb-4">
             <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
               Latest Weight Log
             </span>
-            <div className="w-9 h-9 rounded-xl bg-indigo-500/10 ring-1 ring-indigo-500/20 flex items-center justify-center text-indigo-600 dark:text-indigo-400">
+            <div className="w-9 h-9 rounded-xl bg-indigo-500/10 ring-1 ring-indigo-500/20 flex items-center justify-center text-indigo-600 dark:text-indigo-400 group-hover:scale-110 transition-transform">
               <Activity className="w-4 h-4" />
             </div>
           </div>
-          <div className="text-3xl font-black tracking-tight text-slate-900 dark:text-white">
-            {dataLoading ? "—" : latestWeight ? `${latestWeight} kg` : "Not logged"}
-          </div>
-          <p className="text-xs font-medium text-slate-500 dark:text-slate-400 mt-1">
+          {dataLoading ? (
+            <div className="h-9 w-24 rounded-lg bg-slate-200/70 dark:bg-white/10 animate-pulse" />
+          ) : latestWeight ? (
+            <div className="text-3xl font-black tracking-tight text-slate-900 dark:text-white">
+              {latestWeight}{" "}
+              <span className="text-base font-bold text-slate-400 dark:text-slate-500">kg</span>
+            </div>
+          ) : (
+            <div className="text-2xl font-black tracking-tight text-slate-900 dark:text-white">
+              Not logged
+            </div>
+          )}
+          <p className="text-xs font-medium text-slate-500 dark:text-slate-400 mt-1.5">
             {healthLogCount > 0
               ? `${healthLogCount} recorded biometric ${healthLogCount === 1 ? "entry" : "entries"}`
               : "Tap to record your first vital"}
@@ -414,13 +453,14 @@ export default function DashboardPage() {
         {/* 4. AI Predictor Hub */}
         <Link
           href="/dashboard/disease-predictor"
-          className="group relative overflow-hidden rounded-3xl border border-white/80 dark:border-white/[0.08] bg-white/60 dark:bg-[#080f1e]/65 backdrop-blur-xl p-6 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:border-violet-500/30"
+          className="group relative overflow-hidden rounded-3xl border border-white/80 dark:border-white/[0.08] ring-1 ring-inset ring-white/40 dark:ring-white/[0.03] bg-white/70 dark:bg-[#080f1e]/75 backdrop-blur-xl p-6 transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_20px_45px_-15px_rgba(139,92,246,0.2)] hover:border-violet-500/35"
         >
+          <div className="pointer-events-none absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent via-violet-400/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
           <div className="flex items-center justify-between mb-4">
             <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
               Diagnostic Engine
             </span>
-            <div className="w-9 h-9 rounded-xl bg-violet-500/10 ring-1 ring-violet-500/20 flex items-center justify-center text-violet-600 dark:text-violet-400">
+            <div className="w-9 h-9 rounded-xl bg-violet-500/10 ring-1 ring-violet-500/20 flex items-center justify-center text-violet-600 dark:text-violet-400 group-hover:scale-110 transition-transform">
               <Brain className="w-4 h-4" />
             </div>
           </div>
@@ -428,9 +468,12 @@ export default function DashboardPage() {
             <span className="text-2xl sm:text-3xl font-black tracking-tight text-slate-900 dark:text-white">
               Operational
             </span>
-            <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 shadow-[0_0_10px_rgba(16,185,129,0.7)]" />
+            <span className="relative flex h-2.5 w-2.5">
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+              <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500 shadow-[0_0_10px_rgba(16,185,129,0.7)]" />
+            </span>
           </div>
-          <p className="text-xs font-medium text-slate-500 dark:text-slate-400 mt-1">
+          <p className="text-xs font-medium text-slate-500 dark:text-slate-400 mt-1.5">
             Hybrid symptom &amp; bio-marker AI ready
           </p>
         </Link>
@@ -439,37 +482,38 @@ export default function DashboardPage() {
       {/* ─── SPOTLIGHT PROTOCOL NODES ─── */}
       <section className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* AI Disease Predictor */}
-        <div className="relative group overflow-hidden rounded-[2rem] bg-gradient-to-br from-indigo-600 via-blue-600 to-cyan-600 p-7 sm:p-9 flex flex-col justify-between min-h-[260px] shadow-xl shadow-indigo-600/20">
-          {/* Decorative rings */}
-          <div className="pointer-events-none absolute -right-12 -bottom-12 w-56 h-56 rounded-full border border-white/15" />
-          <div className="pointer-events-none absolute -right-4 -bottom-4 w-36 h-36 rounded-full border border-white/20" />
-          <div className="pointer-events-none absolute top-0 right-0 w-64 h-64 bg-white/10 blur-3xl rounded-full -mr-20 -mt-20" />
+        <div className="relative group overflow-hidden rounded-[2rem] bg-gradient-to-br from-indigo-600 via-blue-600 to-cyan-600 p-7 sm:p-9 flex flex-col justify-between min-h-[268px] shadow-[0_20px_50px_-15px_rgba(79,70,229,0.4)] ring-1 ring-inset ring-white/25">
+          {/* Decorative rings & glows */}
+          <div className="pointer-events-none absolute -right-12 -bottom-12 w-60 h-60 rounded-full border border-white/15 group-hover:scale-110 transition-transform duration-700" />
+          <div className="pointer-events-none absolute -right-4 -bottom-4 w-40 h-40 rounded-full border border-white/20 group-hover:scale-105 transition-transform duration-700" />
+          <div className="pointer-events-none absolute top-0 right-0 w-72 h-72 bg-white/15 blur-3xl rounded-full -mr-20 -mt-20" />
+          <div className="pointer-events-none absolute inset-x-10 top-0 h-px bg-gradient-to-r from-transparent via-white/50 to-transparent" />
 
-          <div className="relative z-10 space-y-3">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 backdrop-blur-md border border-white/20 text-white text-[11px] font-bold uppercase tracking-wider">
+          <div className="relative z-10 space-y-3.5">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 backdrop-blur-md border border-white/25 text-white text-[11px] font-bold uppercase tracking-wider">
               <Sparkles className="w-3.5 h-3.5" />
               AI Clinical Synthesis
             </div>
             <div className="flex items-center gap-3.5 pt-1">
-              <div className="w-12 h-12 rounded-2xl bg-white text-indigo-600 flex items-center justify-center shadow-lg shrink-0">
+              <div className="w-12 h-12 rounded-2xl bg-white text-indigo-600 flex items-center justify-center shadow-lg shadow-black/15 shrink-0 group-hover:scale-105 transition-transform">
                 <Activity className="w-6 h-6" />
               </div>
               <h2 className="text-2xl sm:text-3xl font-black text-white tracking-tight">
                 Disease Predictor
               </h2>
             </div>
-            <p className="text-blue-50/85 text-sm font-medium leading-relaxed max-w-md">
+            <p className="text-blue-50/90 text-sm font-medium leading-relaxed max-w-md">
               Run hybrid bio-marker analysis and symptom correlation to surface early risk insights and specialist recommendations.
             </p>
           </div>
 
-          <div className="relative z-10 pt-6 flex items-center justify-between">
-            <span className="text-xs font-semibold text-white/75">
+          <div className="relative z-10 pt-6 flex items-center justify-between gap-4">
+            <span className="text-xs font-semibold text-white/80">
               Non-diagnostic guidance
             </span>
             <Link
               href="/dashboard/disease-predictor"
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-white text-indigo-700 font-bold text-xs sm:text-sm shadow-lg hover:scale-[1.03] active:scale-[0.98] transition-transform"
+              className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-white text-indigo-700 font-bold text-xs sm:text-sm shadow-lg shadow-black/15 hover:scale-[1.03] active:scale-[0.98] transition-transform"
             >
               Initiate Bio-Sync
               <ArrowUpRight className="w-4 h-4" />
@@ -479,42 +523,48 @@ export default function DashboardPage() {
 
         {/* Emergency Protocol Card (Configured vs Setup State) */}
         {emergencyProfile ? (
-          <div className="relative group overflow-hidden rounded-[2rem] bg-gradient-to-br from-rose-600 via-red-600 to-orange-600 p-7 sm:p-9 flex flex-col justify-between min-h-[260px] shadow-xl shadow-rose-600/20">
-            <div className="pointer-events-none absolute -right-12 -bottom-12 w-56 h-56 rounded-full border border-white/15" />
-            <div className="pointer-events-none absolute top-0 right-0 w-64 h-64 bg-white/10 blur-3xl rounded-full -mr-20 -mt-20" />
+          <div className="relative group overflow-hidden rounded-[2rem] bg-gradient-to-br from-rose-600 via-red-600 to-orange-600 p-7 sm:p-9 flex flex-col justify-between min-h-[268px] shadow-[0_20px_50px_-15px_rgba(225,29,72,0.4)] ring-1 ring-inset ring-white/25">
+            <div className="pointer-events-none absolute -right-12 -bottom-12 w-60 h-60 rounded-full border border-white/15 group-hover:scale-110 transition-transform duration-700" />
+            <div className="pointer-events-none absolute top-0 right-0 w-72 h-72 bg-white/15 blur-3xl rounded-full -mr-20 -mt-20" />
+            <div className="pointer-events-none absolute inset-x-10 top-0 h-px bg-gradient-to-r from-transparent via-white/50 to-transparent" />
 
-            <div className="relative z-10 space-y-3">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 backdrop-blur-md border border-white/20 text-white text-[11px] font-bold uppercase tracking-wider">
+            <div className="relative z-10 space-y-3.5">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 backdrop-blur-md border border-white/25 text-white text-[11px] font-bold uppercase tracking-wider">
                 <HeartPulse className="w-3.5 h-3.5" />
                 Rapid Response Ready
               </div>
               <div className="flex items-center gap-3.5 pt-1">
-                <div className="w-12 h-12 rounded-2xl bg-white text-rose-600 flex items-center justify-center shadow-lg shrink-0">
+                <div className="w-12 h-12 rounded-2xl bg-white text-rose-600 flex items-center justify-center shadow-lg shadow-black/15 shrink-0 group-hover:scale-105 transition-transform">
                   <AlertCircle className="w-6 h-6" />
                 </div>
                 <div>
                   <h2 className="text-2xl sm:text-3xl font-black text-white tracking-tight">
                     Emergency Card
                   </h2>
-                  <p className="text-rose-100/80 text-xs font-mono font-semibold mt-0.5">
+                  <p className="text-rose-100/85 text-xs font-mono font-semibold mt-0.5">
                     ID: {user?.uid ? user.uid.slice(0, 10).toUpperCase() : "AUTH-REF"}
                   </p>
                 </div>
               </div>
-              <p className="text-rose-50/85 text-sm font-medium leading-relaxed max-w-md">
+              <p className="text-rose-50/90 text-sm font-medium leading-relaxed max-w-md">
                 Instant QR-accessible medical profile with critical blood group, allergy alerts, and emergency contacts.
               </p>
             </div>
 
             <div className="relative z-10 pt-6 flex flex-wrap items-center justify-between gap-3">
-              <div className="flex items-center gap-2.5">
-                <span className="px-4 py-2 rounded-xl bg-white/15 backdrop-blur-md border border-white/25 text-white text-xs font-bold">
+              <div className="flex items-center gap-2">
+                <span className="px-4 py-2 rounded-full bg-white/15 backdrop-blur-md border border-white/25 text-white text-xs font-bold">
                   Blood: {emergencyProfile.bloodGroup || "N/A"}
                 </span>
+                {emergencyProfile.allergies && (
+                  <span className="hidden sm:inline-flex px-3.5 py-2 rounded-full bg-white/15 backdrop-blur-md border border-white/25 text-white text-xs font-semibold max-w-[160px] truncate">
+                    Allergy: {emergencyProfile.allergies}
+                  </span>
+                )}
               </div>
               <Link
                 href="/dashboard/emergency"
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-white text-rose-600 font-bold text-xs sm:text-sm shadow-lg hover:scale-[1.03] active:scale-[0.98] transition-transform"
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-white text-rose-600 font-bold text-xs sm:text-sm shadow-lg shadow-black/15 hover:scale-[1.03] active:scale-[0.98] transition-transform"
               >
                 Open Card
                 <ArrowUpRight className="w-4 h-4" />
@@ -522,21 +572,22 @@ export default function DashboardPage() {
             </div>
           </div>
         ) : (
-          <div className="relative group overflow-hidden rounded-[2rem] border border-rose-500/20 dark:border-rose-500/25 bg-gradient-to-br from-rose-50/90 via-white/80 to-orange-50/70 dark:from-rose-950/40 dark:via-[#080f1e]/80 dark:to-orange-950/30 backdrop-blur-xl p-7 sm:p-9 flex flex-col justify-between min-h-[260px] shadow-xl">
-            <div className="relative z-10 space-y-3">
+          <div className="relative group overflow-hidden rounded-[2rem] border border-rose-500/25 dark:border-rose-500/25 ring-1 ring-inset ring-white/50 dark:ring-white/[0.04] bg-gradient-to-br from-rose-50/90 via-white/85 to-orange-50/75 dark:from-rose-950/40 dark:via-[#080f1e]/85 dark:to-orange-950/30 backdrop-blur-xl p-7 sm:p-9 flex flex-col justify-between min-h-[268px] shadow-xl">
+            <div className="pointer-events-none absolute -right-12 -bottom-12 w-56 h-56 rounded-full bg-rose-500/10 blur-3xl" />
+            <div className="relative z-10 space-y-3.5">
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-rose-500/10 border border-rose-500/20 text-rose-600 dark:text-rose-400 text-[11px] font-bold uppercase tracking-wider">
                 <HeartPulse className="w-3.5 h-3.5" />
                 Action Recommended
               </div>
               <div className="flex items-center gap-3.5 pt-1">
-                <div className="w-12 h-12 rounded-2xl bg-rose-500 text-white flex items-center justify-center shadow-lg shadow-rose-500/25 shrink-0">
+                <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-rose-500 to-orange-500 text-white flex items-center justify-center shadow-lg shadow-rose-500/25 shrink-0">
                   <AlertCircle className="w-6 h-6" />
                 </div>
                 <h2 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tracking-tight">
                   Emergency Card
                 </h2>
               </div>
-              <p className="text-slate-600 dark:text-slate-400 text-sm font-medium leading-relaxed max-w-md">
+              <p className="text-slate-600 dark:text-slate-300/90 text-sm font-medium leading-relaxed max-w-md">
                 Set up your scannable emergency medical ID with blood group, allergies, and ICE contacts for rapid first-responder access.
               </p>
             </div>
@@ -544,7 +595,7 @@ export default function DashboardPage() {
             <div className="relative z-10 pt-6 flex items-center justify-end">
               <Link
                 href="/dashboard/emergency"
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs sm:text-sm shadow-lg shadow-rose-600/25 hover:scale-[1.03] active:scale-[0.98] transition-all"
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-gradient-to-r from-rose-600 to-orange-600 hover:opacity-95 text-white font-bold text-xs sm:text-sm shadow-lg shadow-rose-600/25 hover:scale-[1.03] active:scale-[0.98] transition-all"
               >
                 <Plus className="w-4 h-4" />
                 Configure Emergency ID
@@ -555,10 +606,10 @@ export default function DashboardPage() {
       </section>
 
       {/* ─── TODAY'S MEDICATION SCHEDULE PREVIEW ─── */}
-      <section className="rounded-[2rem] border border-white/80 dark:border-white/[0.08] bg-white/60 dark:bg-[#080f1e]/65 backdrop-blur-xl p-6 sm:p-8 shadow-sm">
+      <section className="rounded-[2rem] border border-white/80 dark:border-white/[0.08] ring-1 ring-inset ring-white/40 dark:ring-white/[0.03] bg-white/70 dark:bg-[#080f1e]/75 backdrop-blur-xl p-6 sm:p-8 shadow-sm">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-rose-500/10 ring-1 ring-rose-500/20 flex items-center justify-center text-rose-600 dark:text-rose-400">
+          <div className="flex items-center gap-3.5">
+            <div className="w-11 h-11 rounded-2xl bg-rose-500/10 ring-1 ring-rose-500/20 flex items-center justify-center text-rose-600 dark:text-rose-400">
               <Pill className="w-5 h-5" />
             </div>
             <div>
@@ -574,12 +625,23 @@ export default function DashboardPage() {
           </div>
           <Link
             href="/dashboard/reminders"
-            className="inline-flex items-center gap-1.5 text-xs font-bold text-blue-600 dark:text-blue-400 hover:underline self-start sm:self-center"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-blue-500/10 hover:bg-blue-500/15 text-xs font-bold text-blue-600 dark:text-blue-400 transition-colors self-start sm:self-center"
           >
             {reminders.length > 0 ? "Manage schedule" : "Add reminder"}
             <ArrowUpRight className="w-3.5 h-3.5" />
           </Link>
         </div>
+
+        {reminders.length > 0 && adherenceData.totalDoses > 0 && (
+          <div className="mb-5">
+            <div className="h-2 w-full rounded-full bg-slate-200/70 dark:bg-white/[0.06] overflow-hidden">
+              <div
+                className="h-full rounded-full bg-gradient-to-r from-emerald-500 via-teal-500 to-blue-500 transition-all duration-700"
+                style={{ width: `${adherenceData.progressPercent}%` }}
+              />
+            </div>
+          </div>
+        )}
 
         {reminders.length > 0 ? (
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -595,15 +657,15 @@ export default function DashboardPage() {
                 <Link
                   key={rem.id}
                   href="/dashboard/reminders"
-                  className="flex flex-col justify-between gap-3 p-4 rounded-2xl bg-white/80 dark:bg-white/[0.03] border border-slate-200/70 dark:border-white/[0.07] hover:border-blue-500/30 transition-all"
+                  className="group flex flex-col justify-between gap-3 p-4 rounded-2xl bg-white/85 dark:bg-white/[0.03] border border-slate-200/75 dark:border-white/[0.07] hover:border-blue-500/35 hover:shadow-md transition-all"
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div>
-                      <p className="font-bold text-sm text-slate-900 dark:text-white">
+                      <p className="font-bold text-sm text-slate-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
                         {rem.medicineName}
                       </p>
                       {rem.dosage && (
-                        <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">
+                        <p className="text-xs text-slate-500 dark:text-slate-400 font-medium mt-0.5">
                           {rem.dosage}
                         </p>
                       )}
@@ -622,7 +684,7 @@ export default function DashboardPage() {
                     {(rem.times || []).slice(0, 4).map((time, idx) => (
                       <span
                         key={idx}
-                        className="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-white/[0.06] text-[11px] font-mono font-semibold text-slate-600 dark:text-slate-300"
+                        className="px-2.5 py-1 rounded-lg bg-slate-100/90 dark:bg-white/[0.06] text-[11px] font-mono font-semibold text-slate-600 dark:text-slate-300"
                       >
                         {time}
                       </span>
@@ -633,13 +695,13 @@ export default function DashboardPage() {
             })}
           </div>
         ) : (
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-4 p-5 rounded-2xl border border-dashed border-slate-300/80 dark:border-white/[0.12] bg-white/40 dark:bg-white/[0.02]">
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-4 p-5 rounded-2xl border border-dashed border-slate-300/80 dark:border-white/[0.12] bg-white/45 dark:bg-white/[0.02]">
             <p className="text-sm text-slate-600 dark:text-slate-400 font-medium text-center sm:text-left">
               No active medication reminders yet. Create a schedule to track daily adherence.
             </p>
             <Link
               href="/dashboard/reminders"
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition-colors shrink-0"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-gradient-to-r from-blue-600 to-indigo-600 hover:opacity-95 text-white text-xs font-bold shadow-md shadow-blue-600/20 transition-all shrink-0"
             >
               <Plus className="w-4 h-4" />
               New Reminder
@@ -664,7 +726,7 @@ export default function DashboardPage() {
               <Link
                 key={feature.route + feature.title}
                 href={feature.route}
-                className={`group relative overflow-hidden rounded-3xl border border-white/80 dark:border-white/[0.08] bg-white/60 dark:bg-[#080f1e]/65 backdrop-blur-xl p-6 transition-all duration-300 hover:-translate-y-1.5 hover:shadow-2xl ${accent.hoverBorder}`}
+                className={`group relative overflow-hidden rounded-3xl border border-white/80 dark:border-white/[0.08] ring-1 ring-inset ring-white/40 dark:ring-white/[0.03] bg-white/70 dark:bg-[#080f1e]/75 backdrop-blur-xl p-6 transition-all duration-300 hover:-translate-y-1.5 hover:shadow-2xl ${accent.hoverBorder}`}
               >
                 <div
                   className={`pointer-events-none absolute inset-0 bg-gradient-to-br ${accent.glow} opacity-0 group-hover:opacity-100 transition-opacity duration-300`}
@@ -672,7 +734,7 @@ export default function DashboardPage() {
                 <div className="relative z-10 flex flex-col justify-between h-full gap-4">
                   <div className="flex items-start justify-between gap-3">
                     <div
-                      className={`w-12 h-12 rounded-2xl flex items-center justify-center transition-transform duration-300 group-hover:scale-110 ${accent.iconBg} ${accent.iconText}`}
+                      className={`w-12 h-12 rounded-2xl flex items-center justify-center transition-transform duration-300 group-hover:scale-110 shadow-sm ${accent.iconBg} ${accent.iconText}`}
                     >
                       {feature.icon}
                     </div>
@@ -687,7 +749,7 @@ export default function DashboardPage() {
                   </div>
 
                   <div>
-                    <h4 className="font-extrabold text-slate-900 dark:text-white text-base tracking-tight mb-1">
+                    <h4 className="font-extrabold text-slate-900 dark:text-white text-base tracking-tight mb-1.5">
                       {feature.title}
                     </h4>
                     <p className="text-xs font-medium text-slate-600 dark:text-slate-400 leading-relaxed">
