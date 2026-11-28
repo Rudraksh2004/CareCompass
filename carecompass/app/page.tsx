@@ -684,24 +684,24 @@ export default function Home() {
             </form>
           </div>
 
-          {/* 4-Column Footer Grid */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10 mb-12">
-            <div className="space-y-4">
+          {/* 4-Column Compact Footer Grid */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 mb-8">
+            <div className="space-y-3">
               <div className="flex items-center gap-2.5">
-                <img src="/logo.png" alt="CareCompass" className="w-9 h-9" />
-                <span className="text-xl font-bold tracking-tight text-slate-900 dark:text-white">
+                <img src="/logo.png" alt="CareCompass" className="w-8 h-8" />
+                <span className="text-lg font-extrabold tracking-tight bg-gradient-to-r from-blue-600 via-indigo-600 to-emerald-500 dark:from-blue-400 dark:via-indigo-300 dark:to-emerald-400 bg-clip-text text-transparent">
                   CareCompass
                 </span>
               </div>
-              <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed max-w-xs">
+              <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed max-w-xs">
                 Empowering everyday health decisions with clear, non-diagnostic AI insights powered by Google Gemini.
               </p>
-              <div className="flex items-center gap-3 pt-1">
+              <div className="flex items-center gap-2 pt-0.5">
                 {[
                   {
                     label: "X / Social",
                     icon: (
-                      <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                      <svg className="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24">
                         <path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932 6.064-6.932zm-1.292 19.494h2.039L6.486 3.24H4.298l13.311 17.407z" />
                       </svg>
                     ),
@@ -709,12 +709,12 @@ export default function Home() {
                   },
                   {
                     label: "LinkedIn",
-                    icon: <Linkedin className="w-4 h-4" />,
+                    icon: <Linkedin className="w-3.5 h-3.5" />,
                     href: "https://www.linkedin.com/in/rudraksh-ganguly-411a39328/",
                   },
                   {
                     label: "GitHub",
-                    icon: <Github className="w-4 h-4" />,
+                    icon: <Github className="w-3.5 h-3.5" />,
                     href: "https://github.com/Rudraksh2004",
                   },
                 ].map((soc) => (
@@ -724,7 +724,7 @@ export default function Home() {
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label={soc.label}
-                    className="w-9 h-9 rounded-xl bg-white dark:bg-white/[0.04] border border-slate-200 dark:border-white/[0.08] flex items-center justify-center text-slate-600 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 hover:border-blue-500/30 transition-all"
+                    className="w-8 h-8 rounded-full bg-white/80 dark:bg-white/[0.05] border border-slate-200/80 dark:border-white/[0.08] flex items-center justify-center text-slate-600 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 hover:border-blue-500/30 transition-all shadow-sm"
                   >
                     {soc.icon}
                   </a>
@@ -733,10 +733,10 @@ export default function Home() {
             </div>
 
             <div>
-              <h4 className="text-xs font-semibold text-slate-900 dark:text-white uppercase tracking-wider mb-4">
+              <h4 className="text-[11px] font-bold text-slate-900 dark:text-white uppercase tracking-wider mb-3">
                 Modules
               </h4>
-              <ul className="space-y-3 text-sm text-slate-600 dark:text-slate-400">
+              <ul className="space-y-2 text-xs font-medium text-slate-600 dark:text-slate-400">
                 <li><Link href="/dashboard/report" className="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">Report Explainer</Link></li>
                 <li><Link href="/dashboard/disease-predictor" className="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">Disease Predictor</Link></li>
                 <li><Link href="/dashboard/reminders" className="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">Medicine &amp; Reminders</Link></li>
@@ -745,10 +745,10 @@ export default function Home() {
             </div>
 
             <div>
-              <h4 className="text-xs font-semibold text-slate-900 dark:text-white uppercase tracking-wider mb-4">
+              <h4 className="text-[11px] font-bold text-slate-900 dark:text-white uppercase tracking-wider mb-3">
                 Platform
               </h4>
-              <ul className="space-y-3 text-sm text-slate-600 dark:text-slate-400">
+              <ul className="space-y-2 text-xs font-medium text-slate-600 dark:text-slate-400">
                 <li><Link href="/about" className="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">About CareCompass</Link></li>
                 <li><a href="#security" className="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">Security Architecture</a></li>
                 <li><a href="#protocol" className="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">How It Works</a></li>
@@ -757,7 +757,7 @@ export default function Home() {
             </div>
 
             <div>
-              <h4 className="text-xs font-semibold text-slate-900 dark:text-white uppercase tracking-wider mb-4">
+              <h4 className="text-[11px] font-bold text-slate-900 dark:text-white uppercase tracking-wider mb-3">
                 Important Notice
               </h4>
               <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
@@ -767,14 +767,14 @@ export default function Home() {
             </div>
           </div>
 
-          <div className="pt-8 border-t border-slate-200/70 dark:border-white/[0.06] flex flex-col sm:flex-row justify-between items-center gap-4">
+          <div className="pt-5 border-t border-slate-200/70 dark:border-white/[0.06] flex flex-col sm:flex-row justify-between items-center gap-3">
             <p className="text-xs text-slate-500 dark:text-slate-400">
               © {new Date().getFullYear()} CareCompass. All rights reserved.
             </p>
-            <div className="flex items-center gap-2 text-xs font-medium text-emerald-600 dark:text-emerald-400">
-              <span className="relative flex h-2 w-2">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
+              <span className="relative flex h-1.5 w-1.5">
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
+                <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-500" />
               </span>
               All AI Modules Operational
             </div>
