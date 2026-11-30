@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { useSearchParams } from "next/navigation";
 import {
@@ -20,94 +20,186 @@ import {
   PanelLeft,
   Sparkles,
   Copy,
+  Check,
   RefreshCcw,
   Bot,
   User as UserIcon,
   MessageSquare,
-  AlertCircle,
+  X,
   ChevronRight,
-  History,
   Stethoscope,
-  Paperclip,
   Microscope,
   Pill,
-  Clock
+  HeartPulse,
+  ShieldCheck,
+  Search,
+  ArrowUpRight,
+  Clock,
+  Activity,
 } from "lucide-react";
+
+type TimestampLike = { toDate?: () => Date } | Date | null | undefined;
 
 interface Message {
   role: "user" | "assistant";
   content: string;
+  createdAt?: TimestampLike;
+  localTime?: string;
+}
+
+interface ChatSession {
+  id: string;
+  title?: string;
+  createdAt?: TimestampLike;
+}
+
+const STARTER_PROMPTS = [
+  {
+    category: "Lab & Diagnostics",
+    title: "Interpret blood work",
+    prompt:
+      "Can you help me understand what elevated LDL cholesterol and slightly low Vitamin D levels typically indicate, and what questions I should ask my doctor?",
+    icon: Microscope,
+    accent: "from-blue-500/15 to-cyan-500/15 text-blue-600 dark:text-blue-400 border-blue-500/20",
+  },
+  {
+    category: "Medications",
+    title: "Check side effects & timing",
+    prompt:
+      "What are common side effects and best practices for taking metformin with meals versus on an empty stomach?",
+    icon: Pill,
+    accent: "from-emerald-500/15 to-teal-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/20",
+  },
+  {
+    category: "Symptom Guidance",
+    title: "Evaluate persistent fatigue",
+    prompt:
+      "I've been feeling unusually fatigued and having mild afternoon headaches for the past week. What lifestyle factors or clinical checks should I consider?",
+    icon: Stethoscope,
+    accent: "from-indigo-500/15 to-violet-500/15 text-indigo-600 dark:text-indigo-400 border-indigo-500/20",
+  },
+  {
+    category: "Preventive Care",
+    title: "Heart-healthy daily habits",
+    prompt:
+      "What evidence-based nutrition and daily movement habits have the strongest impact on lowering resting heart rate and blood pressure?",
+    icon: HeartPulse,
+    accent: "from-rose-500/15 to-amber-500/15 text-rose-600 dark:text-rose-400 border-rose-500/20",
+  },
+];
+
+function formatMessageTime(msg: Message): string {
+  if (msg.localTime) return msg.localTime;
+  const createdAt = msg.createdAt;
+  if (createdAt && typeof createdAt === "object" && "toDate" in createdAt && typeof createdAt.toDate === "function") {
+    return createdAt
+      .toDate()
+      .toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+  }
+  if (createdAt instanceof Date) {
+    return createdAt.toLocaleTimeString([], {
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+  }
+  return "";
+}
+
+function formatSessionDate(createdAt: TimestampLike): string {
+  if (!createdAt || typeof createdAt !== "object" || !("toDate" in createdAt) || typeof createdAt.toDate !== "function") {
+    return "Recent";
+  }
+  const date = createdAt.toDate();
+  const now = new Date();
+  const diffDays = Math.floor(
+    (now.getTime() - date.getTime()) / (1000 * 60 * 60 * 24)
+  );
+  if (diffDays === 0) return "Today";
+  if (diffDays === 1) return "Yesterday";
+  if (diffDays < 7) return `${diffDays}d ago`;
+  return date.toLocaleDateString([], { month: "short", day: "numeric" });
 }
 
 export default function ChatPage() {
   const { user } = useAuth();
   const searchParams = useSearchParams();
   const bottomRef = useRef<HTMLDivElement | null>(null);
+  const textareaRef = useRef<HTMLTextAreaElement | null>(null);
+  const briefingTriggeredRef = useRef(false);
 
-  const [sessions, setSessions] = useState<any[]>([]);
+  const [sessions, setSessions] = useState<ChatSession[]>([]);
   const [activeSession, setActiveSession] = useState<string | null>(null);
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
+  const [searchQuery, setSearchQuery] = useState("");
   const [loading, setLoading] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [initializing, setInitializing] = useState(true);
   const [suggestions, setSuggestions] = useState<string[]>([]);
   const [copiedIndex, setCopiedIndex] = useState<number | null>(null);
-  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const fetchSessions = useCallback(async () => {
+    if (!user) return;
+    const data = await getChatSessions(user.uid);
+    setSessions(data as ChatSession[]);
+  }, [user]);
+
+  const loadMessages = useCallback(
+    async (sessionId: string) => {
+      if (!user) return;
+      const msgs = await getMessages(user.uid, sessionId);
+      setMessages(msgs as Message[]);
+      setActiveSession(sessionId);
+      setSuggestions([]);
+    },
+    [user]
+  );
 
   useEffect(() => {
     if (!user) return;
-    initializeChat();
-  }, [user]);
+    let cancelled = false;
 
-  const initializeChat = async () => {
-    if (!user) return;
-    setInitializing(true);
-    
-    const context = searchParams.get("context");
-    const specialist = searchParams.get("specialist");
+    const runInit = async () => {
+      const context = searchParams.get("context");
+      const specialist = searchParams.get("specialist");
 
-    if (context === "briefing" && specialist) {
-      const sid = await createChatSession(user.uid);
-      setActiveSession(sid);
-      setMessages([]);
-      await fetchSessions();
-      setInitializing(false);
-      return;
-    }
+      if (context === "briefing" && specialist) {
+        const sid = await createChatSession(user.uid);
+        if (cancelled) return;
+        setActiveSession(sid);
+        setMessages([]);
+        await fetchSessions();
+        if (!cancelled) setInitializing(false);
+        return;
+      }
 
-    const data = await getChatSessions(user.uid);
-    setSessions(data);
-    if (data.length > 0) {
-      const latest = data[0].id as string;
-      setActiveSession(latest);
-      await loadMessages(latest);
-    } else {
-      const newSessionId = await createChatSession(user.uid);
-      setActiveSession(newSessionId);
-      setMessages([]);
-      await fetchSessions();
-    }
-    setInitializing(false);
-  };
+      const data = (await getChatSessions(user.uid)) as ChatSession[];
+      if (cancelled) return;
+      setSessions(data);
+      if (data.length > 0) {
+        const latest = data[0].id;
+        setActiveSession(latest);
+        await loadMessages(latest);
+      } else {
+        const newSessionId = await createChatSession(user.uid);
+        if (cancelled) return;
+        setActiveSession(newSessionId);
+        setMessages([]);
+        await fetchSessions();
+      }
+      if (!cancelled) setInitializing(false);
+    };
 
-  const fetchSessions = async () => {
-    if (!user) return;
-    const data = await getChatSessions(user.uid);
-    setSessions(data);
-  };
-
-  const loadMessages = async (sessionId: string) => {
-    if (!user) return;
-    const msgs = await getMessages(user.uid, sessionId);
-    setMessages(msgs as Message[]);
-    setActiveSession(sessionId);
-  };
+    void runInit();
+    return () => {
+      cancelled = true;
+    };
+  }, [user, searchParams, fetchSessions, loadMessages]);
 
   useEffect(() => {
     const timeout = setTimeout(() => {
       bottomRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
-    }, 50);
+    }, 60);
     return () => clearTimeout(timeout);
   }, [messages.length, loading]);
 
@@ -118,6 +210,10 @@ export default function ChatPage() {
     setMessages([]);
     setSuggestions([]);
     await fetchSessions();
+    if (typeof window !== "undefined" && window.innerWidth < 768) {
+      setSidebarOpen(false);
+    }
+    textareaRef.current?.focus();
   };
 
   const handleDeleteChat = async (sessionId: string) => {
@@ -131,97 +227,154 @@ export default function ChatPage() {
     await fetchSessions();
   };
 
-  const generateSmartTitle = async (firstMessage: string, sessionId: string) => {
-    if (!user) return;
-    try {
-      const res = await fetch("/api/ai/generate-title", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ message: firstMessage }),
-      });
-      const data = await res.json();
-      const title = data.title || "Health Discussion";
-      await updateChatTitle(user.uid as string, sessionId as string, title as string);
-      await fetchSessions();
-    } catch (err) {
-      console.error("Title generation error:", err);
-    }
-  };
-
-  const typeMessage = async (fullText: string) => {
-    let currentText = "";
-    for (let i = 0; i < fullText.length; i++) {
-      currentText += fullText[i];
-      setMessages((prev) => {
-        const updated = [...prev];
-        updated[updated.length - 1] = { role: "assistant", content: currentText };
-        return updated;
-      });
-      await new Promise((resolve) => setTimeout(resolve, 8));
-    }
-  };
-
-  const sendMessage = async (overrideInput?: string) => {
-    const messageToSend = overrideInput || input;
-    if (!messageToSend.trim() || !user || loading) return;
-
-    const uid = user.uid as string;
-
-    let sessionId = activeSession;
-    if (!sessionId) {
-      sessionId = await createChatSession(user.uid);
-      setActiveSession(sessionId);
-      await fetchSessions();
-    }
-
-    const userMessage = messageToSend.trim();
-    const isFirstMessage = messages.length === 0;
-    setSuggestions([]);
-    setMessages((prev) => [...prev, { role: "user", content: userMessage }, { role: "assistant", content: "" }]);
-    setInput("");
-    setLoading(true);
-
-    try {
-      await saveMessage(uid, sessionId, "user", userMessage);
-      if (isFirstMessage) generateSmartTitle(userMessage, sessionId);
-
-      const chatRes = await fetch("/api/ai/chat", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ message: userMessage, uid: uid, sessionId: sessionId }),
-      });
-      const chatData = await chatRes.json();
-      const aiReply = (chatData.reply as string) || "I'm here to help with your health questions.";
-      await typeMessage(aiReply);
-      await saveMessage(uid, sessionId, "assistant", aiReply);
-
+  const generateSmartTitle = useCallback(
+    async (firstMessage: string, sessionId: string) => {
+      if (!user) return;
       try {
-        const suggestionRes = await fetch("/api/ai/suggestions", {
+        const res = await fetch("/api/ai/generate-title", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ text: aiReply }),
+          body: JSON.stringify({ message: firstMessage }),
         });
-        const suggestionData = await suggestionRes.json();
-        setSuggestions(suggestionData.suggestions || []);
-      } catch {
-        setSuggestions([]);
+        const data = await res.json();
+        const title = data.title || "Health Discussion";
+        await updateChatTitle(user.uid, sessionId, title);
+        await fetchSessions();
+      } catch (err) {
+        console.error("Title generation error:", err);
       }
-    } catch (error) {
-      console.error("Chat error:", error);
-      setMessages((prev) => [...prev.slice(0, -1), { role: "assistant", content: "Clinical connection error. Please try again." }]);
+    },
+    [user, fetchSessions]
+  );
+
+  const typeMessage = async (fullText: string) => {
+    const chunkSize = 4;
+    let currentText = "";
+    for (let i = 0; i < fullText.length; i += chunkSize) {
+      currentText += fullText.slice(i, i + chunkSize);
+      setMessages((prev) => {
+        const updated = [...prev];
+        const last = updated[updated.length - 1];
+        updated[updated.length - 1] = {
+          role: "assistant",
+          content: currentText,
+          localTime: last?.localTime,
+        };
+        return updated;
+      });
+      await new Promise((resolve) => setTimeout(resolve, 10));
     }
-    setLoading(false);
   };
+
+  const sendMessage = useCallback(
+    async (overrideInput?: string) => {
+      const messageToSend = overrideInput ?? input;
+      if (!messageToSend.trim() || !user || loading) return;
+
+      const uid = user.uid as string;
+      let sessionId = activeSession;
+      if (!sessionId) {
+        sessionId = await createChatSession(user.uid);
+        setActiveSession(sessionId);
+        await fetchSessions();
+      }
+
+      const nowTime = new Date().toLocaleTimeString([], {
+        hour: "2-digit",
+        minute: "2-digit",
+      });
+
+      const userMessage = messageToSend.trim();
+      const isFirstMessage = messages.length === 0;
+      setSuggestions([]);
+      setMessages((prev) => [
+        ...prev,
+        { role: "user", content: userMessage, localTime: nowTime },
+        { role: "assistant", content: "", localTime: nowTime },
+      ]);
+      setInput("");
+      if (textareaRef.current) {
+        textareaRef.current.style.height = "auto";
+      }
+      setLoading(true);
+
+      try {
+        await saveMessage(uid, sessionId, "user", userMessage);
+        if (isFirstMessage) generateSmartTitle(userMessage, sessionId);
+
+        const chatRes = await fetch("/api/ai/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            message: userMessage,
+            uid,
+            sessionId,
+          }),
+        });
+        const chatData = await chatRes.json();
+        const aiReply =
+          (chatData.reply as string) ||
+          "I'm here to help with your health questions.";
+        await typeMessage(aiReply);
+        await saveMessage(uid, sessionId, "assistant", aiReply);
+
+        try {
+          const suggestionRes = await fetch("/api/ai/suggestions", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ text: aiReply }),
+          });
+          const suggestionData = await suggestionRes.json();
+          setSuggestions(suggestionData.suggestions || []);
+        } catch {
+          setSuggestions([]);
+        }
+      } catch (error) {
+        console.error("Chat error:", error);
+        setMessages((prev) => [
+          ...prev.slice(0, -1),
+          {
+            role: "assistant",
+            content: "Clinical connection error. Please try again.",
+            localTime: nowTime,
+          },
+        ]);
+      }
+      setLoading(false);
+    },
+    [
+      input,
+      user,
+      loading,
+      activeSession,
+      messages.length,
+      fetchSessions,
+      generateSmartTitle,
+    ]
+  );
 
   useEffect(() => {
     const context = searchParams.get("context");
     const specialist = searchParams.get("specialist");
     const doctor = searchParams.get("doctor");
-    if (context === "briefing" && (specialist || doctor) && user && !initializing && messages.length === 0) {
+    if (
+      context === "briefing" &&
+      (specialist || doctor) &&
+      user &&
+      !initializing &&
+      messages.length === 0 &&
+      !briefingTriggeredRef.current
+    ) {
+      briefingTriggeredRef.current = true;
       const doctorStr = doctor ? `Dr. ${doctor} (${specialist})` : specialist;
-      sendMessage(`I was just recommended to consult ${doctorStr} based on my disease prediction. Can you explain why this recommendation was made and what specific clinical details from my profile should I discuss with them during the visit?`);
+      const timer = setTimeout(() => {
+        void sendMessage(
+          `I was just recommended to consult ${doctorStr} based on my disease prediction. Can you explain why this recommendation was made and what specific clinical details from my profile should I discuss with them during the visit?`
+        );
+      }, 0);
+      return () => clearTimeout(timer);
     }
-  }, [user, initializing, searchParams, sendMessage, messages.length]);
+  }, [user, initializing, searchParams, messages.length, sendMessage]);
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
     if (e.key === "Enter" && !e.shiftKey) {
@@ -236,304 +389,479 @@ export default function ChatPage() {
     setTimeout(() => setCopiedIndex(null), 2000);
   };
 
-  return (
-    <div className="max-w-7xl mx-auto space-y-8 animate-in fade-in duration-1000 pb-12">
-      {/* 🔮 Ultra-Premium Chat Header */}
-      <div className="relative group overflow-hidden rounded-[2rem] md:rounded-[2.5rem] border border-white/80 dark:border-white/[0.05] bg-white/[0.4] dark:bg-[#030712]/30 backdrop-blur-[60px] p-6 md:p-10 transition-all duration-700 hover:shadow-2xl">
-        <div className="absolute top-0 right-0 w-96 h-96 bg-indigo-500/10 blur-[100px] -mr-48 -mt-48 transition-all group-hover:bg-indigo-500/20" />
-        <div className="absolute bottom-0 left-0 w-80 h-80 bg-emerald-500/10 blur-[100px] -ml-40 -mb-40" />
+  const filteredSessions = sessions.filter((s) =>
+    (s.title || "Consultation Routine")
+      .toLowerCase()
+      .includes(searchQuery.toLowerCase())
+  );
 
-        <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-8">
-          <div className="space-y-4">
-            <div className="flex items-center gap-3">
-              <div className="p-2 md:p-3 rounded-2xl bg-indigo-600/10 dark:bg-indigo-600/20 text-indigo-600 dark:text-indigo-400">
-                <Sparkles className="w-6 h-6 md:w-8 md:h-8" strokeWidth={2.5} />
-              </div>
-              <h1 className="text-3xl md:text-5xl font-black tracking-tight bg-gradient-to-r from-gray-900 via-gray-700 to-gray-500 dark:from-white dark:via-gray-300 dark:to-gray-500 bg-clip-text text-transparent">
+  const activeSessionTitle =
+    sessions.find((s) => s.id === activeSession)?.title || "New Consultation";
+
+  return (
+    <div className="max-w-[1400px] mx-auto animate-in fade-in duration-700">
+      {/* ─── COMPACT CLINICAL WORKSPACE HEADER ─── */}
+      <div className="mb-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 px-1">
+        <div className="flex items-center gap-3.5">
+          <div className="relative w-11 h-11 rounded-2xl bg-gradient-to-br from-blue-600 via-indigo-600 to-emerald-500 p-[1px] shadow-lg shadow-blue-500/20">
+            <div className="w-full h-full rounded-[15px] bg-white dark:bg-[#060d1f] flex items-center justify-center">
+              <Sparkles className="w-5 h-5 text-blue-600 dark:text-blue-400" />
+            </div>
+          </div>
+          <div>
+            <div className="flex items-center gap-2.5">
+              <h1 className="text-2xl md:text-3xl font-extrabold tracking-tight bg-gradient-to-r from-slate-900 via-blue-700 to-emerald-600 dark:from-white dark:via-blue-300 dark:to-emerald-400 bg-clip-text text-transparent">
                 AI Health Chat
               </h1>
+              <span className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                Live Clinical AI
+              </span>
             </div>
-            <p className="text-gray-950 dark:text-gray-400 font-bold max-w-xl text-lg leading-relaxed">
-              Your high-fidelity clinical assistant. Analyzing reports, patterns, and prescriptions with neural precision.
+            <p className="text-xs md:text-sm text-slate-500 dark:text-slate-400 font-medium">
+              Evidence-informed guidance for reports, medications, and everyday symptoms
             </p>
           </div>
+        </div>
 
-          <div className="flex flex-wrap gap-4">
-            <div className="px-6 py-4 md:px-8 md:py-5 rounded-[1.5rem] md:rounded-[2rem] bg-white/40 dark:bg-white/5 border border-white/60 dark:border-white/[0.05] backdrop-blur-md">
-              <p className="text-[10px] font-black uppercase tracking-widest text-gray-400 mb-1">Status</p>
-              <div className="flex items-center gap-2">
-                <div className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse shadow-[0_0_10px_rgba(16,185,129,0.5)]" />
-                <span className="text-xs md:text-sm font-black text-gray-950 dark:text-gray-200 uppercase tracking-tighter">Diagnostic AI Online</span>
-              </div>
-            </div>
+        <div className="flex items-center gap-2.5">
+          <div className="hidden md:flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/70 dark:bg-white/[0.04] border border-slate-200/80 dark:border-white/[0.08] backdrop-blur-xl text-xs font-semibold text-slate-600 dark:text-slate-300">
+            <ShieldCheck className="w-4 h-4 text-emerald-500" />
+            <span>Private &amp; Encrypted</span>
           </div>
+          <button
+            onClick={handleNewChat}
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white text-xs font-bold shadow-lg shadow-blue-600/25 hover:shadow-blue-600/40 hover:-translate-y-0.5 active:translate-y-0 transition-all cursor-pointer"
+          >
+            <Plus className="w-4 h-4" />
+            New Chat
+          </button>
         </div>
       </div>
 
-      {/* 🧩 IMPERATIVE CHAT INTERFACE */}
-      <div className="flex h-[80vh] md:h-[85vh] rounded-[2rem] md:rounded-[3.5rem] overflow-hidden border border-white/80 dark:border-white/[0.05] bg-white/[0.3] dark:bg-[#030712]/30 backdrop-blur-[80px] shadow-2xl relative">
-        {/* SIDEBAR - Mobile Overlay */}
+      {/* ─── MAIN LIQUID-GLASS STUDIO CONTAINER ─── */}
+      <div className="relative flex h-[calc(100vh-13rem)] min-h-[620px] max-h-[840px] rounded-3xl overflow-hidden border border-white/80 dark:border-white/[0.08] ring-1 ring-inset ring-white/50 dark:ring-white/[0.04] bg-white/65 dark:bg-[#060d1f]/75 backdrop-blur-2xl backdrop-saturate-150 shadow-[0_24px_70px_-15px_rgba(15,23,42,0.12)] dark:shadow-[0_30px_80px_-15px_rgba(0,0,0,0.7)]">
+        {/* Ambient Corner Glows */}
+        <div className="pointer-events-none absolute -top-28 -right-28 w-96 h-96 rounded-full bg-blue-500/[0.08] dark:bg-blue-500/[0.12] blur-3xl" />
+        <div className="pointer-events-none absolute -bottom-28 -left-28 w-80 h-80 rounded-full bg-emerald-500/[0.07] dark:bg-emerald-500/[0.1] blur-3xl" />
+
+        {/* ─── LEFT CONSULTATION SIDEBAR ─── */}
         {sidebarOpen && (
-          <div className="fixed md:relative inset-0 md:inset-auto z-50 md:z-0 w-full md:w-80 border-r border-white/60 dark:border-white/[0.05] flex flex-col bg-white/95 dark:bg-[#0a0f1e]/95 md:bg-white/30 md:dark:bg-black/20 backdrop-blur-3xl animate-in slide-in-from-left duration-500">
-            <div className="flex md:hidden justify-end p-4">
-               <button onClick={() => setSidebarOpen(false)} className="p-2 rounded-xl bg-gray-100 dark:bg-white/5"><AlertCircle size={20}/></button>
-            </div>
-            <div className="p-6 border-b border-white/60 dark:border-white/[0.05]">
+          <aside className="fixed md:relative inset-0 md:inset-auto z-50 md:z-10 w-full md:w-[300px] lg:w-[316px] shrink-0 border-r border-slate-200/70 dark:border-white/[0.07] flex flex-col bg-white/95 dark:bg-[#070e20]/95 md:bg-slate-50/60 md:dark:bg-black/20 backdrop-blur-2xl">
+            {/* Mobile Close */}
+            <div className="flex md:hidden items-center justify-between px-5 py-4 border-b border-slate-200/70 dark:border-white/[0.07]">
+              <span className="text-sm font-bold text-slate-900 dark:text-white">
+                Consultations
+              </span>
               <button
-                onClick={handleNewChat}
-                className="w-full group relative overflow-hidden bg-gray-900 dark:bg-indigo-600 text-white py-4 rounded-2xl font-black flex items-center justify-center gap-3 transition-all hover:scale-[1.02] active:scale-95 shadow-xl"
+                onClick={() => setSidebarOpen(false)}
+                className="p-2 rounded-xl bg-slate-100 dark:bg-white/[0.06] text-slate-600 dark:text-slate-300"
+                aria-label="Close sidebar"
               >
-                <Plus size={20} className="transition-transform group-hover:rotate-90 duration-500" />
-                New Consultation
+                <X className="w-4 h-4" />
               </button>
             </div>
 
-            <div className="flex-1 overflow-y-auto p-4 space-y-3 custom-scrollbar">
-              <div className="flex items-center gap-2 px-2 pb-2">
-                <MessageSquare size={14} className="text-gray-400" />
-                <span className="text-[10px] font-black uppercase tracking-[0.2em] text-gray-400">Diagnostic Ledger</span>
+            {/* Search & New Button */}
+            <div className="p-4 space-y-3 border-b border-slate-200/60 dark:border-white/[0.06]">
+              <div className="relative">
+                <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Search consultations..."
+                  className="w-full pl-9 pr-3 py-2.5 rounded-xl text-xs font-medium bg-white/80 dark:bg-white/[0.04] border border-slate-200/80 dark:border-white/[0.08] text-slate-800 dark:text-slate-200 placeholder:text-slate-400 focus:outline-none focus:border-blue-500/50 focus:ring-2 focus:ring-blue-500/15 transition-all"
+                />
+              </div>
+            </div>
+
+            {/* Sessions List */}
+            <div className="flex-1 overflow-y-auto p-3 space-y-1.5">
+              <div className="flex items-center justify-between px-2.5 py-1.5">
+                <span className="text-[10px] font-bold uppercase tracking-[0.16em] text-slate-400 dark:text-slate-500">
+                  History ({filteredSessions.length})
+                </span>
               </div>
 
-              {sessions.map((session) => (
-                <div
-                  key={session.id}
-                  onClick={() => loadMessages(session.id)}
-                  className={`group relative flex items-center justify-between p-4 rounded-2xl cursor-pointer transition-all duration-300 border ${
-                    activeSession === session.id
-                      ? "bg-indigo-600 text-white border-indigo-500 shadow-lg shadow-indigo-600/20"
-                      : "bg-white/40 dark:bg-white/[0.02] border-white/80 dark:border-white/[0.03] text-gray-950 dark:text-gray-300 hover:bg-white hover:border-indigo-500/50"
-                  }`}
-                >
-                  <div 
-                    onClick={() => { loadMessages(session.id); if(window.innerWidth < 768) setSidebarOpen(false); }}
-                    className="flex items-center gap-3 flex-1 truncate"
-                  >
-                    <History size={16} className={activeSession === session.id ? "text-indigo-200" : "text-gray-400"} />
-                    <span className="text-xs font-black truncate text-inherit">
-                      {session.title || "Consultation Routine"}
-                    </span>
-                  </div>
-
-                  <button
-                    onClick={(e) => { e.stopPropagation(); handleDeleteChat(session.id); }}
-                    className={`p-2 rounded-lg transition-all ${activeSession === session.id ? "text-white/80 hover:bg-white/20" : "text-red-500 opacity-0 group-hover:opacity-100 hover:bg-red-500/10"}`}
-                  >
-                    <Trash2 size={14} />
-                  </button>
+              {filteredSessions.length === 0 ? (
+                <div className="px-3 py-8 text-center">
+                  <MessageSquare className="w-6 h-6 text-slate-300 dark:text-slate-600 mx-auto mb-2" />
+                  <p className="text-xs font-medium text-slate-400 dark:text-slate-500">
+                    {searchQuery
+                      ? "No matching consultations"
+                      : "No past consultations yet"}
+                  </p>
                 </div>
-              ))}
+              ) : (
+                filteredSessions.map((session) => {
+                  const isActive = activeSession === session.id;
+                  return (
+                    <div
+                      key={session.id}
+                      onClick={() => {
+                        loadMessages(session.id);
+                        if (
+                          typeof window !== "undefined" &&
+                          window.innerWidth < 768
+                        ) {
+                          setSidebarOpen(false);
+                        }
+                      }}
+                      className={`group relative flex items-center justify-between gap-2 px-3.5 py-3 rounded-2xl cursor-pointer transition-all duration-200 border ${
+                        isActive
+                          ? "bg-gradient-to-r from-blue-600/10 via-indigo-600/10 to-emerald-500/5 dark:from-blue-500/20 dark:via-indigo-500/15 dark:to-emerald-500/10 border-blue-500/30 dark:border-blue-400/30 shadow-sm"
+                          : "bg-transparent border-transparent hover:bg-white/80 dark:hover:bg-white/[0.04] hover:border-slate-200/70 dark:hover:border-white/[0.06]"
+                      }`}
+                    >
+                      {isActive && (
+                        <span className="absolute left-0 top-3 bottom-3 w-1 rounded-r-full bg-gradient-to-b from-blue-500 to-emerald-500" />
+                      )}
+
+                      <div className="flex items-center gap-3 min-w-0 flex-1 pl-1">
+                        <div
+                          className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 transition-colors ${
+                            isActive
+                              ? "bg-blue-600 text-white shadow-sm shadow-blue-600/30"
+                              : "bg-slate-200/70 dark:bg-white/[0.06] text-slate-500 dark:text-slate-400 group-hover:text-blue-600 dark:group-hover:text-blue-400"
+                          }`}
+                        >
+                          <MessageSquare className="w-3.5 h-3.5" />
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <p
+                            className={`text-xs font-semibold truncate ${
+                              isActive
+                                ? "text-slate-900 dark:text-white"
+                                : "text-slate-700 dark:text-slate-300"
+                            }`}
+                          >
+                            {session.title || "New Consultation"}
+                          </p>
+                          <p className="text-[10px] text-slate-400 dark:text-slate-500 font-medium mt-0.5">
+                            {formatSessionDate(session.createdAt)}
+                          </p>
+                        </div>
+                      </div>
+
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleDeleteChat(session.id);
+                        }}
+                        aria-label="Delete consultation"
+                        className="p-1.5 rounded-lg text-slate-400 hover:text-rose-500 hover:bg-rose-500/10 opacity-0 group-hover:opacity-100 focus:opacity-100 transition-all cursor-pointer"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  );
+                })
+              )}
             </div>
-          </div>
+          </aside>
         )}
 
-        {/* CHAT AREA */}
-        <div className="flex-1 flex flex-col relative">
-          {/* TOP BAR */}
-          <div className="flex items-center justify-between px-4 md:px-8 py-4 md:py-5 border-b border-white/60 dark:border-white/[0.05] bg-white/40 dark:bg-black/20 backdrop-blur-xl">
-            <div className="flex items-center gap-3 md:gap-6">
+        {/* ─── RIGHT CONVERSATION CANVAS ─── */}
+        <div className="flex-1 flex flex-col min-w-0 relative z-10">
+          {/* Top Bar */}
+          <div className="flex items-center justify-between px-4 md:px-7 py-3.5 border-b border-slate-200/70 dark:border-white/[0.07] bg-white/50 dark:bg-white/[0.02] backdrop-blur-xl">
+            <div className="flex items-center gap-3 min-w-0">
               <button
                 onClick={() => setSidebarOpen(!sidebarOpen)}
-                className="w-10 h-10 flex items-center justify-center rounded-xl bg-gray-100 dark:bg-white/5 text-gray-600 dark:text-gray-400 hover:bg-indigo-600 hover:text-white transition-all shadow-sm"
+                aria-label="Toggle consultation sidebar"
+                className="w-9 h-9 flex items-center justify-center rounded-xl bg-white/80 dark:bg-white/[0.05] border border-slate-200/80 dark:border-white/[0.08] text-slate-600 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400 hover:border-blue-500/30 transition-all cursor-pointer shrink-0"
               >
-                <PanelLeft size={20} />
+                <PanelLeft className="w-4 h-4" />
               </button>
 
-              <div className="flex flex-col">
-                <h2 className="text-lg md:text-2xl font-black text-gray-900 dark:text-white flex items-center gap-2 md:gap-3">
-                  Bio-Core
-                  <div className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse shadow-[0_0_10px_rgba(16,185,129,0.5)]" />
-                </h2>
-                <div className="hidden sm:flex items-center gap-2">
-                   <div className="w-1 h-3 bg-indigo-500 rounded-full" />
-                   <span className="text-[9px] md:text-[10px] font-black text-indigo-500 uppercase tracking-widest leading-none">Clinical Science Mode</span>
+              <div className="min-w-0">
+                <div className="flex items-center gap-2">
+                  <h2 className="text-sm md:text-base font-bold text-slate-900 dark:text-white truncate">
+                    {activeSessionTitle}
+                  </h2>
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20 shrink-0">
+                    <Activity className="w-2.5 h-2.5" />
+                    Bio-Core
+                  </span>
                 </div>
               </div>
             </div>
+
+            <div className="flex items-center gap-2 text-[11px] font-medium text-slate-500 dark:text-slate-400">
+              <span className="hidden sm:inline">Gemini Clinical Engine</span>
+              <span className="w-2 h-2 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.7)]" />
+            </div>
           </div>
 
-          {/* MESSAGES */}
-          <div className="flex-1 overflow-y-auto p-4 md:p-10 space-y-6 md:space-y-10 custom-scrollbar relative">
-             <div className="absolute inset-0 bg-[url('https://grainy-gradients.vercel.app/noise.svg')] opacity-20 pointer-events-none" />
-             
-             {messages.length === 0 && !loading && (
-               <div className="h-full flex flex-col items-center justify-center text-center space-y-8 opacity-40 grayscale pointer-events-none z-10 relative">
-                  <div className="w-24 h-24 rounded-full border border-indigo-400/20 flex items-center justify-center bg-indigo-500/5">
-                     <Bot size={48} className="text-indigo-400" />
+          {/* Messages Scroll Area */}
+          <div className="flex-1 overflow-y-auto px-4 md:px-8 py-6 space-y-6">
+            {/* Empty / Welcome State */}
+            {messages.length === 0 && !loading && (
+              <div className="h-full flex flex-col items-center justify-center max-w-2xl mx-auto py-4 text-center">
+                <div className="relative mb-5">
+                  <div className="absolute -inset-4 rounded-full bg-gradient-to-tr from-blue-500/20 via-indigo-500/20 to-emerald-500/20 blur-2xl" />
+                  <div className="relative w-16 h-16 rounded-2xl bg-gradient-to-br from-blue-600 via-indigo-600 to-emerald-500 p-[1.5px] shadow-xl shadow-blue-500/20">
+                    <div className="w-full h-full rounded-[14.5px] bg-white dark:bg-[#0b1329] flex items-center justify-center">
+                      <Bot className="w-8 h-8 text-blue-600 dark:text-blue-400" />
+                    </div>
                   </div>
-                  <div>
-                    <h3 className="text-2xl font-black text-gray-900 dark:text-white">Neurological Core Idle</h3>
-                    <p className="text-sm font-bold text-gray-500">Initiate high-fidelity consultation below</p>
-                  </div>
-               </div>
-             )}
+                </div>
 
-            {messages.map((msg, index) => {
-              const timestamp = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-              const userIconColor = "bg-gradient-to-br from-indigo-500 to-purple-600";
-              
-              return (
-              <div
-                key={index}
-                className={`flex w-full animate-in fade-in slide-in-from-bottom-8 duration-700 ease-out z-10 relative ${
-                  msg.role === "user" ? "justify-end" : "justify-start"
-                }`}
-                style={{ animationDelay: `${index * 50}ms` }}
-              >
-                <div className={`flex gap-3 md:gap-5 max-w-[95%] md:max-w-[88%] ${msg.role === "user" ? "flex-row-reverse" : "flex-row"}`}>
-                   <div className={`w-12 h-12 rounded-2xl flex items-center justify-center flex-shrink-0 shadow-2xl relative group/avatar overflow-hidden ${
-                     msg.role === "user" ? userIconColor : "bg-white dark:bg-[#0f172a] border border-indigo-500/20"
-                   }`}>
-                      {msg.role === "user" ? (
-                        <UserIcon size={24} className="text-white relative z-10" />
-                      ) : (
-                        <div className="relative flex items-center justify-center">
-                          <Bot size={24} className="text-indigo-600 dark:text-indigo-400 relative z-10 animate-pulse" />
-                          <div className="absolute inset-0 bg-indigo-500/20 blur-lg rounded-full animate-ping scale-150" />
+                <h3 className="text-xl md:text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white mb-2">
+                  How can CareCompass help you today?
+                </h3>
+                <p className="text-xs md:text-sm text-slate-500 dark:text-slate-400 max-w-md mb-7 leading-relaxed">
+                  Ask about lab results, prescription instructions, symptom patterns, or preventive wellness. Pick a topic below or type your own question.
+                </p>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full text-left">
+                  {STARTER_PROMPTS.map((item) => {
+                    const Icon = item.icon;
+                    return (
+                      <button
+                        key={item.title}
+                        onClick={() => sendMessage(item.prompt)}
+                        className="group relative p-4 rounded-2xl bg-white/80 dark:bg-white/[0.03] border border-slate-200/80 dark:border-white/[0.08] hover:border-blue-500/40 dark:hover:border-blue-400/40 hover:bg-white dark:hover:bg-white/[0.06] hover:-translate-y-0.5 transition-all duration-200 shadow-sm hover:shadow-md cursor-pointer"
+                      >
+                        <div className="flex items-start justify-between gap-3">
+                          <div
+                            className={`w-9 h-9 rounded-xl bg-gradient-to-br border flex items-center justify-center shrink-0 ${item.accent}`}
+                          >
+                            <Icon className="w-4 h-4" />
+                          </div>
+                          <ArrowUpRight className="w-4 h-4 text-slate-300 dark:text-slate-600 group-hover:text-blue-500 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all" />
                         </div>
-                      )}
-                   </div>
-
-                   <div
-                    className={`relative p-4 md:p-7 rounded-[1.5rem] md:rounded-[2.5rem] text-sm md:text-base leading-relaxed break-words shadow-2xl group transition-all duration-500 border overflow-hidden ${
-                      msg.role === "user"
-                        ? "bg-gradient-to-br from-indigo-600 via-indigo-700 to-purple-800 text-white border-white/10 rounded-tr-none hover:shadow-indigo-500/20"
-                        : "bg-white/95 dark:bg-[#0f172a]/80 border-white/60 dark:border-white/[0.05] text-gray-950 dark:text-gray-100 backdrop-blur-3xl rounded-tl-none shadow-indigo-500/5 hover:border-indigo-500/30"
-                    }`}
-                  >
-                    <div className="prose prose-sm md:prose-base dark:prose-invert max-w-none prose-li:font-bold prose-p:font-bold prose-p:leading-relaxed relative z-10 text-inherit">
-                      <ReactMarkdown remarkPlugins={[remarkGfm]}>
-                        {msg.content}
-                      </ReactMarkdown>
-                    </div>
-
-                    <div className={`mt-4 flex items-center justify-between opacity-40 group-hover:opacity-100 transition-all duration-500 relative z-10`}>
-                      <div className="flex items-center gap-3">
-                         {msg.role === "assistant" && msg.content && (
-                           <>
-                            <button
-                              onClick={() => copyMessage(msg.content, index)}
-                              className="flex items-center gap-2 text-[10px] font-black uppercase tracking-widest hover:text-indigo-600 transition-colors"
-                            >
-                              {copiedIndex === index ? <Sparkles size={12} className="text-emerald-500" /> : <Copy size={12} />}
-                              {copiedIndex === index ? "Synced" : "Sync"}
-                            </button>
-                            <button
-                              onClick={() => {
-                                const lastUserMsg = [...messages].reverse().find(m => m.role === "user");
-                                if (lastUserMsg) sendMessage(lastUserMsg.content);
-                              }}
-                              className="flex items-center gap-2 text-[10px] font-black uppercase tracking-widest hover:text-purple-600 transition-colors"
-                            >
-                              <RefreshCcw size={12} />
-                              Re-Syn
-                            </button>
-                           </>
-                         )}
-                      </div>
-                      <div className="flex items-center gap-1.5 text-[9px] font-mono font-black uppercase tracking-tighter">
-                         <Clock size={10} /> {timestamp}
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            );})}
-
-            {loading && (
-              <div className="flex items-start gap-4 animate-in slide-in-from-bottom-4 duration-500 z-10 relative">
-                <div className="w-10 h-10 rounded-xl bg-indigo-600/10 dark:bg-indigo-600/20 border border-indigo-600/20 flex items-center justify-center text-indigo-600">
-                   <Bot size={20} className="animate-pulse" />
-                </div>
-                <div className="px-8 py-5 bg-white/90 dark:bg-white/5 border border-white/60 dark:border-white/[0.05] rounded-[2rem] rounded-tl-none backdrop-blur-md flex items-center gap-3">
-                   <div className="flex gap-1.5">
-                      <div className="w-2.5 h-2.5 rounded-full bg-indigo-600 animate-bounce" />
-                      <div className="w-2.5 h-2.5 rounded-full bg-purple-600 animate-bounce delay-150" />
-                      <div className="w-2.5 h-2.5 rounded-full bg-emerald-600 animate-bounce delay-300" />
-                   </div>
-                   <span className="text-xs font-black uppercase tracking-[0.2em] text-gray-400">Bio-Core Thinking</span>
+                        <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 mt-3">
+                          {item.category}
+                        </p>
+                        <p className="text-sm font-bold text-slate-800 dark:text-slate-100 mt-0.5">
+                          {item.title}
+                        </p>
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
             )}
 
-            <div ref={bottomRef} className="h-4" />
+            {/* Message Thread */}
+            {messages.map((msg, index) => {
+              const isUser = msg.role === "user";
+              const msgTime = formatMessageTime(msg);
+              const isStreamingThis =
+                loading && index === messages.length - 1 && !isUser;
+
+              return (
+                <div
+                  key={index}
+                  className={`flex w-full animate-in fade-in slide-in-from-bottom-3 duration-300 ${
+                    isUser ? "justify-end" : "justify-start"
+                  }`}
+                >
+                  <div
+                    className={`flex gap-3 max-w-[92%] md:max-w-[82%] ${
+                      isUser ? "flex-row-reverse" : "flex-row"
+                    }`}
+                  >
+                    {/* Avatar */}
+                    <div
+                      className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 mt-0.5 shadow-sm ${
+                        isUser
+                          ? "bg-gradient-to-br from-blue-600 to-indigo-600 text-white"
+                          : "bg-white dark:bg-[#0f172a] border border-slate-200/80 dark:border-white/[0.1] text-blue-600 dark:text-blue-400"
+                      }`}
+                    >
+                      {isUser ? (
+                        <UserIcon className="w-4 h-4" />
+                      ) : (
+                        <Bot className="w-4 h-4" />
+                      )}
+                    </div>
+
+                    {/* Bubble */}
+                    <div className="flex flex-col gap-1.5 min-w-0">
+                      <div
+                        className={`relative px-4 py-3.5 md:px-5 md:py-4 rounded-2xl text-sm leading-relaxed break-words transition-all group ${
+                          isUser
+                            ? "bg-gradient-to-br from-blue-600 via-blue-600 to-indigo-700 text-white rounded-tr-sm shadow-md shadow-blue-600/20"
+                            : "bg-white/90 dark:bg-[#0f172a]/85 border border-slate-200/80 dark:border-white/[0.08] text-slate-800 dark:text-slate-100 rounded-tl-sm shadow-sm backdrop-blur-xl"
+                        }`}
+                      >
+                        {!isUser && (
+                          <div className="flex items-center justify-between gap-4 mb-2 pb-2 border-b border-slate-100 dark:border-white/[0.06]">
+                            <div className="flex items-center gap-1.5">
+                              <span className="text-[11px] font-bold text-slate-900 dark:text-white">
+                                CareCompass AI
+                              </span>
+                              <span className="px-1.5 py-0.5 rounded-md text-[9px] font-bold uppercase tracking-wider bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+                                Clinical Insight
+                              </span>
+                            </div>
+                            {msgTime && (
+                              <span className="text-[10px] font-medium text-slate-400 flex items-center gap-1">
+                                <Clock className="w-2.5 h-2.5" />
+                                {msgTime}
+                              </span>
+                            )}
+                          </div>
+                        )}
+
+                        {isUser ? (
+                          <p className="text-sm font-medium leading-relaxed whitespace-pre-wrap">
+                            {msg.content}
+                          </p>
+                        ) : (
+                          <div className="prose prose-sm dark:prose-invert max-w-none prose-headings:font-bold prose-headings:text-slate-900 dark:prose-headings:text-white prose-h3:text-sm prose-h3:mt-3 prose-h3:mb-1.5 prose-p:text-slate-700 dark:prose-p:text-slate-200 prose-p:leading-relaxed prose-p:my-1.5 prose-li:text-slate-700 dark:prose-li:text-slate-200 prose-li:my-0.5 prose-strong:text-slate-900 dark:prose-strong:text-white prose-ul:my-1.5">
+                            {msg.content ? (
+                              <ReactMarkdown remarkPlugins={[remarkGfm]}>
+                                {msg.content}
+                              </ReactMarkdown>
+                            ) : (
+                              isStreamingThis && (
+                                <div className="flex items-center gap-2.5 py-1 text-slate-400">
+                                  <div className="flex gap-1">
+                                    <span className="w-1.5 h-1.5 rounded-full bg-blue-500 animate-bounce" />
+                                    <span className="w-1.5 h-1.5 rounded-full bg-indigo-500 animate-bounce [animation-delay:150ms]" />
+                                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-bounce [animation-delay:300ms]" />
+                                  </div>
+                                  <span className="text-xs font-medium">
+                                    Analyzing clinical context...
+                                  </span>
+                                </div>
+                              )
+                            )}
+                          </div>
+                        )}
+
+                        {/* User timestamp */}
+                        {isUser && msgTime && (
+                          <div className="mt-1.5 flex justify-end">
+                            <span className="text-[10px] text-blue-100/80 font-medium">
+                              {msgTime}
+                            </span>
+                          </div>
+                        )}
+                      </div>
+
+                      {/* Assistant Action Bar */}
+                      {!isUser && msg.content && !isStreamingThis && (
+                        <div className="flex items-center gap-2 px-1">
+                          <button
+                            onClick={() => copyMessage(msg.content, index)}
+                            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-semibold text-slate-500 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-white/80 dark:hover:bg-white/[0.05] transition-all cursor-pointer"
+                          >
+                            {copiedIndex === index ? (
+                              <>
+                                <Check className="w-3 h-3 text-emerald-500" />
+                                <span className="text-emerald-600 dark:text-emerald-400">
+                                  Copied
+                                </span>
+                              </>
+                            ) : (
+                              <>
+                                <Copy className="w-3 h-3" />
+                                <span>Copy</span>
+                              </>
+                            )}
+                          </button>
+
+                          <button
+                            onClick={() => {
+                              const prevUserMsg = [...messages]
+                                .slice(0, index)
+                                .reverse()
+                                .find((m) => m.role === "user");
+                              if (prevUserMsg) sendMessage(prevUserMsg.content);
+                            }}
+                            disabled={loading}
+                            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-semibold text-slate-500 dark:text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-white/80 dark:hover:bg-white/[0.05] transition-all disabled:opacity-40 cursor-pointer"
+                          >
+                            <RefreshCcw className="w-3 h-3" />
+                            <span>Regenerate</span>
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+
+            <div ref={bottomRef} className="h-2" />
           </div>
 
-          {/* SUGGESTIONS PILLS */}
-          {suggestions.length > 0 && (
-            <div className="px-4 md:px-10 pb-4 md:pb-6 animate-in fade-in slide-in-from-bottom-4 duration-700 z-20 relative overflow-x-auto scrollbar-none">
-              <div className="flex items-center gap-2 text-[10px] font-black uppercase tracking-widest text-gray-400 mb-3 md:mb-4 px-2 whitespace-nowrap">
-                <Sparkles size={12} className="text-amber-500" /> Neural Context Shortcuts
+          {/* ─── SUGGESTED FOLLOW-UPS ─── */}
+          {suggestions.length > 0 && !loading && (
+            <div className="px-4 md:px-8 pb-3 animate-in fade-in slide-in-from-bottom-2 duration-300">
+              <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-2">
+                <Sparkles className="w-3 h-3 text-amber-500" />
+                <span>Suggested follow-ups</span>
               </div>
-
-              <div className="flex flex-wrap gap-3">
+              <div className="flex flex-wrap gap-2">
                 {suggestions.map((s, i) => (
                   <button
                     key={i}
                     onClick={() => sendMessage(s)}
-                    className="group relative px-6 py-3 rounded-2xl bg-white/60 dark:bg-white/5 border border-white/80 dark:border-white/[0.05] text-xs font-black text-gray-700 dark:text-gray-300 hover:border-indigo-500 hover:text-indigo-600 transition-all hover:scale-105 active:scale-95 flex items-center gap-2 backdrop-blur-md"
+                    className="group inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/80 dark:bg-white/[0.04] border border-slate-200/80 dark:border-white/[0.08] text-xs font-medium text-slate-700 dark:text-slate-200 hover:border-blue-500/40 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-white dark:hover:bg-white/[0.08] transition-all shadow-sm cursor-pointer"
                   >
-                    <span className="truncate max-w-[200px]">{s}</span>
-                    <ChevronRight size={14} className="opacity-0 group-hover:opacity-100 transition-all -ml-2 group-hover:ml-0" />
+                    <span className="truncate max-w-[260px]">{s}</span>
+                    <ChevronRight className="w-3.5 h-3.5 text-slate-400 group-hover:text-blue-500 group-hover:translate-x-0.5 transition-all shrink-0" />
                   </button>
                 ))}
               </div>
             </div>
           )}
 
-          {/* FLOATING INPUT BAR */}
-          <div className="p-4 md:p-10 pb-6 md:pb-12 z-40 relative">
-             <div className="relative group max-w-6xl mx-auto">
-                {/* 🛡️ Premium Neural Forcefield */}
-                <div className={`absolute -inset-2 bg-gradient-to-r from-indigo-600 via-purple-600 to-indigo-600 rounded-[2rem] md:rounded-[3.5rem] blur-3xl transition-all duration-1000 ${input.trim() ? "opacity-30 scale-105" : "opacity-0 scale-100"}`} />
-                
-                <div className="relative flex items-center gap-2 md:gap-4 bg-white/95 dark:bg-[#030712]/95 backdrop-blur-[60px] px-4 md:px-6 py-3 md:py-4 rounded-[1.5rem] md:rounded-[3.5rem] border border-white/80 dark:border-white/[0.05] shadow-[0_40px_80px_rgba(0,0,0,0.2)] transition-all group-focus-within:border-indigo-500/50">
-                   
-                   {/* ➕ Attachment & Utility */}
-                   <button 
-                     onClick={() => fileInputRef.current?.click()}
-                     className="w-10 h-10 md:w-14 md:h-14 rounded-full bg-gray-50 dark:bg-white/5 text-gray-400 hover:text-indigo-500 hover:scale-110 transition-all flex items-center justify-center flex-shrink-0"
-                   >
-                     <Plus size={20} />
-                   </button>
-                   <input type="file" ref={fileInputRef} className="hidden" />
+          {/* ─── FLOATING COMPOSER BAR ─── */}
+          <div className="px-4 md:px-8 pb-4 pt-2 border-t border-slate-200/50 dark:border-white/[0.05] bg-white/40 dark:bg-white/[0.01] backdrop-blur-xl">
+            <div className="relative max-w-4xl mx-auto">
+              <div
+                className={`absolute -inset-0.5 rounded-2xl bg-gradient-to-r from-blue-500 via-indigo-500 to-emerald-500 blur-md transition-opacity duration-500 pointer-events-none ${
+                  input.trim() ? "opacity-25" : "opacity-0"
+                }`}
+              />
 
-                   <div className="flex-1 min-h-[40px] md:min-h-[50px] flex items-center">
-                     <textarea
-                        value={input}
-                        onChange={(e) => setInput(e.target.value)}
-                        onKeyDown={handleKeyDown}
-                        placeholder="Type clinical inquiry..."
-                        className="w-full bg-transparent border-none focus:ring-0 text-gray-950 dark:text-gray-100 font-bold placeholder:text-gray-400/50 text-sm md:text-xl resize-none py-2 md:py-3 custom-scrollbar overflow-hidden"
-                        rows={1}
-                        onInput={(e) => {
-                           const target = e.target as HTMLTextAreaElement;
-                           target.style.height = 'auto';
-                           target.style.height = (target.scrollHeight > 200 ? 200 : target.scrollHeight) + 'px';
-                        }}
-                     />
-                   </div>
+              <div className="relative flex items-end gap-2.5 bg-white/95 dark:bg-[#0b1329]/95 border border-slate-200/90 dark:border-white/[0.1] rounded-2xl px-4 py-2.5 shadow-lg shadow-slate-900/[0.04] dark:shadow-black/30 focus-within:border-blue-500/50 transition-all">
+                <textarea
+                  ref={textareaRef}
+                  value={input}
+                  onChange={(e) => setInput(e.target.value)}
+                  onKeyDown={handleKeyDown}
+                  placeholder="Ask about symptoms, lab reports, or medications..."
+                  rows={1}
+                  onInput={(e) => {
+                    const target = e.target as HTMLTextAreaElement;
+                    target.style.height = "auto";
+                    target.style.height =
+                      Math.min(target.scrollHeight, 160) + "px";
+                  }}
+                  className="flex-1 bg-transparent border-none focus:outline-none focus:ring-0 text-sm md:text-[15px] font-medium text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 resize-none py-2 max-h-40 leading-relaxed"
+                />
 
-                   <div className="flex items-center gap-2 md:gap-4 pr-1 md:pr-2">
-                     <button className="hidden sm:flex w-10 h-10 md:w-12 md:h-12 rounded-full text-gray-400 hover:text-purple-500 hover:bg-purple-500/10 transition-all items-center justify-center">
-                        <History size={18} />
-                     </button>
-                     
-                     <div className="relative">
-                        <button
-                          onClick={() => sendMessage()}
-                          disabled={loading || !input.trim()}
-                          className={`w-10 h-10 md:w-14 md:h-14 rounded-full flex items-center justify-center transition-all duration-500 ${
-                            input.trim() 
-                             ? "bg-indigo-600 text-white shadow-xl shadow-indigo-600/40 translate-x-0" 
-                             : "bg-gray-100 dark:bg-white/5 text-gray-400 scale-90 translate-x-1 md:translate-x-2 opacity-50 cursor-not-allowed"
-                          }`}
-                        >
-                          <Send size={18} className={input.trim() ? "translate-x-0.5" : ""} />
-                        </button>
-                     </div>
-                   </div>
-                </div>
-             </div>
+                <button
+                  onClick={() => sendMessage()}
+                  disabled={loading || !input.trim()}
+                  aria-label="Send message"
+                  className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 transition-all duration-200 ${
+                    input.trim() && !loading
+                      ? "bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-md shadow-blue-600/30 hover:shadow-lg hover:scale-105 active:scale-95 cursor-pointer"
+                      : "bg-slate-100 dark:bg-white/[0.06] text-slate-400 dark:text-slate-500 cursor-not-allowed"
+                  }`}
+                >
+                  <Send className="w-4 h-4" />
+                </button>
+              </div>
+
+              <div className="mt-2 flex items-center justify-between px-1 text-[10px] text-slate-400 dark:text-slate-500 font-medium">
+                <span>
+                  Informational only — always consult a qualified physician for medical decisions.
+                </span>
+                <span className="hidden sm:inline">
+                  Enter to send · Shift + Enter for new line
+                </span>
+              </div>
+            </div>
           </div>
         </div>
       </div>
