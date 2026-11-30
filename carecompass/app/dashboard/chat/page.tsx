@@ -400,10 +400,13 @@ export default function ChatPage() {
   return (
     <div className="max-w-[1400px] mx-auto animate-in fade-in duration-700">
       {/* ─── MAIN LIQUID-GLASS STUDIO CONTAINER (Fits in single viewport) ─── */}
-      <div className="relative flex h-[calc(100vh-8.5rem)] md:h-[calc(100vh-11.5rem)] min-h-[440px] rounded-3xl overflow-hidden border border-white/80 dark:border-white/[0.08] ring-1 ring-inset ring-white/50 dark:ring-white/[0.04] bg-white/65 dark:bg-[#060d1f]/75 backdrop-blur-2xl backdrop-saturate-150 shadow-[0_24px_70px_-15px_rgba(15,23,42,0.12)] dark:shadow-[0_30px_80px_-15px_rgba(0,0,0,0.7)]">
+      <div className="glass-refraction relative flex h-[calc(100vh-8.5rem)] md:h-[calc(100vh-11.5rem)] min-h-[440px] rounded-3xl overflow-hidden border border-white/80 dark:border-white/[0.09] ring-1 ring-inset ring-white/50 dark:ring-white/[0.04] bg-white/70 dark:bg-[#060d1f]/80 backdrop-blur-2xl backdrop-saturate-150 shadow-[0_28px_80px_-15px_rgba(15,23,42,0.16)] dark:shadow-[0_32px_90px_-15px_rgba(0,0,0,0.75)]">
+        {/* Top Iridescent Specular Hairline */}
+        <div className="pointer-events-none absolute inset-x-16 top-0 h-px bg-gradient-to-r from-transparent via-blue-500/60 to-transparent z-20" />
         {/* Ambient Corner Glows */}
-        <div className="pointer-events-none absolute -top-28 -right-28 w-96 h-96 rounded-full bg-blue-500/[0.08] dark:bg-blue-500/[0.12] blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-28 -left-28 w-80 h-80 rounded-full bg-emerald-500/[0.07] dark:bg-emerald-500/[0.1] blur-3xl" />
+        <div className="pointer-events-none absolute -top-28 -right-28 w-96 h-96 rounded-full bg-blue-500/[0.11] dark:bg-blue-500/[0.15] blur-3xl" />
+        <div className="pointer-events-none absolute -bottom-28 -left-28 w-80 h-80 rounded-full bg-emerald-500/[0.09] dark:bg-emerald-500/[0.12] blur-3xl" />
+        <div className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[300px] rounded-full bg-indigo-500/[0.04] dark:bg-indigo-500/[0.07] blur-3xl" />
 
         {/* ─── LEFT CONSULTATION SIDEBAR ─── */}
         {sidebarOpen && (
@@ -568,31 +571,33 @@ export default function ChatPage() {
             {/* Empty / Welcome State */}
             {messages.length === 0 && !loading && (
               <div className="h-full flex flex-col items-center justify-center max-w-2xl mx-auto py-2 text-center">
-                <div className="relative mb-3">
-                  <div className="absolute -inset-3 rounded-full bg-gradient-to-tr from-blue-500/20 via-indigo-500/20 to-emerald-500/20 blur-xl" />
-                  <div className="relative w-12 h-12 rounded-2xl bg-gradient-to-br from-blue-600 via-indigo-600 to-emerald-500 p-[1.5px] shadow-lg shadow-blue-500/20">
+                <div className="relative mb-4">
+                  <div className="absolute -inset-4 rounded-full bg-gradient-to-tr from-blue-500/25 via-indigo-500/25 to-emerald-500/25 blur-xl animate-pulse-slow" />
+                  <div className="absolute -inset-2 rounded-2xl border border-blue-500/20 dark:border-blue-400/20 animate-pulse" />
+                  <div className="relative w-14 h-14 rounded-2xl bg-gradient-to-br from-blue-600 via-indigo-600 to-emerald-500 p-[1.5px] shadow-xl shadow-blue-500/25">
                     <div className="w-full h-full rounded-[14.5px] bg-white dark:bg-[#0b1329] flex items-center justify-center">
-                      <Bot className="w-6 h-6 text-blue-600 dark:text-blue-400" />
+                      <Bot className="w-7 h-7 text-blue-600 dark:text-blue-400" />
                     </div>
                   </div>
                 </div>
 
-                <h2 className="text-lg md:text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white mb-1.5">
+                <h2 className="text-xl md:text-2xl font-extrabold tracking-tight bg-gradient-to-r from-slate-900 via-blue-700 to-emerald-600 dark:from-white dark:via-blue-300 dark:to-emerald-400 bg-clip-text text-transparent mb-1.5">
                   How can CareCompass help you today?
                 </h2>
                 <p className="text-xs md:text-sm text-slate-500 dark:text-slate-400 max-w-md mb-5 leading-relaxed">
                   Ask about lab results, prescription instructions, symptom patterns, or preventive wellness.
                 </p>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 w-full text-left">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full text-left">
                   {STARTER_PROMPTS.map((item) => {
                     const Icon = item.icon;
                     return (
                       <button
                         key={item.title}
                         onClick={() => sendMessage(item.prompt)}
-                        className="group relative p-3.5 rounded-2xl bg-white/80 dark:bg-white/[0.03] border border-slate-200/80 dark:border-white/[0.08] hover:border-blue-500/40 dark:hover:border-blue-400/40 hover:bg-white dark:hover:bg-white/[0.06] hover:-translate-y-0.5 transition-all duration-200 shadow-sm hover:shadow-md cursor-pointer"
+                        className="group relative overflow-hidden p-3.5 rounded-2xl bg-white/85 dark:bg-white/[0.04] border border-slate-200/80 dark:border-white/[0.08] hover:border-blue-500/45 dark:hover:border-blue-400/45 hover:bg-white dark:hover:bg-white/[0.07] hover:-translate-y-0.5 transition-all duration-300 shadow-sm hover:shadow-lg hover:shadow-blue-500/10 cursor-pointer"
                       >
+                        <div className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-transparent via-blue-500/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
                         <div className="flex items-start justify-between gap-2">
                           <div
                             className={`w-8 h-8 rounded-xl bg-gradient-to-br border flex items-center justify-center shrink-0 ${item.accent}`}
@@ -637,14 +642,16 @@ export default function ChatPage() {
                     <div
                       className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 mt-0.5 shadow-sm ${
                         isUser
-                          ? "bg-gradient-to-br from-blue-600 to-indigo-600 text-white"
-                          : "bg-white dark:bg-[#0f172a] border border-slate-200/80 dark:border-white/[0.1] text-blue-600 dark:text-blue-400"
+                          ? "bg-gradient-to-br from-blue-600 via-indigo-600 to-violet-600 text-white shadow-blue-600/25"
+                          : "bg-gradient-to-br from-blue-500/20 via-indigo-500/20 to-emerald-500/20 p-[1px]"
                       }`}
                     >
                       {isUser ? (
                         <UserIcon className="w-4 h-4" />
                       ) : (
-                        <Bot className="w-4 h-4" />
+                        <div className="w-full h-full rounded-[11px] bg-white dark:bg-[#0f172a] flex items-center justify-center text-blue-600 dark:text-blue-400">
+                          <Bot className="w-4 h-4" />
+                        </div>
                       )}
                     </div>
 
@@ -653,8 +660,8 @@ export default function ChatPage() {
                       <div
                         className={`relative px-4 py-3.5 md:px-5 md:py-4 rounded-2xl text-sm leading-relaxed break-words transition-all group ${
                           isUser
-                            ? "bg-gradient-to-br from-blue-600 via-blue-600 to-indigo-700 text-white rounded-tr-sm shadow-md shadow-blue-600/20"
-                            : "bg-white/90 dark:bg-[#0f172a]/85 border border-slate-200/80 dark:border-white/[0.08] text-slate-800 dark:text-slate-100 rounded-tl-sm shadow-sm backdrop-blur-xl"
+                            ? "bg-gradient-to-br from-blue-600 via-indigo-600 to-violet-700 text-white rounded-tr-sm border-t border-white/25 shadow-lg shadow-blue-600/20"
+                            : "bg-white/95 dark:bg-[#0f172a]/90 border border-slate-200/80 dark:border-white/[0.08] text-slate-800 dark:text-slate-100 rounded-tl-sm shadow-sm backdrop-blur-xl before:absolute before:left-0 before:top-4 before:bottom-4 before:w-[3px] before:rounded-r-full before:bg-gradient-to-b before:from-blue-500 before:via-indigo-500 before:to-emerald-500"
                         }`}
                       >
                         {!isUser && (
