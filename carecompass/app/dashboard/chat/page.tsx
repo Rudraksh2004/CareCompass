@@ -31,7 +31,6 @@ import {
   Microscope,
   Pill,
   HeartPulse,
-  ShieldCheck,
   Search,
   ArrowUpRight,
   Clock,
@@ -400,47 +399,8 @@ export default function ChatPage() {
 
   return (
     <div className="max-w-[1400px] mx-auto animate-in fade-in duration-700">
-      {/* ─── COMPACT CLINICAL WORKSPACE HEADER ─── */}
-      <div className="mb-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 px-1">
-        <div className="flex items-center gap-3.5">
-          <div className="relative w-11 h-11 rounded-2xl bg-gradient-to-br from-blue-600 via-indigo-600 to-emerald-500 p-[1px] shadow-lg shadow-blue-500/20">
-            <div className="w-full h-full rounded-[15px] bg-white dark:bg-[#060d1f] flex items-center justify-center">
-              <Sparkles className="w-5 h-5 text-blue-600 dark:text-blue-400" />
-            </div>
-          </div>
-          <div>
-            <div className="flex items-center gap-2.5">
-              <h1 className="text-2xl md:text-3xl font-extrabold tracking-tight bg-gradient-to-r from-slate-900 via-blue-700 to-emerald-600 dark:from-white dark:via-blue-300 dark:to-emerald-400 bg-clip-text text-transparent">
-                AI Health Chat
-              </h1>
-              <span className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                Live Clinical AI
-              </span>
-            </div>
-            <p className="text-xs md:text-sm text-slate-500 dark:text-slate-400 font-medium">
-              Evidence-informed guidance for reports, medications, and everyday symptoms
-            </p>
-          </div>
-        </div>
-
-        <div className="flex items-center gap-2.5">
-          <div className="hidden md:flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/70 dark:bg-white/[0.04] border border-slate-200/80 dark:border-white/[0.08] backdrop-blur-xl text-xs font-semibold text-slate-600 dark:text-slate-300">
-            <ShieldCheck className="w-4 h-4 text-emerald-500" />
-            <span>Private &amp; Encrypted</span>
-          </div>
-          <button
-            onClick={handleNewChat}
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white text-xs font-bold shadow-lg shadow-blue-600/25 hover:shadow-blue-600/40 hover:-translate-y-0.5 active:translate-y-0 transition-all cursor-pointer"
-          >
-            <Plus className="w-4 h-4" />
-            New Chat
-          </button>
-        </div>
-      </div>
-
-      {/* ─── MAIN LIQUID-GLASS STUDIO CONTAINER ─── */}
-      <div className="relative flex h-[calc(100vh-13rem)] min-h-[620px] max-h-[840px] rounded-3xl overflow-hidden border border-white/80 dark:border-white/[0.08] ring-1 ring-inset ring-white/50 dark:ring-white/[0.04] bg-white/65 dark:bg-[#060d1f]/75 backdrop-blur-2xl backdrop-saturate-150 shadow-[0_24px_70px_-15px_rgba(15,23,42,0.12)] dark:shadow-[0_30px_80px_-15px_rgba(0,0,0,0.7)]">
+      {/* ─── MAIN LIQUID-GLASS STUDIO CONTAINER (Fits in single viewport) ─── */}
+      <div className="relative flex h-[calc(100vh-8.5rem)] md:h-[calc(100vh-11.5rem)] min-h-[440px] rounded-3xl overflow-hidden border border-white/80 dark:border-white/[0.08] ring-1 ring-inset ring-white/50 dark:ring-white/[0.04] bg-white/65 dark:bg-[#060d1f]/75 backdrop-blur-2xl backdrop-saturate-150 shadow-[0_24px_70px_-15px_rgba(15,23,42,0.12)] dark:shadow-[0_30px_80px_-15px_rgba(0,0,0,0.7)]">
         {/* Ambient Corner Glows */}
         <div className="pointer-events-none absolute -top-28 -right-28 w-96 h-96 rounded-full bg-blue-500/[0.08] dark:bg-blue-500/[0.12] blur-3xl" />
         <div className="pointer-events-none absolute -bottom-28 -left-28 w-80 h-80 rounded-full bg-emerald-500/[0.07] dark:bg-emerald-500/[0.1] blur-3xl" />
@@ -565,7 +525,7 @@ export default function ChatPage() {
         {/* ─── RIGHT CONVERSATION CANVAS ─── */}
         <div className="flex-1 flex flex-col min-w-0 relative z-10">
           {/* Top Bar */}
-          <div className="flex items-center justify-between px-4 md:px-7 py-3.5 border-b border-slate-200/70 dark:border-white/[0.07] bg-white/50 dark:bg-white/[0.02] backdrop-blur-xl">
+          <div className="flex items-center justify-between px-4 md:px-6 py-3 border-b border-slate-200/70 dark:border-white/[0.07] bg-white/50 dark:bg-white/[0.02] backdrop-blur-xl">
             <div className="flex items-center gap-3 min-w-0">
               <button
                 onClick={() => setSidebarOpen(!sidebarOpen)}
@@ -577,62 +537,71 @@ export default function ChatPage() {
 
               <div className="min-w-0">
                 <div className="flex items-center gap-2">
-                  <h2 className="text-sm md:text-base font-bold text-slate-900 dark:text-white truncate">
+                  <h1 className="text-sm md:text-base font-extrabold tracking-tight text-slate-900 dark:text-white truncate">
                     {activeSessionTitle}
-                  </h2>
-                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20 shrink-0">
+                  </h1>
+                  <span className="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20 shrink-0">
                     <Activity className="w-2.5 h-2.5" />
-                    Bio-Core
+                    AI Health Chat
                   </span>
                 </div>
               </div>
             </div>
 
-            <div className="flex items-center gap-2 text-[11px] font-medium text-slate-500 dark:text-slate-400">
-              <span className="hidden sm:inline">Gemini Clinical Engine</span>
-              <span className="w-2 h-2 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.7)]" />
+            <div className="flex items-center gap-2.5 shrink-0">
+              <div className="hidden md:flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-[10px] font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                Live
+              </div>
+              <button
+                onClick={handleNewChat}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white text-xs font-bold shadow-md shadow-blue-600/25 hover:shadow-blue-600/40 transition-all cursor-pointer"
+              >
+                <Plus className="w-3.5 h-3.5" />
+                <span>New Chat</span>
+              </button>
             </div>
           </div>
 
           {/* Messages Scroll Area */}
-          <div className="flex-1 overflow-y-auto px-4 md:px-8 py-6 space-y-6">
+          <div className="flex-1 overflow-y-auto px-4 md:px-8 py-4 md:py-5 space-y-5">
             {/* Empty / Welcome State */}
             {messages.length === 0 && !loading && (
-              <div className="h-full flex flex-col items-center justify-center max-w-2xl mx-auto py-4 text-center">
-                <div className="relative mb-5">
-                  <div className="absolute -inset-4 rounded-full bg-gradient-to-tr from-blue-500/20 via-indigo-500/20 to-emerald-500/20 blur-2xl" />
-                  <div className="relative w-16 h-16 rounded-2xl bg-gradient-to-br from-blue-600 via-indigo-600 to-emerald-500 p-[1.5px] shadow-xl shadow-blue-500/20">
+              <div className="h-full flex flex-col items-center justify-center max-w-2xl mx-auto py-2 text-center">
+                <div className="relative mb-3">
+                  <div className="absolute -inset-3 rounded-full bg-gradient-to-tr from-blue-500/20 via-indigo-500/20 to-emerald-500/20 blur-xl" />
+                  <div className="relative w-12 h-12 rounded-2xl bg-gradient-to-br from-blue-600 via-indigo-600 to-emerald-500 p-[1.5px] shadow-lg shadow-blue-500/20">
                     <div className="w-full h-full rounded-[14.5px] bg-white dark:bg-[#0b1329] flex items-center justify-center">
-                      <Bot className="w-8 h-8 text-blue-600 dark:text-blue-400" />
+                      <Bot className="w-6 h-6 text-blue-600 dark:text-blue-400" />
                     </div>
                   </div>
                 </div>
 
-                <h3 className="text-xl md:text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white mb-2">
+                <h2 className="text-lg md:text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white mb-1.5">
                   How can CareCompass help you today?
-                </h3>
-                <p className="text-xs md:text-sm text-slate-500 dark:text-slate-400 max-w-md mb-7 leading-relaxed">
-                  Ask about lab results, prescription instructions, symptom patterns, or preventive wellness. Pick a topic below or type your own question.
+                </h2>
+                <p className="text-xs md:text-sm text-slate-500 dark:text-slate-400 max-w-md mb-5 leading-relaxed">
+                  Ask about lab results, prescription instructions, symptom patterns, or preventive wellness.
                 </p>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full text-left">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 w-full text-left">
                   {STARTER_PROMPTS.map((item) => {
                     const Icon = item.icon;
                     return (
                       <button
                         key={item.title}
                         onClick={() => sendMessage(item.prompt)}
-                        className="group relative p-4 rounded-2xl bg-white/80 dark:bg-white/[0.03] border border-slate-200/80 dark:border-white/[0.08] hover:border-blue-500/40 dark:hover:border-blue-400/40 hover:bg-white dark:hover:bg-white/[0.06] hover:-translate-y-0.5 transition-all duration-200 shadow-sm hover:shadow-md cursor-pointer"
+                        className="group relative p-3.5 rounded-2xl bg-white/80 dark:bg-white/[0.03] border border-slate-200/80 dark:border-white/[0.08] hover:border-blue-500/40 dark:hover:border-blue-400/40 hover:bg-white dark:hover:bg-white/[0.06] hover:-translate-y-0.5 transition-all duration-200 shadow-sm hover:shadow-md cursor-pointer"
                       >
-                        <div className="flex items-start justify-between gap-3">
+                        <div className="flex items-start justify-between gap-2">
                           <div
-                            className={`w-9 h-9 rounded-xl bg-gradient-to-br border flex items-center justify-center shrink-0 ${item.accent}`}
+                            className={`w-8 h-8 rounded-xl bg-gradient-to-br border flex items-center justify-center shrink-0 ${item.accent}`}
                           >
                             <Icon className="w-4 h-4" />
                           </div>
                           <ArrowUpRight className="w-4 h-4 text-slate-300 dark:text-slate-600 group-hover:text-blue-500 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all" />
                         </div>
-                        <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 mt-3">
+                        <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 mt-2.5">
                           {item.category}
                         </p>
                         <p className="text-sm font-bold text-slate-800 dark:text-slate-100 mt-0.5">
