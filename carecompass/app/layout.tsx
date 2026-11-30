@@ -4,6 +4,7 @@ import "./globals.css";
 import { ThemeProvider } from "@/context/ThemeContext";
 import { AuthProvider } from "@/context/AuthContext"; // IMPORTANT
 import AmbientBackground from "@/components/AmbientBackground";
+import FloatingHealthChat from "@/components/FloatingHealthChat";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -35,6 +36,7 @@ export default function RootLayout({
           <ThemeProvider>
             <AmbientBackground />
             {children}
+            <FloatingHealthChat />
           </ThemeProvider>
         </AuthProvider>
       </body>
