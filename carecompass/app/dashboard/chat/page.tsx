@@ -56,34 +56,60 @@ const STARTER_PROMPTS = [
   {
     category: "Lab & Diagnostics",
     title: "Interpret blood work",
+    description: "Understand LDL cholesterol, Vitamin D & key lab markers.",
     prompt:
       "Can you help me understand what elevated LDL cholesterol and slightly low Vitamin D levels typically indicate, and what questions I should ask my doctor?",
     icon: Microscope,
-    accent: "from-blue-500/15 to-cyan-500/15 text-blue-600 dark:text-blue-400 border-blue-500/20",
+    accent:
+      "from-blue-500/20 to-cyan-500/20 text-blue-600 dark:text-blue-400 border-blue-500/25",
+    cardTint:
+      "hover:border-blue-500/45 hover:shadow-blue-500/10 bg-gradient-to-br from-white/95 via-white/90 to-blue-50/70 dark:from-[#0d1730]/90 dark:via-[#0b1329]/90 dark:to-blue-950/30",
+    pillText: "text-blue-600 dark:text-blue-400 bg-blue-500/10 border-blue-500/20",
+    glow: "bg-blue-500/15",
   },
   {
     category: "Medications",
     title: "Check side effects & timing",
+    description: "Best practices for meals, dosing schedules & interactions.",
     prompt:
       "What are common side effects and best practices for taking metformin with meals versus on an empty stomach?",
     icon: Pill,
-    accent: "from-emerald-500/15 to-teal-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/20",
+    accent:
+      "from-emerald-500/20 to-teal-500/20 text-emerald-600 dark:text-emerald-400 border-emerald-500/25",
+    cardTint:
+      "hover:border-emerald-500/45 hover:shadow-emerald-500/10 bg-gradient-to-br from-white/95 via-white/90 to-emerald-50/70 dark:from-[#0d1730]/90 dark:via-[#0b1329]/90 dark:to-emerald-950/30",
+    pillText:
+      "text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 border-emerald-500/20",
+    glow: "bg-emerald-500/15",
   },
   {
     category: "Symptom Guidance",
     title: "Evaluate persistent fatigue",
+    description: "Explore lifestyle factors & when to schedule a checkup.",
     prompt:
       "I've been feeling unusually fatigued and having mild afternoon headaches for the past week. What lifestyle factors or clinical checks should I consider?",
     icon: Stethoscope,
-    accent: "from-indigo-500/15 to-violet-500/15 text-indigo-600 dark:text-indigo-400 border-indigo-500/20",
+    accent:
+      "from-indigo-500/20 to-violet-500/20 text-indigo-600 dark:text-indigo-400 border-indigo-500/25",
+    cardTint:
+      "hover:border-indigo-500/45 hover:shadow-indigo-500/10 bg-gradient-to-br from-white/95 via-white/90 to-indigo-50/70 dark:from-[#0d1730]/90 dark:via-[#0b1329]/90 dark:to-indigo-950/30",
+    pillText:
+      "text-indigo-600 dark:text-indigo-400 bg-indigo-500/10 border-indigo-500/20",
+    glow: "bg-indigo-500/15",
   },
   {
     category: "Preventive Care",
     title: "Heart-healthy daily habits",
+    description: "Evidence-based nutrition & movement for cardiovascular health.",
     prompt:
       "What evidence-based nutrition and daily movement habits have the strongest impact on lowering resting heart rate and blood pressure?",
     icon: HeartPulse,
-    accent: "from-rose-500/15 to-amber-500/15 text-rose-600 dark:text-rose-400 border-rose-500/20",
+    accent:
+      "from-rose-500/20 to-amber-500/20 text-rose-600 dark:text-rose-400 border-rose-500/25",
+    cardTint:
+      "hover:border-rose-500/45 hover:shadow-rose-500/10 bg-gradient-to-br from-white/95 via-white/90 to-rose-50/70 dark:from-[#0d1730]/90 dark:via-[#0b1329]/90 dark:to-rose-950/30",
+    pillText: "text-rose-600 dark:text-rose-400 bg-rose-500/10 border-rose-500/20",
+    glow: "bg-rose-500/15",
   },
 ];
 
@@ -570,48 +596,72 @@ export default function ChatPage() {
           <div className="flex-1 overflow-y-auto px-4 md:px-8 py-4 md:py-5 space-y-5">
             {/* Empty / Welcome State */}
             {messages.length === 0 && !loading && (
-              <div className="h-full flex flex-col items-center justify-center max-w-2xl mx-auto py-2 text-center">
-                <div className="relative mb-4">
+              <div className="h-full flex flex-col items-center justify-center max-w-3xl mx-auto py-1 text-center">
+                <div className="relative mb-3">
                   <div className="absolute -inset-4 rounded-full bg-gradient-to-tr from-blue-500/25 via-indigo-500/25 to-emerald-500/25 blur-xl animate-pulse-slow" />
-                  <div className="absolute -inset-2 rounded-2xl border border-blue-500/20 dark:border-blue-400/20 animate-pulse" />
-                  <div className="relative w-14 h-14 rounded-2xl bg-gradient-to-br from-blue-600 via-indigo-600 to-emerald-500 p-[1.5px] shadow-xl shadow-blue-500/25">
+                  <div className="absolute -inset-1.5 rounded-2xl border border-blue-500/20 dark:border-blue-400/20" />
+                  <div className="relative w-12 h-12 rounded-2xl bg-gradient-to-br from-blue-600 via-indigo-600 to-emerald-500 p-[1.5px] shadow-xl shadow-blue-500/25">
                     <div className="w-full h-full rounded-[14.5px] bg-white dark:bg-[#0b1329] flex items-center justify-center">
-                      <Bot className="w-7 h-7 text-blue-600 dark:text-blue-400" />
+                      <Bot className="w-6 h-6 text-blue-600 dark:text-blue-400" />
                     </div>
                   </div>
+                </div>
+
+                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/80 dark:bg-white/[0.05] border border-slate-200/80 dark:border-white/[0.08] text-[10px] font-bold uppercase tracking-widest text-blue-600 dark:text-blue-400 shadow-sm mb-2.5">
+                  <Sparkles className="w-3 h-3 text-emerald-500" />
+                  <span>CareCompass Clinical AI</span>
                 </div>
 
                 <h2 className="text-xl md:text-2xl font-extrabold tracking-tight bg-gradient-to-r from-slate-900 via-blue-700 to-emerald-600 dark:from-white dark:via-blue-300 dark:to-emerald-400 bg-clip-text text-transparent mb-1.5">
                   How can CareCompass help you today?
                 </h2>
-                <p className="text-xs md:text-sm text-slate-500 dark:text-slate-400 max-w-md mb-5 leading-relaxed">
-                  Ask about lab results, prescription instructions, symptom patterns, or preventive wellness.
+                <p className="text-xs md:text-sm text-slate-500 dark:text-slate-400 max-w-lg mb-5 leading-relaxed">
+                  Get structured, easy-to-understand insights on lab reports, medications, symptoms, and preventive care.
                 </p>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full text-left">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full">
                   {STARTER_PROMPTS.map((item) => {
                     const Icon = item.icon;
                     return (
                       <button
                         key={item.title}
                         onClick={() => sendMessage(item.prompt)}
-                        className="group relative overflow-hidden p-3.5 rounded-2xl bg-white/85 dark:bg-white/[0.04] border border-slate-200/80 dark:border-white/[0.08] hover:border-blue-500/45 dark:hover:border-blue-400/45 hover:bg-white dark:hover:bg-white/[0.07] hover:-translate-y-0.5 transition-all duration-300 shadow-sm hover:shadow-lg hover:shadow-blue-500/10 cursor-pointer"
+                        className={`group relative overflow-hidden p-4 rounded-2xl border border-slate-200/85 dark:border-white/[0.09] text-left hover:-translate-y-0.5 transition-all duration-300 shadow-sm hover:shadow-xl cursor-pointer ${item.cardTint}`}
                       >
-                        <div className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-transparent via-blue-500/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-                        <div className="flex items-start justify-between gap-2">
-                          <div
-                            className={`w-8 h-8 rounded-xl bg-gradient-to-br border flex items-center justify-center shrink-0 ${item.accent}`}
-                          >
-                            <Icon className="w-4 h-4" />
+                        {/* Subtle hover glow */}
+                        <div
+                          className={`pointer-events-none absolute -right-8 -top-8 w-24 h-24 rounded-full blur-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-500 ${item.glow}`}
+                        />
+
+                        {/* Top Row: Icon + Category Pill + Arrow */}
+                        <div className="relative flex items-center justify-between gap-2 mb-3">
+                          <div className="flex items-center gap-2.5 min-w-0">
+                            <div
+                              className={`w-9 h-9 rounded-xl bg-gradient-to-br border flex items-center justify-center shrink-0 shadow-sm ${item.accent}`}
+                            >
+                              <Icon className="w-4 h-4" />
+                            </div>
+                            <span
+                              className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider border truncate ${item.pillText}`}
+                            >
+                              {item.category}
+                            </span>
                           </div>
-                          <ArrowUpRight className="w-4 h-4 text-slate-300 dark:text-slate-600 group-hover:text-blue-500 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all" />
+
+                          <span className="w-7 h-7 rounded-full bg-slate-100/80 dark:bg-white/[0.06] flex items-center justify-center text-slate-400 group-hover:bg-blue-600 group-hover:text-white transition-all duration-200 shrink-0">
+                            <ArrowUpRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+                          </span>
                         </div>
-                        <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 mt-2.5">
-                          {item.category}
-                        </p>
-                        <p className="text-sm font-bold text-slate-800 dark:text-slate-100 mt-0.5">
-                          {item.title}
-                        </p>
+
+                        {/* Content */}
+                        <div className="relative">
+                          <p className="text-sm font-bold text-slate-900 dark:text-white leading-snug">
+                            {item.title}
+                          </p>
+                          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed line-clamp-2">
+                            {item.description}
+                          </p>
+                        </div>
                       </button>
                     );
                   })}
