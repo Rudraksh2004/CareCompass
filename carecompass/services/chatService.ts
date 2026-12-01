@@ -55,12 +55,33 @@ export const getMessages = async (uid: string, sessionId: string) => {
   return snapshot.docs.map((doc) => doc.data());
 };
 
+export interface ChatAttachmentMeta {
+  name: string;
+  type: string;
+  size?: number;
+}
+
 export const saveMessage = async (
   uid: string,
   sessionId: string,
   role: "user" | "assistant",
-  content: string
+  content: string,
+  attachments?: ChatAttachmentMeta[]
 ) => {
+  const payload: Record<string, unknown> = {
+    role,
+    content,
+    createdAt: serverTimestamp(),
+  };
+
+  if (attachments && attachments.length > 0) {
+    payload.attachments = attachments.map((a) => ({
+      name: a.name,
+      type: a.type,
+      ...(typeof a.size === "number" ? { size: a.size } : {}),
+    }));
+  }
+
   await addDoc(
     collection(
       db,
@@ -70,11 +91,7 @@ export const saveMessage = async (
       sessionId,
       "messages"
     ),
-    {
-      role,
-      content,
-      createdAt: serverTimestamp(),
-    }
+    payload
   );
 };
 
