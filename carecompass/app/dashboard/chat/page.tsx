@@ -35,15 +35,39 @@ import {
   ArrowUpRight,
   Clock,
   Activity,
+  Paperclip,
+  FileText,
+  Image as ImageIcon,
+  Loader2,
 } from "lucide-react";
 
 type TimestampLike = { toDate?: () => Date } | Date | null | undefined;
+
+interface MessageAttachment {
+  name: string;
+  type: string;
+  size?: number;
+  previewUrl?: string;
+}
+
+interface PendingAttachment {
+  id: string;
+  name: string;
+  mimeType: string;
+  size: number;
+  kind: "image" | "text";
+  previewUrl?: string;
+  base64Data?: string;
+  textContent?: string;
+  pageCount?: number;
+}
 
 interface Message {
   role: "user" | "assistant";
   content: string;
   createdAt?: TimestampLike;
   localTime?: string;
+  attachments?: MessageAttachment[];
 }
 
 interface ChatSession {
@@ -145,11 +169,28 @@ function formatSessionDate(createdAt: TimestampLike): string {
   return date.toLocaleDateString([], { month: "short", day: "numeric" });
 }
 
+function formatFileSize(bytes?: number): string {
+  if (!bytes) return "";
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}
+
+function readFileAsDataUrl(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result || ""));
+    reader.onerror = () => reject(new Error("Failed to read file"));
+    reader.readAsDataURL(file);
+  });
+}
+
 export default function ChatPage() {
   const { user } = useAuth();
   const searchParams = useSearchParams();
   const bottomRef = useRef<HTMLDivElement | null>(null);
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
   const briefingTriggeredRef = useRef(false);
 
   const [sessions, setSessions] = useState<ChatSession[]>([]);
@@ -162,6 +203,10 @@ export default function ChatPage() {
   const [initializing, setInitializing] = useState(true);
   const [suggestions, setSuggestions] = useState<string[]>([]);
   const [copiedIndex, setCopiedIndex] = useState<number | null>(null);
+  const [attachments, setAttachments] = useState<PendingAttachment[]>([]);
+  const [processingFiles, setProcessingFiles] = useState(false);
+  const [fileError, setFileError] = useState<string | null>(null);
+  const [isDragging, setIsDragging] = useState(false);
 
   const fetchSessions = useCallback(async () => {
     if (!user) return;
@@ -291,10 +336,115 @@ export default function ChatPage() {
     }
   };
 
+  const processFiles = useCallback(async (fileList: FileList | File[]) => {
+    const files = Array.from(fileList);
+    if (files.length === 0) return;
+
+    setFileError(null);
+    setProcessingFiles(true);
+
+    const nextAttachments: PendingAttachment[] = [];
+
+    try {
+      for (const file of files) {
+        if (file.size > 12 * 1024 * 1024) {
+          setFileError(`"${file.name}" exceeds the 12 MB limit.`);
+          continue;
+        }
+
+        if (file.type.startsWith("image/")) {
+          const dataUrl = await readFileAsDataUrl(file);
+          const base64Data = dataUrl.split(",")[1] || "";
+          nextAttachments.push({
+            id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+            name: file.name,
+            mimeType: file.type,
+            size: file.size,
+            kind: "image",
+            previewUrl: dataUrl,
+            base64Data,
+          });
+        } else if (
+          file.type === "application/pdf" ||
+          file.name.toLowerCase().endsWith(".pdf")
+        ) {
+          const { extractTextFromPDF } = await import("@/utils/pdfExtractor");
+          const { text, pageCount } = await extractTextFromPDF(file);
+          if (!text.trim()) {
+            setFileError(
+              `Could not extract selectable text from "${file.name}". Try uploading an image/screenshot of it instead.`
+            );
+            continue;
+          }
+          nextAttachments.push({
+            id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+            name: file.name,
+            mimeType: file.type || "application/pdf",
+            size: file.size,
+            kind: "text",
+            textContent: text,
+            pageCount,
+          });
+        } else if (
+          file.type.startsWith("text/") ||
+          /\.(txt|csv|json|md)$/i.test(file.name)
+        ) {
+          const text = await file.text();
+          nextAttachments.push({
+            id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+            name: file.name,
+            mimeType: file.type || "text/plain",
+            size: file.size,
+            kind: "text",
+            textContent: text,
+          });
+        } else {
+          setFileError(
+            `Unsupported file type "${file.name}". Please upload images, PDFs, or text/CSV files.`
+          );
+        }
+      }
+
+      if (nextAttachments.length > 0) {
+        setAttachments((prev) => [...prev, ...nextAttachments].slice(0, 5));
+      }
+    } catch (err) {
+      console.error("File attachment error:", err);
+      setFileError("Failed to process one or more files. Please try again.");
+    } finally {
+      setProcessingFiles(false);
+    }
+  }, []);
+
+  const removeAttachment = (id: string) => {
+    setAttachments((prev) => prev.filter((a) => a.id !== id));
+  };
+
+  const handlePaste = async (e: React.ClipboardEvent<HTMLTextAreaElement>) => {
+    const items = Array.from(e.clipboardData?.items || []);
+    const imageFiles = items
+      .filter((item) => item.kind === "file" && item.type.startsWith("image/"))
+      .map((item) => item.getAsFile())
+      .filter((f): f is File => f !== null);
+
+    if (imageFiles.length > 0) {
+      e.preventDefault();
+      await processFiles(imageFiles);
+    }
+  };
+
   const sendMessage = useCallback(
     async (overrideInput?: string) => {
-      const messageToSend = overrideInput ?? input;
-      if (!messageToSend.trim() || !user || loading) return;
+      const rawMessage = overrideInput ?? input;
+      const currentAttachments = overrideInput ? [] : attachments;
+      if (
+        (!rawMessage.trim() && currentAttachments.length === 0) ||
+        !user ||
+        loading ||
+        processingFiles
+      ) {
+        return;
+      }
 
       const uid = user.uid as string;
       let sessionId = activeSession;
@@ -309,22 +459,53 @@ export default function ChatPage() {
         minute: "2-digit",
       });
 
-      const userMessage = messageToSend.trim();
+      const userMessage =
+        rawMessage.trim() ||
+        `Please analyze ${currentAttachments.length === 1 ? currentAttachments[0].name : "these attached files"}.`;
+
+      const messageAttachments: MessageAttachment[] = currentAttachments.map(
+        (a) => ({
+          name: a.name,
+          type: a.mimeType,
+          size: a.size,
+          previewUrl: a.previewUrl,
+        })
+      );
+
       const isFirstMessage = messages.length === 0;
       setSuggestions([]);
+      setFileError(null);
       setMessages((prev) => [
         ...prev,
-        { role: "user", content: userMessage, localTime: nowTime },
+        {
+          role: "user",
+          content: userMessage,
+          localTime: nowTime,
+          attachments: messageAttachments.length > 0 ? messageAttachments : undefined,
+        },
         { role: "assistant", content: "", localTime: nowTime },
       ]);
       setInput("");
+      if (!overrideInput) {
+        setAttachments([]);
+      }
       if (textareaRef.current) {
         textareaRef.current.style.height = "auto";
       }
       setLoading(true);
 
       try {
-        await saveMessage(uid, sessionId, "user", userMessage);
+        await saveMessage(
+          uid,
+          sessionId,
+          "user",
+          userMessage,
+          messageAttachments.map(({ name, type, size }) => ({
+            name,
+            type,
+            size,
+          }))
+        );
         if (isFirstMessage) generateSmartTitle(userMessage, sessionId);
 
         const chatRes = await fetch("/api/ai/chat", {
@@ -334,6 +515,13 @@ export default function ChatPage() {
             message: userMessage,
             uid,
             sessionId,
+            attachments: currentAttachments.map((a) => ({
+              name: a.name,
+              mimeType: a.mimeType,
+              kind: a.kind,
+              base64Data: a.base64Data,
+              textContent: a.textContent,
+            })),
           }),
         });
         const chatData = await chatRes.json();
@@ -369,6 +557,8 @@ export default function ChatPage() {
     },
     [
       input,
+      attachments,
+      processingFiles,
       user,
       loading,
       activeSession,
@@ -426,7 +616,7 @@ export default function ChatPage() {
   return (
     <div className="max-w-[1400px] mx-auto animate-in fade-in duration-700">
       {/* ─── MAIN LIQUID-GLASS STUDIO CONTAINER (Fits in single viewport) ─── */}
-      <div className="glass-refraction relative flex h-[calc(100vh-8.5rem)] md:h-[calc(100vh-11.5rem)] min-h-[440px] rounded-3xl overflow-hidden border border-white/80 dark:border-white/[0.09] ring-1 ring-inset ring-white/50 dark:ring-white/[0.04] bg-white/70 dark:bg-[#060d1f]/80 backdrop-blur-2xl backdrop-saturate-150 shadow-[0_28px_80px_-15px_rgba(15,23,42,0.16)] dark:shadow-[0_32px_90px_-15px_rgba(0,0,0,0.75)]">
+      <div className="glass-refraction relative flex h-[calc(100vh-7.5rem)] md:h-[calc(100vh-9.5rem)] min-h-[500px] rounded-3xl overflow-hidden border border-white/80 dark:border-white/[0.09] ring-1 ring-inset ring-white/50 dark:ring-white/[0.04] bg-white/70 dark:bg-[#060d1f]/80 backdrop-blur-2xl backdrop-saturate-150 shadow-[0_28px_80px_-15px_rgba(15,23,42,0.16)] dark:shadow-[0_32px_90px_-15px_rgba(0,0,0,0.75)]">
         {/* Top Iridescent Specular Hairline */}
         <div className="pointer-events-none absolute inset-x-16 top-0 h-px bg-gradient-to-r from-transparent via-blue-500/60 to-transparent z-20" />
         {/* Ambient Corner Glows */}
@@ -552,7 +742,39 @@ export default function ChatPage() {
         )}
 
         {/* ─── RIGHT CONVERSATION CANVAS ─── */}
-        <div className="flex-1 flex flex-col min-w-0 relative z-10">
+        <div
+          className="flex-1 flex flex-col min-w-0 min-h-0 relative z-10"
+          onDragOver={(e) => {
+            e.preventDefault();
+            setIsDragging(true);
+          }}
+          onDragLeave={(e) => {
+            if (!e.currentTarget.contains(e.relatedTarget as Node)) {
+              setIsDragging(false);
+            }
+          }}
+          onDrop={async (e) => {
+            e.preventDefault();
+            setIsDragging(false);
+            if (e.dataTransfer.files?.length) {
+              await processFiles(e.dataTransfer.files);
+            }
+          }}
+        >
+          {/* Drag & Drop Overlay */}
+          {isDragging && (
+            <div className="absolute inset-0 z-40 bg-blue-600/10 dark:bg-blue-500/15 backdrop-blur-sm border-2 border-dashed border-blue-500 rounded-2xl m-2 flex flex-col items-center justify-center pointer-events-none">
+              <div className="w-14 h-14 rounded-2xl bg-white dark:bg-[#0b1329] shadow-lg flex items-center justify-center text-blue-600 dark:text-blue-400 mb-3">
+                <Paperclip className="w-6 h-6" />
+              </div>
+              <p className="text-sm font-bold text-slate-900 dark:text-white">
+                Drop images or medical documents here
+              </p>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                Supports PNG, JPG, WEBP, PDF, TXT, CSV
+              </p>
+            </div>
+          )}
           {/* Top Bar */}
           <div className="flex items-center justify-between px-4 md:px-6 py-3 border-b border-slate-200/70 dark:border-white/[0.07] bg-white/50 dark:bg-white/[0.02] backdrop-blur-xl">
             <div className="flex items-center gap-3 min-w-0">
@@ -596,30 +818,30 @@ export default function ChatPage() {
           <div className="flex-1 overflow-y-auto px-4 md:px-8 py-4 md:py-5 space-y-5">
             {/* Empty / Welcome State */}
             {messages.length === 0 && !loading && (
-              <div className="h-full flex flex-col items-center justify-center max-w-3xl mx-auto py-1 text-center">
-                <div className="relative mb-3">
-                  <div className="absolute -inset-4 rounded-full bg-gradient-to-tr from-blue-500/25 via-indigo-500/25 to-emerald-500/25 blur-xl animate-pulse-slow" />
-                  <div className="absolute -inset-1.5 rounded-2xl border border-blue-500/20 dark:border-blue-400/20" />
-                  <div className="relative w-12 h-12 rounded-2xl bg-gradient-to-br from-blue-600 via-indigo-600 to-emerald-500 p-[1.5px] shadow-xl shadow-blue-500/25">
+              <div className="min-h-full flex flex-col items-center justify-center max-w-3xl mx-auto py-4 text-center">
+                <div className="relative mb-2.5 mt-1">
+                  <div className="absolute -inset-3 rounded-full bg-gradient-to-tr from-blue-500/25 via-indigo-500/25 to-emerald-500/25 blur-xl animate-pulse-slow" />
+                  <div className="absolute -inset-1 rounded-2xl border border-blue-500/20 dark:border-blue-400/20" />
+                  <div className="relative w-11 h-11 rounded-2xl bg-gradient-to-br from-blue-600 via-indigo-600 to-emerald-500 p-[1.5px] shadow-xl shadow-blue-500/25">
                     <div className="w-full h-full rounded-[14.5px] bg-white dark:bg-[#0b1329] flex items-center justify-center">
-                      <Bot className="w-6 h-6 text-blue-600 dark:text-blue-400" />
+                      <Bot className="w-5 h-5 text-blue-600 dark:text-blue-400" />
                     </div>
                   </div>
                 </div>
 
-                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/80 dark:bg-white/[0.05] border border-slate-200/80 dark:border-white/[0.08] text-[10px] font-bold uppercase tracking-widest text-blue-600 dark:text-blue-400 shadow-sm mb-2.5">
+                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/80 dark:bg-white/[0.05] border border-slate-200/80 dark:border-white/[0.08] text-[10px] font-bold uppercase tracking-widest text-blue-600 dark:text-blue-400 shadow-sm mb-2">
                   <Sparkles className="w-3 h-3 text-emerald-500" />
                   <span>CareCompass Clinical AI</span>
                 </div>
 
-                <h2 className="text-xl md:text-2xl font-extrabold tracking-tight bg-gradient-to-r from-slate-900 via-blue-700 to-emerald-600 dark:from-white dark:via-blue-300 dark:to-emerald-400 bg-clip-text text-transparent mb-1.5">
+                <h2 className="text-xl md:text-2xl font-extrabold tracking-tight bg-gradient-to-r from-slate-900 via-blue-700 to-emerald-600 dark:from-white dark:via-blue-300 dark:to-emerald-400 bg-clip-text text-transparent mb-1">
                   How can CareCompass help you today?
                 </h2>
-                <p className="text-xs md:text-sm text-slate-500 dark:text-slate-400 max-w-lg mb-5 leading-relaxed">
-                  Get structured, easy-to-understand insights on lab reports, medications, symptoms, and preventive care.
+                <p className="text-xs md:text-sm text-slate-500 dark:text-slate-400 max-w-lg mb-4 leading-relaxed">
+                  Get structured insights on lab reports, medications, symptoms, or upload images &amp; PDFs for instant analysis.
                 </p>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 w-full">
                   {STARTER_PROMPTS.map((item) => {
                     const Icon = item.icon;
                     return (
@@ -734,9 +956,44 @@ export default function ChatPage() {
                         )}
 
                         {isUser ? (
-                          <p className="text-sm font-medium leading-relaxed whitespace-pre-wrap">
-                            {msg.content}
-                          </p>
+                          <div className="space-y-2.5">
+                            {msg.attachments && msg.attachments.length > 0 && (
+                              <div className="flex flex-wrap gap-2">
+                                {msg.attachments.map((att, attIdx) =>
+                                  att.previewUrl ? (
+                                    <div
+                                      key={attIdx}
+                                      className="relative rounded-xl overflow-hidden border border-white/25 bg-black/15 max-w-[200px]"
+                                    >
+                                      <img
+                                        src={att.previewUrl}
+                                        alt={att.name}
+                                        className="max-h-36 w-auto object-cover"
+                                      />
+                                      <div className="px-2 py-1 text-[10px] font-medium text-white/90 truncate bg-black/30 backdrop-blur-sm">
+                                        {att.name}
+                                      </div>
+                                    </div>
+                                  ) : (
+                                    <div
+                                      key={attIdx}
+                                      className="inline-flex items-center gap-2 px-2.5 py-1.5 rounded-xl bg-white/15 border border-white/20 text-xs font-medium text-white max-w-[220px]"
+                                    >
+                                      {att.type?.startsWith("image/") ? (
+                                        <ImageIcon className="w-3.5 h-3.5 shrink-0" />
+                                      ) : (
+                                        <FileText className="w-3.5 h-3.5 shrink-0" />
+                                      )}
+                                      <span className="truncate">{att.name}</span>
+                                    </div>
+                                  )
+                                )}
+                              </div>
+                            )}
+                            <p className="text-sm font-medium leading-relaxed whitespace-pre-wrap">
+                              {msg.content}
+                            </p>
+                          </div>
                         ) : (
                           <div className="prose prose-sm dark:prose-invert max-w-none prose-headings:font-bold prose-headings:text-slate-900 dark:prose-headings:text-white prose-h3:text-sm prose-h3:mt-3 prose-h3:mb-1.5 prose-p:text-slate-700 dark:prose-p:text-slate-200 prose-p:leading-relaxed prose-p:my-1.5 prose-li:text-slate-700 dark:prose-li:text-slate-200 prose-li:my-0.5 prose-strong:text-slate-900 dark:prose-strong:text-white prose-ul:my-1.5">
                             {msg.content ? (
@@ -840,21 +1097,111 @@ export default function ChatPage() {
           )}
 
           {/* ─── FLOATING COMPOSER BAR ─── */}
-          <div className="px-4 md:px-8 pb-4 pt-2 border-t border-slate-200/50 dark:border-white/[0.05] bg-white/40 dark:bg-white/[0.01] backdrop-blur-xl">
+          <div className="px-4 md:px-8 pb-3.5 pt-2 border-t border-slate-200/50 dark:border-white/[0.05] bg-white/40 dark:bg-white/[0.01] backdrop-blur-xl">
             <div className="relative max-w-4xl mx-auto">
+              {/* Hidden File Input */}
+              <input
+                ref={fileInputRef}
+                type="file"
+                multiple
+                accept="image/*,.pdf,.txt,.csv,.json,.md"
+                className="hidden"
+                onChange={async (e) => {
+                  if (e.target.files?.length) {
+                    await processFiles(e.target.files);
+                    e.target.value = "";
+                  }
+                }}
+              />
+
+              {/* File Error Notice */}
+              {fileError && (
+                <div className="mb-2 flex items-center justify-between gap-2 px-3 py-1.5 rounded-xl bg-rose-500/10 border border-rose-500/25 text-xs font-medium text-rose-600 dark:text-rose-400">
+                  <span>{fileError}</span>
+                  <button
+                    type="button"
+                    onClick={() => setFileError(null)}
+                    className="p-0.5 hover:bg-rose-500/15 rounded-md cursor-pointer"
+                    aria-label="Dismiss file error"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              )}
+
+              {/* Attachment Preview Strip */}
+              {(attachments.length > 0 || processingFiles) && (
+                <div className="mb-2 flex flex-wrap items-center gap-2">
+                  {attachments.map((att) => (
+                    <div
+                      key={att.id}
+                      className="group relative flex items-center gap-2 pl-2 pr-2.5 py-1.5 rounded-xl bg-white/95 dark:bg-[#0f172a]/95 border border-slate-200/80 dark:border-white/[0.1] shadow-sm max-w-[230px]"
+                    >
+                      {att.previewUrl ? (
+                        <img
+                          src={att.previewUrl}
+                          alt={att.name}
+                          className="w-8 h-8 rounded-lg object-cover shrink-0 border border-slate-200/60 dark:border-white/10"
+                        />
+                      ) : (
+                        <div className="w-8 h-8 rounded-lg bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
+                          <FileText className="w-4 h-4" />
+                        </div>
+                      )}
+                      <div className="min-w-0 flex-1">
+                        <p className="text-[11px] font-semibold text-slate-800 dark:text-slate-100 truncate">
+                          {att.name}
+                        </p>
+                        <p className="text-[10px] text-slate-400 dark:text-slate-500">
+                          {att.pageCount
+                            ? `${att.pageCount} page${att.pageCount > 1 ? "s" : ""}`
+                            : formatFileSize(att.size)}
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => removeAttachment(att.id)}
+                        aria-label={`Remove ${att.name}`}
+                        className="p-1 rounded-lg text-slate-400 hover:text-rose-500 hover:bg-rose-500/10 transition-colors cursor-pointer shrink-0"
+                      >
+                        <X className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  ))}
+                  {processingFiles && (
+                    <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-blue-500/10 border border-blue-500/20 text-xs font-medium text-blue-600 dark:text-blue-400">
+                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                      <span>Reading file...</span>
+                    </div>
+                  )}
+                </div>
+              )}
+
               <div
                 className={`absolute -inset-0.5 rounded-2xl bg-gradient-to-r from-blue-500 via-indigo-500 to-emerald-500 blur-md transition-opacity duration-500 pointer-events-none ${
-                  input.trim() ? "opacity-25" : "opacity-0"
+                  input.trim() || attachments.length > 0 ? "opacity-25" : "opacity-0"
                 }`}
               />
 
-              <div className="relative flex items-end gap-2.5 bg-white/95 dark:bg-[#0b1329]/95 border border-slate-200/90 dark:border-white/[0.1] rounded-2xl px-4 py-2.5 shadow-lg shadow-slate-900/[0.04] dark:shadow-black/30 focus-within:border-blue-500/50 transition-all">
+              <div className="relative flex items-end gap-2 bg-white/95 dark:bg-[#0b1329]/95 border border-slate-200/90 dark:border-white/[0.1] rounded-2xl px-3 py-2 shadow-lg shadow-slate-900/[0.04] dark:shadow-black/30 focus-within:border-blue-500/50 transition-all">
+                <button
+                  type="button"
+                  onClick={() => fileInputRef.current?.click()}
+                  disabled={loading || processingFiles}
+                  title="Attach images, PDFs, or text files"
+                  aria-label="Attach files or images"
+                  className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 text-slate-500 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-slate-100 dark:hover:bg-white/[0.06] transition-all cursor-pointer disabled:opacity-40"
+                >
+                  <Paperclip className="w-4 h-4" />
+                </button>
+
                 <textarea
                   ref={textareaRef}
                   value={input}
                   onChange={(e) => setInput(e.target.value)}
                   onKeyDown={handleKeyDown}
-                  placeholder="Ask about symptoms, lab reports, or medications..."
+                  onPaste={handlePaste}
+                  placeholder="Ask about symptoms, lab reports, or attach an image / PDF..."
                   rows={1}
                   onInput={(e) => {
                     const target = e.target as HTMLTextAreaElement;
@@ -862,15 +1209,21 @@ export default function ChatPage() {
                     target.style.height =
                       Math.min(target.scrollHeight, 160) + "px";
                   }}
-                  className="flex-1 bg-transparent border-none focus:outline-none focus:ring-0 text-sm md:text-[15px] font-medium text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 resize-none py-2 max-h-40 leading-relaxed"
+                  className="flex-1 bg-transparent border-none focus:outline-none focus:ring-0 text-sm md:text-[15px] font-medium text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 resize-none py-1.5 max-h-40 leading-relaxed"
                 />
 
                 <button
                   onClick={() => sendMessage()}
-                  disabled={loading || !input.trim()}
+                  disabled={
+                    loading ||
+                    processingFiles ||
+                    (!input.trim() && attachments.length === 0)
+                  }
                   aria-label="Send message"
-                  className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 transition-all duration-200 ${
-                    input.trim() && !loading
+                  className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 transition-all duration-200 ${
+                    (input.trim() || attachments.length > 0) &&
+                    !loading &&
+                    !processingFiles
                       ? "bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-md shadow-blue-600/30 hover:shadow-lg hover:scale-105 active:scale-95 cursor-pointer"
                       : "bg-slate-100 dark:bg-white/[0.06] text-slate-400 dark:text-slate-500 cursor-not-allowed"
                   }`}
@@ -884,7 +1237,7 @@ export default function ChatPage() {
                   Informational only — always consult a qualified physician for medical decisions.
                 </span>
                 <span className="hidden sm:inline">
-                  Enter to send · Shift + Enter for new line
+                  Attach images/PDFs · Enter to send · Shift + Enter for new line
                 </span>
               </div>
             </div>
