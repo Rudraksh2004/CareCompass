@@ -2,12 +2,23 @@ import { NextResponse } from "next/server";
 import { db } from "@/lib/firebase";
 import { collection, getDocs, orderBy, query } from "firebase/firestore";
 
+interface IncomingAttachment {
+  name: string;
+  mimeType: string;
+  kind: "image" | "text";
+  base64Data?: string;
+  textContent?: string;
+}
+
 export async function POST(req: Request) {
   try {
-    const { message, uid, sessionId } = await req.json();
+    const { message, uid, sessionId, attachments } = await req.json();
+    const attachedList: IncomingAttachment[] = Array.isArray(attachments)
+      ? attachments
+      : [];
 
-    if (!message) {
-      return NextResponse.json({ reply: "No message provided." });
+    if (!message && attachedList.length === 0) {
+      return NextResponse.json({ reply: "No message or attachment provided." });
     }
 
     const apiKey = process.env.GEMINI_API_KEY;
@@ -49,6 +60,31 @@ export async function POST(req: Request) {
       }
     }
 
+    // 🔹 Build text attachment context (PDFs, txt, csv, etc.)
+    const textAttachments = attachedList.filter(
+      (att) => att.kind === "text" && att.textContent?.trim(),
+    );
+    const imageAttachments = attachedList.filter(
+      (att) => att.kind === "image" && att.base64Data,
+    );
+
+    const attachmentTextSection =
+      textAttachments.length > 0
+        ? `\nAttached Document(s):\n${textAttachments
+            .map(
+              (att) =>
+                `--- File: ${att.name} ---\n${att.textContent!.slice(0, 15000)}`,
+            )
+            .join("\n\n")}\n`
+        : "";
+
+    const attachmentImageNote =
+      imageAttachments.length > 0
+        ? `\nThe user has also attached ${imageAttachments.length} image(s): ${imageAttachments
+            .map((a) => a.name)
+            .join(", ")}. Carefully analyze the visual details in the attached image(s) (such as lab values, prescription text, medication labels, or visible symptoms) while following all safety rules.\n`
+        : "";
+
     // 🔹 Advanced CareCompass AI Prompt
     const systemPrompt = `
 You are CareCompass, an advanced AI Health Assistant.
@@ -81,10 +117,24 @@ Short safety advice
 
 Conversation History:
 ${historyContext || "No previous conversation."}
-
+${attachmentTextSection}${attachmentImageNote}
 User Question:
-${message}
+${message || "Please review and explain the attached file(s) / image(s)."}
 `;
+
+    const parts: Array<
+      | { text: string }
+      | { inlineData: { mimeType: string; data: string } }
+    > = [{ text: systemPrompt }];
+
+    for (const img of imageAttachments) {
+      parts.push({
+        inlineData: {
+          mimeType: img.mimeType || "image/jpeg",
+          data: img.base64Data!,
+        },
+      });
+    }
 
     const response = await fetch(
       `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`,
@@ -97,19 +147,27 @@ ${message}
           contents: [
             {
               role: "user",
-              parts: [{ text: systemPrompt }],
+              parts,
             },
           ],
           generationConfig: {
             temperature: 0.7,
             topP: 0.9,
-            maxOutputTokens: 1120,
+            maxOutputTokens: 1400,
           },
         }),
       },
     );
 
     const data = await response.json();
+
+    if (!response.ok) {
+      console.error("Gemini Chat API Error:", data);
+      return NextResponse.json(
+        { reply: "Unable to process the request right now. Please try again." },
+        { status: 500 },
+      );
+    }
 
     const reply =
       data?.candidates?.[0]?.content?.parts?.[0]?.text ||
