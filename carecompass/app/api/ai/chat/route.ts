@@ -136,42 +136,82 @@ ${message || "Please review and explain the attached file(s) / image(s)."}
       });
     }
 
-    const response = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`,
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          contents: [
-            {
-              role: "user",
-              parts,
+    const modelsToTry = [
+      "gemini-3-flash-preview",
+      "gemini-2.5-flash",
+      "gemini-2.0-flash",
+    ];
+
+    let reply = "";
+    let lastErrorData: unknown = null;
+
+    for (const model of modelsToTry) {
+      try {
+        const response = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`,
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
             },
-          ],
-          generationConfig: {
-            temperature: 0.7,
-            topP: 0.9,
-            maxOutputTokens: 1400,
+            body: JSON.stringify({
+              contents: [
+                {
+                  role: "user",
+                  parts,
+                },
+              ],
+              generationConfig: {
+                temperature: 0.7,
+                topP: 0.9,
+                maxOutputTokens: 1400,
+              },
+            }),
           },
-        }),
-      },
-    );
+        );
 
-    const data = await response.json();
+        const data = await response.json();
 
-    if (!response.ok) {
-      console.error("Gemini Chat API Error:", data);
-      return NextResponse.json(
-        { reply: "Unable to process the request right now. Please try again." },
-        { status: 500 },
-      );
+        if (response.ok) {
+          const candidateText =
+            data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
+          if (candidateText) {
+            reply = candidateText;
+            break;
+          }
+        } else {
+          lastErrorData = data;
+          console.warn(`Gemini model ${model} failed:`, data?.error?.message || response.status);
+        }
+      } catch (err) {
+        lastErrorData = err;
+        console.warn(`Gemini model ${model} request error:`, err);
+      }
     }
 
-    const reply =
-      data?.candidates?.[0]?.content?.parts?.[0]?.text ||
-      "I'm here to help with your health questions.";
+    if (!reply) {
+      console.error("All Gemini Chat models failed:", lastErrorData);
+
+      const lowerMsg = (message || "").toLowerCase();
+      if (lowerMsg.includes("disease prediction") || lowerMsg.includes("recommended to consult")) {
+        reply = `### Overview
+A specialist consultation was recommended based on your symptom cluster, biometric readings, and duration profile to ensure you receive an accurate in-person clinical evaluation.
+
+### Key Points
+• **Symptom & Timeline Summary**: Share when your symptoms started, whether they are improving or worsening, and any triggers you noticed.
+• **Vital Signs & Measurements**: Bring any recent temperature, heart rate, blood pressure, or SpO2 readings you recorded.
+• **Medical History & Medications**: Mention current prescriptions, over-the-counter medicines, known allergies, and chronic conditions.
+• **Questions to Ask**: Ask what diagnostic tests (such as blood work or imaging) may be helpful and what warning signs require follow-up.
+
+### When To Seek Medical Help
+Seek immediate medical attention if you develop chest pain, shortness of breath, persistent high fever, severe dizziness, or sudden worsening of symptoms.`;
+      } else {
+        return NextResponse.json(
+          { reply: "Unable to process the request right now. Please try again." },
+          { status: 500 },
+        );
+      }
+    }
 
     return NextResponse.json({ reply });
   } catch (error) {
