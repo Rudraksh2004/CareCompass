@@ -1,25 +1,36 @@
 "use client";
 
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useState, useRef, type ReactNode } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
-import { 
-  Activity, 
-  MapPin, 
-  Clock, 
-  AlertTriangle, 
-  CheckCircle2, 
-  Microscope, 
-  Download, 
-  ArrowRight, 
-  Stethoscope, 
+import {
+  Activity,
+  MapPin,
+  Clock,
+  CheckCircle2,
+  Microscope,
+  Download,
+  ArrowRight,
+  Stethoscope,
   ChevronLeft,
   Search,
   History,
   Trash2,
-  FileText
+  FileText,
+  Sparkles,
+  Thermometer,
+  HeartPulse,
+  Wind,
+  Check,
+  ShieldAlert,
+  User as UserIcon,
+  X,
+  Brain,
+  Building2,
+  ListChecks,
+  TrendingUp,
 } from "lucide-react";
 import { jsPDF } from "jspdf";
 import { toPng } from "html-to-image";
@@ -29,46 +40,85 @@ import {
   deleteDiseaseHistory,
   DiseaseHistory,
 } from "@/services/diseaseService";
-import { User as UserIcon } from "lucide-react";
 
 const SYMPTOM_CHIPS = [
-  "Fever", "Cough", "Headache", "Fatigue", "Sore Throat", 
-  "Body Pain", "Nausea", "Vomiting", "Diarrhea", 
-  "Dizziness", "Chest Pain", "Shortness of Breath",
-  "Rash", "Joint Pain", "Chills", "Nasal Congestion",
-  "Loss of Taste", "Abdominal Pain", "Muscle Weakness"
+  "Fever",
+  "Cough",
+  "Headache",
+  "Fatigue",
+  "Sore Throat",
+  "Body Pain",
+  "Nausea",
+  "Vomiting",
+  "Diarrhea",
+  "Dizziness",
+  "Chest Pain",
+  "Shortness of Breath",
+  "Rash",
+  "Joint Pain",
+  "Chills",
+  "Nasal Congestion",
+  "Loss of Taste",
+  "Abdominal Pain",
+  "Muscle Weakness",
 ];
 
 const INDIAN_CITIES = [
-  "Kolkata", "Delhi", "Mumbai", "Bangalore", "Chennai", "Hyderabad", 
-  "Pune", "Ahmedabad", "Jaipur", "Lucknow", "Bhopal", "Patna", 
-  "Chandigarh", "Bhubaneswar", "Guwahati", "Kochi", "Indore", 
-  "Nagpur", "Surat", "Visakhapatnam"
+  "Kolkata",
+  "Delhi",
+  "Mumbai",
+  "Bangalore",
+  "Chennai",
+  "Hyderabad",
+  "Pune",
+  "Ahmedabad",
+  "Jaipur",
+  "Lucknow",
+  "Bhopal",
+  "Patna",
+  "Chandigarh",
+  "Bhubaneswar",
+  "Guwahati",
+  "Kochi",
+  "Indore",
+  "Nagpur",
+  "Surat",
+  "Visakhapatnam",
+];
+
+const PHASES = [
+  { id: 1, label: "Symptoms", icon: Stethoscope },
+  { id: 2, label: "Vitals", icon: Activity },
+  { id: 3, label: "History", icon: History },
+  { id: 4, label: "Region", icon: MapPin },
 ];
 
 export default function DiseasePredictorPage() {
   const { user } = useAuth();
   const router = useRouter();
   const reportRef = useRef<HTMLDivElement>(null);
-  
+
   // States
   const [selectedSymptoms, setSelectedSymptoms] = useState<string[]>([]);
   const [customSymptoms, setCustomSymptoms] = useState("");
+  const [symptomSearch, setSymptomSearch] = useState("");
   const [location, setLocation] = useState("");
   const [allergy, setAllergy] = useState("");
   const [pastSurgery, setPastSurgery] = useState("");
   const [chronicIllness, setChronicIllness] = useState("");
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState("");
-  const [severity, setSeverity] = useState<"Low" | "Moderate" | "High" | "">("");
+  const [severity, setSeverity] = useState<"Low" | "Moderate" | "High" | "">(
+    ""
+  );
   const [history, setHistory] = useState<DiseaseHistory[]>([]);
-  const [expandedPrediction, setExpandedPrediction] = useState<DiseaseHistory | null>(null);
+  const [expandedPrediction, setExpandedPrediction] =
+    useState<DiseaseHistory | null>(null);
   const [step, setStep] = useState(1);
   const [isWorsening, setIsWorsening] = useState("No Change");
   const [duration, setDuration] = useState("1-2 days");
   const [medications, setMedications] = useState("");
   const [useManualLocation, setUseManualLocation] = useState(false);
-  const [intensity, setIntensity] = useState(0);
 
   // Biometric States
   const [temperature, setTemperature] = useState("98.6");
@@ -80,27 +130,35 @@ export default function DiseasePredictorPage() {
   const [stressLevel, setStressLevel] = useState(3);
   const [recentTravel, setRecentTravel] = useState("");
 
-  useEffect(() => {
-    let score = 0;
-    if (selectedSymptoms.length > 0) score += 20;
-    if (customSymptoms.length > 20) score += 20;
-    if (location) score += 20;
-    if (allergy || medications || chronicIllness) score += 20;
-    if (temperature !== "98.6" || heartRate !== "72" || spo2 !== "98") score += 20;
-    setIntensity(score);
-  }, [selectedSymptoms, customSymptoms, location, allergy, medications, chronicIllness, temperature, heartRate, spo2]);
+  // Derived Diagnostic Integrity score (0-100)
+  const intensity =
+    (selectedSymptoms.length > 0 ? 20 : 0) +
+    (customSymptoms.length > 20 ? 20 : 0) +
+    (location ? 20 : 0) +
+    (allergy || medications || chronicIllness ? 20 : 0) +
+    (temperature !== "98.6" || heartRate !== "72" || spo2 !== "98" ? 20 : 0);
 
   useEffect(() => {
+    let cancelled = false;
     const loadHistory = async () => {
       if (!user) return;
       const data = await getDiseaseHistory(user.uid);
-      setHistory(data);
+      if (!cancelled) {
+        setHistory(data);
+      }
     };
-    loadHistory();
+    void loadHistory();
+    return () => {
+      cancelled = true;
+    };
   }, [user]);
 
   const toggleSymptom = (symptom: string) => {
-    setSelectedSymptoms(prev => prev.includes(symptom) ? prev.filter(s => s !== symptom) : [...prev, symptom]);
+    setSelectedSymptoms((prev) =>
+      prev.includes(symptom)
+        ? prev.filter((s) => s !== symptom)
+        : [...prev, symptom]
+    );
   };
 
   const handlePredict = async () => {
@@ -124,7 +182,7 @@ export default function DiseasePredictorPage() {
             bloodPressure: `${systolicBP}/${diastolicBP}`,
             spo2,
             sleepLevel,
-            stressLevel
+            stressLevel,
           },
           qa: {
             allergies: !!allergy,
@@ -133,7 +191,7 @@ export default function DiseasePredictorPage() {
             duration,
             isWorsening,
             medications,
-            recentTravel
+            recentTravel,
           },
         }),
       });
@@ -149,12 +207,19 @@ export default function DiseasePredictorPage() {
         symptoms: selectedSymptoms,
         customText: customSymptoms,
         location,
-        qa: { 
-          allergies: !!allergy, 
-          surgeries: !!pastSurgery, 
-          chronicConditions: chronicIllness ? [chronicIllness] : [], 
+        qa: {
+          allergies: !!allergy,
+          surgeries: !!pastSurgery,
+          chronicConditions: chronicIllness ? [chronicIllness] : [],
           recentTravel,
-          biometrics: { temperature, heartRate, spo2, bloodPressure: `${systolicBP}/${diastolicBP}`, sleepLevel, stressLevel } 
+          biometrics: {
+            temperature,
+            heartRate,
+            spo2,
+            bloodPressure: `${systolicBP}/${diastolicBP}`,
+            sleepLevel,
+            stressLevel,
+          },
         },
         severity: severityLevel,
         prediction: predictionText,
@@ -172,10 +237,15 @@ export default function DiseasePredictorPage() {
   const downloadReport = async () => {
     if (!reportRef.current) return;
     try {
-      const dataUrl = await toPng(reportRef.current, { cacheBust: true, quality: 1 });
+      const dataUrl = await toPng(reportRef.current, {
+        cacheBust: true,
+        quality: 1,
+      });
       const pdf = new jsPDF("p", "mm", "a4");
       const imgWidth = 190;
-      const imgHeight = (reportRef.current.offsetHeight * imgWidth) / reportRef.current.offsetWidth;
+      const imgHeight =
+        (reportRef.current.offsetHeight * imgWidth) /
+        reportRef.current.offsetWidth;
       pdf.addImage(dataUrl, "PNG", 10, 10, imgWidth, imgHeight);
       pdf.save(`CareCompass_Health_Analysis_${new Date().getTime()}.pdf`);
     } catch (err) {
@@ -183,14 +253,15 @@ export default function DiseasePredictorPage() {
     }
   };
 
-  const nextStep = () => setStep(s => Math.min(s + 1, 4));
-  const prevStep = () => setStep(s => Math.max(s - 1, 1));
+  const nextStep = () => setStep((s) => Math.min(s + 1, 4));
+  const prevStep = () => setStep((s) => Math.max(s - 1, 1));
 
-  // Visual Helper for Risk Level
   const getRiskColor = (level: string) => {
-    if (level === "High") return "from-red-600 to-rose-600 shadow-red-500/20";
-    if (level === "Moderate") return "from-amber-600 to-orange-600 shadow-amber-500/20";
-    return "from-emerald-600 to-teal-600 shadow-emerald-500/20";
+    if (level === "High")
+      return "from-rose-600 to-red-600 shadow-rose-500/25";
+    if (level === "Moderate")
+      return "from-amber-500 to-orange-600 shadow-amber-500/25";
+    return "from-emerald-500 to-teal-600 shadow-emerald-500/25";
   };
 
   const getRecommendedSpecialist = (text: string) => {
@@ -210,439 +281,905 @@ export default function DiseasePredictorPage() {
     return name.toLowerCase().includes("consult") ? "" : name;
   };
 
+  const filteredSymptoms = SYMPTOM_CHIPS.filter((s) =>
+    s.toLowerCase().includes(symptomSearch.toLowerCase())
+  );
+
   return (
-    <div className="max-w-7xl mx-auto space-y-12 pb-20">
-      {/* 🔮 Ultra-Premium Dashboard Header */}
-      <div className="relative group overflow-hidden rounded-[2rem] md:rounded-[2.5rem] border border-white/80 dark:border-white/[0.05] bg-white/[0.4] dark:bg-[#030712]/30 backdrop-blur-[60px] p-6 md:p-12 transition-all duration-700 hover:shadow-2xl">
-        <div className="absolute top-0 right-0 w-96 h-96 bg-indigo-500/20 blur-[120px] -mr-48 -mt-48 transition-all group-hover:bg-indigo-500/30 animate-pulse" />
-        <div className="absolute bottom-0 left-0 w-80 h-80 bg-emerald-500/10 blur-[100px] -ml-40 -mb-40" />
-        
-        <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6 md:gap-8">
-          <div className="space-y-4">
-            <div className="flex items-center gap-3 md:gap-4">
-              <div className="p-3 md:p-4 rounded-[1.2rem] md:rounded-[1.5rem] bg-gradient-to-br from-indigo-600 to-purple-600 text-white shadow-xl shadow-indigo-500/20">
-                <Microscope className="w-6 h-6 md:w-8 md:h-8" strokeWidth={2.5} />
-              </div>
-              <h1 className="text-3xl md:text-5xl font-black tracking-tighter bg-gradient-to-r from-gray-900 via-gray-700 to-gray-500 dark:from-white dark:via-gray-300 dark:to-gray-500 bg-clip-text text-transparent leading-none">
-                AI Predictor
-              </h1>
-            </div>
-            <p className="text-gray-700 dark:text-gray-400 font-bold max-w-xl text-sm md:text-lg leading-relaxed">
-              Synthesizing multi-vector diagnostic data including biometrics, temporal progression, and regional epidemiology.
-            </p>
-          </div>
-          
-          <div className="flex flex-wrap gap-4">
-             <div className="px-6 py-4 md:px-8 md:py-5 rounded-[1.5rem] md:rounded-[2rem] bg-white/40 dark:bg-white/5 border border-white/60 dark:border-white/[0.05] backdrop-blur-md flex flex-row md:flex-col items-center gap-3 md:gap-0">
-                <div className="flex flex-col md:items-center">
-                   <p className="text-[10px] font-black uppercase tracking-widest text-gray-600 dark:text-gray-400 leading-none md:mb-2 text-center">Diagnostic Integrity</p>
-                   <div className="hidden md:block w-32 h-2 bg-gray-200 dark:bg-gray-800 rounded-full overflow-hidden">
-                      <div className="h-full bg-gradient-to-r from-indigo-500 to-emerald-500 transition-all duration-1000" style={{ width: `${intensity}%` }} />
-                   </div>
-                   <span className="text-[10px] font-black text-indigo-500 mt-2 uppercase leading-none">{intensity}% SYNCED</span>
+    <div className="max-w-7xl mx-auto space-y-8 pb-16 animate-in fade-in duration-700">
+      {/* ─── LIQUID-GLASS CLINICAL HEADER ─── */}
+      <div className="glass-refraction relative overflow-hidden rounded-3xl border border-white/80 dark:border-white/[0.08] ring-1 ring-inset ring-white/50 dark:ring-white/[0.04] bg-white/70 dark:bg-[#060d1f]/80 backdrop-blur-2xl backdrop-saturate-150 p-6 md:p-8 shadow-[0_20px_60px_-15px_rgba(15,23,42,0.12)] dark:shadow-[0_24px_70px_-15px_rgba(0,0,0,0.7)]">
+        <div className="pointer-events-none absolute inset-x-16 top-0 h-px bg-gradient-to-r from-transparent via-blue-500/60 to-transparent" />
+        <div className="pointer-events-none absolute -top-24 -right-24 w-72 h-72 rounded-full bg-blue-500/[0.12] blur-3xl" />
+        <div className="pointer-events-none absolute -bottom-24 -left-24 w-72 h-72 rounded-full bg-emerald-500/[0.09] blur-3xl" />
+
+        <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+          <div className="space-y-2.5">
+            <div className="flex items-center gap-3.5">
+              <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-blue-600 via-indigo-600 to-emerald-500 p-[1.5px] shadow-lg shadow-blue-500/25 shrink-0">
+                <div className="w-full h-full rounded-[14.5px] bg-white dark:bg-[#0b1329] flex items-center justify-center">
+                  <Microscope className="w-6 h-6 text-blue-600 dark:text-blue-400" />
                 </div>
-             </div>
+              </div>
+              <div>
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <h1 className="text-2xl md:text-4xl font-extrabold tracking-tight bg-gradient-to-r from-slate-900 via-blue-700 to-emerald-600 dark:from-white dark:via-blue-300 dark:to-emerald-400 bg-clip-text text-transparent">
+                    AI Disease Predictor
+                  </h1>
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20">
+                    <Sparkles className="w-3 h-3" />
+                    Multi-Vector Triage
+                  </span>
+                </div>
+                <p className="text-xs md:text-sm text-slate-500 dark:text-slate-400 font-medium mt-1 max-w-2xl">
+                  Synthesizing symptoms, biometric vitals, medical history, and regional epidemiology for non-diagnostic clinical clarity.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          {/* Diagnostic Integrity Meter */}
+          <div className="flex items-center gap-4 px-5 py-3.5 rounded-2xl bg-white/80 dark:bg-white/[0.04] border border-slate-200/80 dark:border-white/[0.08] backdrop-blur-xl shadow-sm shrink-0">
+            <div className="space-y-1.5 min-w-[150px]">
+              <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider">
+                <span className="text-slate-500 dark:text-slate-400">
+                  Data Completeness
+                </span>
+                <span className="text-blue-600 dark:text-emerald-400">
+                  {intensity}%
+                </span>
+              </div>
+              <div className="w-full h-2 rounded-full bg-slate-200/80 dark:bg-white/[0.08] overflow-hidden">
+                <div
+                  className="h-full rounded-full bg-gradient-to-r from-blue-600 via-indigo-500 to-emerald-500 transition-all duration-700"
+                  style={{ width: `${intensity}%` }}
+                />
+              </div>
+            </div>
+            {selectedSymptoms.length > 0 && (
+              <div className="pl-4 border-l border-slate-200/80 dark:border-white/[0.08] text-center">
+                <p className="text-lg font-extrabold text-slate-900 dark:text-white leading-none">
+                  {selectedSymptoms.length}
+                </p>
+                <p className="text-[10px] font-semibold text-slate-400 mt-0.5">
+                  Symptoms
+                </p>
+              </div>
+            )}
           </div>
         </div>
       </div>
 
-      {/* 🧩 Phase Navigation (Enhanced) */}
+      {/* ─── CONNECTED PHASE STEPPER ─── */}
       {step <= 4 && (
-        <div className="flex overflow-x-auto md:overflow-visible items-center justify-start md:justify-center gap-6 md:gap-16 relative no-scrollbar px-4">
-          {[1, 2, 3, 4].map((s) => (
-            <button key={s} onClick={() => s < step && setStep(s)} className={`relative flex flex-col items-center gap-4 group flex-shrink-0`}>
-               <div className={`w-12 h-12 md:w-16 md:h-16 rounded-2xl flex items-center justify-center transition-all duration-500 ${step >= s ? "bg-indigo-600 scale-110 shadow-xl shadow-indigo-600/30 text-white" : "bg-white/50 dark:bg-gray-900 text-gray-400 grayscale"}`}>
-                  {s === 1 && <Stethoscope className="w-5 h-5 md:w-6 md:h-6" />}
-                  {s === 2 && <Activity className="w-5 h-5 md:w-6 md:h-6" />}
-                  {s === 3 && <History className="w-5 h-5 md:w-6 md:h-6" />}
-                  {s === 4 && <MapPin className="w-5 h-5 md:w-6 md:h-6" />}
-               </div>
-               <span className={`text-[8px] md:text-[9px] font-black uppercase tracking-widest transition-colors ${step === s ? "text-indigo-600" : "text-gray-600 dark:text-gray-400"}`}>
-                PHASE 0{s}
-              </span>
-            </button>
-          ))}
+        <div className="px-2 md:px-6">
+          <div className="max-w-3xl mx-auto flex items-center justify-between relative">
+            {/* Connecting Track */}
+            <div className="absolute left-8 right-8 top-6 h-[2px] bg-slate-200/80 dark:bg-white/[0.08] -z-0" />
+            <div
+              className="absolute left-8 top-6 h-[2px] bg-gradient-to-r from-blue-600 to-emerald-500 transition-all duration-500 -z-0"
+              style={{
+                width: `calc(${((step - 1) / 3) * 100}% - ${
+                  step === 1 ? "0px" : "4rem"
+                })`,
+              }}
+            />
+
+            {PHASES.map((phase) => {
+              const Icon = phase.icon;
+              const isCompleted = step > phase.id;
+              const isCurrent = step === phase.id;
+              return (
+                <button
+                  key={phase.id}
+                  onClick={() => phase.id <= step && setStep(phase.id)}
+                  className={`relative z-10 flex flex-col items-center gap-2 group ${
+                    phase.id <= step ? "cursor-pointer" : "cursor-default"
+                  }`}
+                >
+                  <div
+                    className={`w-12 h-12 rounded-2xl flex items-center justify-center transition-all duration-300 border ${
+                      isCurrent
+                        ? "bg-gradient-to-br from-blue-600 to-indigo-600 border-blue-400/50 text-white shadow-lg shadow-blue-600/30 scale-110"
+                        : isCompleted
+                        ? "bg-emerald-500 border-emerald-400 text-white shadow-md shadow-emerald-500/20"
+                        : "bg-white/90 dark:bg-[#0b1329] border-slate-200/80 dark:border-white/[0.08] text-slate-400"
+                    }`}
+                  >
+                    {isCompleted ? (
+                      <Check className="w-5 h-5" />
+                    ) : (
+                      <Icon className="w-5 h-5" />
+                    )}
+                  </div>
+                  <span
+                    className={`text-[11px] font-bold tracking-wide transition-colors ${
+                      isCurrent
+                        ? "text-blue-600 dark:text-blue-400"
+                        : isCompleted
+                        ? "text-emerald-600 dark:text-emerald-400"
+                        : "text-slate-400 dark:text-slate-500"
+                    }`}
+                  >
+                    {phase.label}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
         </div>
       )}
 
-      {/* 🚀 Main Diagnostic Interface */}
+      {/* ─── MAIN DIAGNOSTIC WORKSPACE ─── */}
       {step <= 4 && (
-        <div className="relative group overflow-hidden rounded-[2rem] md:rounded-[3rem] border border-white/60 dark:border-white/[0.05] bg-white/[0.3] dark:bg-[#030712]/30 backdrop-blur-[60px] p-6 md:p-16 transition-all duration-700">
-          <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-transparent via-indigo-500 to-transparent opacity-20" />
-          
-          <div className="relative z-10 min-h-[450px] flex flex-col">
+        <div className="glass-refraction relative overflow-hidden rounded-3xl border border-white/80 dark:border-white/[0.08] ring-1 ring-inset ring-white/50 dark:ring-white/[0.04] bg-white/70 dark:bg-[#060d1f]/80 backdrop-blur-2xl backdrop-saturate-150 p-6 md:p-10 shadow-[0_24px_70px_-15px_rgba(15,23,42,0.12)] dark:shadow-[0_30px_80px_-15px_rgba(0,0,0,0.7)]">
+          <div className="pointer-events-none absolute inset-x-16 top-0 h-px bg-gradient-to-r from-transparent via-indigo-500/50 to-transparent" />
+
+          <div className="relative z-10 min-h-[380px] flex flex-col">
+            {/* STEP 1: SYMPTOMS */}
             {step === 1 && (
-              <div className="space-y-8 md:space-y-12 animate-in fade-in slide-in-from-bottom-10 duration-700 delay-100">
-                <div className="space-y-2 md:space-y-3">
-                  <div className="flex items-center gap-3">
-                    <div className="w-1.5 h-6 md:w-2 md:h-8 bg-indigo-600 rounded-full" />
-                    <h2 className="text-2xl md:text-4xl font-black tracking-tighter">Symptom Cluster</h2>
+              <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                  <div>
+                    <h2 className="text-xl md:text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+                      Select Your Symptoms
+                    </h2>
+                    <p className="text-xs md:text-sm text-slate-500 dark:text-slate-400 mt-1">
+                      Tap all physiological symptoms you are currently experiencing.
+                    </p>
                   </div>
-                  <p className="text-gray-700 dark:text-gray-400 font-bold ml-4 md:ml-5 text-sm md:text-base leading-relaxed">Identify the primary physiological manifestations using the indicators below.</p>
+
+                  <div className="relative w-full sm:w-64">
+                    <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    <input
+                      type="text"
+                      value={symptomSearch}
+                      onChange={(e) => setSymptomSearch(e.target.value)}
+                      placeholder="Filter symptoms..."
+                      className="w-full pl-9 pr-3 py-2 rounded-xl text-xs font-medium bg-white/85 dark:bg-white/[0.04] border border-slate-200/80 dark:border-white/[0.08] text-slate-800 dark:text-slate-200 placeholder:text-slate-400 focus:outline-none focus:border-blue-500/50 focus:ring-2 focus:ring-blue-500/15 transition-all"
+                    />
+                  </div>
                 </div>
 
-                <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-3 md:gap-4">
-                  {SYMPTOM_CHIPS.map((s, idx) => {
+                <div className="flex flex-wrap gap-2.5">
+                  {filteredSymptoms.map((s) => {
                     const active = selectedSymptoms.includes(s);
                     return (
-                      <button key={s} onClick={() => toggleSymptom(s)} style={{ animationDelay: `${idx * 50}ms` }} className={`p-4 md:p-5 rounded-xl md:rounded-2xl border text-[9px] md:text-[10px] font-black transition-all duration-500 flex flex-col items-center gap-2 md:gap-3 group animate-in fade-in zoom-in ${active ? "bg-indigo-600 border-indigo-500 text-white scale-105 shadow-2xl shadow-indigo-500/20" : "bg-white/40 dark:bg-white/[0.02] border-white/80 dark:border-white/[0.05] text-gray-800 dark:text-gray-400 hover:bg-white/60"}`}>
-                         <Activity className={`w-4 h-4 md:w-5 md:h-5 transition-transform duration-500 ${active ? "scale-125 rotate-12" : "group-hover:scale-110"}`} />
-                         {s}
+                      <button
+                        key={s}
+                        onClick={() => toggleSymptom(s)}
+                        className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl border text-xs font-semibold transition-all duration-200 cursor-pointer ${
+                          active
+                            ? "bg-gradient-to-r from-blue-600 to-indigo-600 border-blue-500 text-white shadow-md shadow-blue-600/25 scale-[1.02]"
+                            : "bg-white/80 dark:bg-white/[0.03] border-slate-200/80 dark:border-white/[0.08] text-slate-700 dark:text-slate-300 hover:border-blue-500/40 hover:bg-white dark:hover:bg-white/[0.06]"
+                        }`}
+                      >
+                        <Activity
+                          className={`w-3.5 h-3.5 ${
+                            active ? "text-emerald-300" : "text-slate-400"
+                          }`}
+                        />
+                        <span>{s}</span>
+                        {active && <Check className="w-3.5 h-3.5 ml-0.5" />}
                       </button>
                     );
                   })}
                 </div>
 
-                <div className="relative group/box">
-                   <div className="absolute -inset-1 bg-gradient-to-r from-indigo-500/20 to-purple-500/20 rounded-[1.5rem] md:rounded-[2rem] blur opacity-0 group-hover/box:opacity-100 transition duration-500" />
-                   <textarea rows={5} value={customSymptoms} onChange={e => setCustomSymptoms(e.target.value)} placeholder="Provide qualitative data regarding onset, intensity shifts, and aggravating patterns..." className="relative w-full border border-white/80 dark:border-white/[0.05] bg-white/40 dark:bg-black/60 backdrop-blur-xl px-6 md:px-10 py-6 md:py-8 rounded-[1.5rem] md:rounded-[2rem] text-sm md:text-lg font-bold text-gray-800 dark:text-gray-200 outline-none focus:ring-4 focus:ring-indigo-600/10 transition-all no-scrollbar" />
+                <div className="space-y-2 pt-2">
+                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300">
+                    Additional Symptom Notes{" "}
+                    <span className="font-normal text-slate-400">
+                      (optional)
+                    </span>
+                  </label>
+                  <textarea
+                    rows={4}
+                    value={customSymptoms}
+                    onChange={(e) => setCustomSymptoms(e.target.value)}
+                    placeholder="Describe onset timing, severity changes, or anything else you've noticed..."
+                    className="w-full bg-white/85 dark:bg-white/[0.03] border border-slate-200/80 dark:border-white/[0.08] rounded-2xl px-4 py-3.5 text-sm font-medium text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:border-blue-500/50 focus:ring-2 focus:ring-blue-500/15 transition-all resize-none"
+                  />
                 </div>
               </div>
             )}
 
+            {/* STEP 2: BIOMETRIC VITALS */}
             {step === 2 && (
-              <div className="space-y-8 md:space-y-12 animate-in fade-in slide-in-from-bottom-10 duration-700">
-                <div className="space-y-2 md:space-y-3">
-                  <div className="flex items-center gap-3">
-                    <div className="w-1.5 h-6 md:w-2 md:h-8 bg-blue-500 rounded-full" />
-                    <h2 className="text-2xl md:text-4xl font-black tracking-tighter text-gray-900 dark:text-white">Biometric Pulse</h2>
-                  </div>
-                  <p className="text-gray-700 dark:text-gray-400 font-bold ml-4 md:ml-5 text-sm md:text-base">Calibrate vital clinical vectors for high-fidelity synthesis.</p>
+              <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
+                <div>
+                  <h2 className="text-xl md:text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+                    Biometric Vitals
+                  </h2>
+                  <p className="text-xs md:text-sm text-slate-500 dark:text-slate-400 mt-1">
+                    Enter your latest readings or keep default baseline values.
+                  </p>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-                  <BiometricInput label="Body Temperature" value={temperature} setValue={setTemperature} icon={<Clock size={16} />} unit="°F" />
-                  <BiometricInput label="Heart Rate" value={heartRate} setValue={setHeartRate} icon={<Activity size={16} />} unit="BPM" />
-                  <BiometricInput label="Oxygen Saturation" value={spo2} setValue={setSpo2} icon={<AlertTriangle size={16} />} unit="SpO2 %" />
-                  
-                  <div className="md:col-span-1 space-y-4">
-                    <p className="text-[10px] font-black uppercase tracking-widest text-gray-600 dark:text-gray-500 px-2">Blood Pressure (Systolic/Diastolic)</p>
-                    <div className="flex gap-2">
-                       <input value={systolicBP} onChange={e => setSystolicBP(e.target.value)} placeholder="120" className="w-full bg-white/40 dark:bg-white/[0.02] border border-white/80 p-5 rounded-2xl text-center font-black" />
-                       <span className="flex items-center text-gray-400 font-black">/</span>
-                       <input value={diastolicBP} onChange={e => setDiastolicBP(e.target.value)} placeholder="80" className="w-full bg-white/40 dark:bg-white/[0.02] border border-white/80 p-5 rounded-2xl text-center font-black" />
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  <BiometricInput
+                    label="Body Temperature"
+                    value={temperature}
+                    setValue={setTemperature}
+                    icon={<Thermometer className="w-4 h-4 text-rose-500" />}
+                    unit="°F"
+                  />
+                  <BiometricInput
+                    label="Heart Rate"
+                    value={heartRate}
+                    setValue={setHeartRate}
+                    icon={<HeartPulse className="w-4 h-4 text-blue-500" />}
+                    unit="BPM"
+                  />
+                  <BiometricInput
+                    label="Oxygen Saturation"
+                    value={spo2}
+                    setValue={setSpo2}
+                    icon={<Wind className="w-4 h-4 text-emerald-500" />}
+                    unit="SpO2 %"
+                  />
+
+                  {/* Blood Pressure */}
+                  <div className="p-4 rounded-2xl bg-white/80 dark:bg-white/[0.03] border border-slate-200/80 dark:border-white/[0.08] space-y-2.5">
+                    <label className="text-xs font-bold text-slate-700 dark:text-slate-300 flex items-center gap-2">
+                      <Activity className="w-4 h-4 text-indigo-500" />
+                      Blood Pressure (mmHg)
+                    </label>
+                    <div className="flex items-center gap-2">
+                      <input
+                        value={systolicBP}
+                        onChange={(e) => setSystolicBP(e.target.value)}
+                        placeholder="120"
+                        className="w-full bg-slate-50/80 dark:bg-white/[0.04] border border-slate-200/80 dark:border-white/[0.08] py-2.5 px-3 rounded-xl text-center text-sm font-bold text-slate-900 dark:text-white focus:outline-none focus:border-blue-500/50"
+                      />
+                      <span className="text-slate-400 font-bold">/</span>
+                      <input
+                        value={diastolicBP}
+                        onChange={(e) => setDiastolicBP(e.target.value)}
+                        placeholder="80"
+                        className="w-full bg-slate-50/80 dark:bg-white/[0.04] border border-slate-200/80 dark:border-white/[0.08] py-2.5 px-3 rounded-xl text-center text-sm font-bold text-slate-900 dark:text-white focus:outline-none focus:border-blue-500/50"
+                      />
                     </div>
                   </div>
 
-                  <div className="md:col-span-1 space-y-4">
-                    <p className="text-[10px] font-black uppercase tracking-widest text-gray-600 dark:text-gray-500 px-2 flex justify-between">
-                      <span>Sleep Quality</span>
-                      <span className="text-indigo-500">{sleepLevel}/10</span>
-                    </p>
-                    <input type="range" min="1" max="10" value={sleepLevel} onChange={e => setSleepLevel(parseInt(e.target.value))} className="w-full h-2 bg-indigo-600/10 rounded-lg appearance-none cursor-pointer accent-indigo-600" />
+                  {/* Sleep Quality */}
+                  <div className="p-4 rounded-2xl bg-white/80 dark:bg-white/[0.03] border border-slate-200/80 dark:border-white/[0.08] flex flex-col justify-between space-y-3">
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-bold text-slate-700 dark:text-slate-300">
+                        Sleep Quality
+                      </span>
+                      <span className="px-2 py-0.5 rounded-md text-xs font-bold bg-blue-500/10 text-blue-600 dark:text-blue-400">
+                        {sleepLevel}/10
+                      </span>
+                    </div>
+                    <input
+                      type="range"
+                      min="1"
+                      max="10"
+                      value={sleepLevel}
+                      onChange={(e) => setSleepLevel(parseInt(e.target.value))}
+                      className="w-full h-2 bg-slate-200 dark:bg-white/10 rounded-lg appearance-none cursor-pointer accent-blue-600"
+                    />
                   </div>
 
-                  <div className="md:col-span-1 space-y-4">
-                    <p className="text-[10px] font-black uppercase tracking-widest text-gray-600 dark:text-gray-500 px-2 flex justify-between">
-                      <span>Stress Level</span>
-                      <span className="text-red-500">{stressLevel}/10</span>
-                    </p>
-                    <input type="range" min="1" max="10" value={stressLevel} onChange={e => setStressLevel(parseInt(e.target.value))} className="w-full h-2 bg-red-600/10 rounded-lg appearance-none cursor-pointer accent-red-600" />
+                  {/* Stress Level */}
+                  <div className="p-4 rounded-2xl bg-white/80 dark:bg-white/[0.03] border border-slate-200/80 dark:border-white/[0.08] flex flex-col justify-between space-y-3">
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-bold text-slate-700 dark:text-slate-300">
+                        Stress Level
+                      </span>
+                      <span className="px-2 py-0.5 rounded-md text-xs font-bold bg-rose-500/10 text-rose-600 dark:text-rose-400">
+                        {stressLevel}/10
+                      </span>
+                    </div>
+                    <input
+                      type="range"
+                      min="1"
+                      max="10"
+                      value={stressLevel}
+                      onChange={(e) => setStressLevel(parseInt(e.target.value))}
+                      className="w-full h-2 bg-slate-200 dark:bg-white/10 rounded-lg appearance-none cursor-pointer accent-rose-500"
+                    />
                   </div>
                 </div>
               </div>
             )}
 
+            {/* STEP 3: CLINICAL HISTORY */}
             {step === 3 && (
-              <div className="space-y-8 md:space-y-12 animate-in fade-in slide-in-from-bottom-10 duration-700">
-                <div className="space-y-2 md:space-y-3">
-                  <div className="flex items-center gap-3">
-                    <div className="w-1.5 h-6 md:w-2 md:h-8 bg-amber-500 rounded-full" />
-                    <h2 className="text-2xl md:text-4xl font-black tracking-tighter text-gray-900 dark:text-white">Clinical Artifacts</h2>
-                  </div>
-                  <p className="text-gray-700 dark:text-gray-400 font-bold ml-4 md:ml-5 text-sm md:text-base">Synthesize pre-existing medical history and temporal progression.</p>
+              <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
+                <div>
+                  <h2 className="text-xl md:text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+                    Medical Context &amp; Progression
+                  </h2>
+                  <p className="text-xs md:text-sm text-slate-500 dark:text-slate-400 mt-1">
+                    Provide symptom timeline, medications, and pre-existing conditions.
+                  </p>
                 </div>
 
-                <div className="grid grid-cols-1 xl:grid-cols-2 gap-10 md:gap-16">
-                  <div className="space-y-8 md:space-y-10">
-                    <div className="space-y-4">
-                      <p className="text-[10px] font-black uppercase tracking-widest text-gray-400 px-2 flex items-center gap-2">
-                        <Clock size={12} className="text-indigo-600" /> Symptom Duration
-                      </p>
-                      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-                        {["< 24h", "1-2 days", "3-7 days", "7+ days"].map(d => (
-                           <button key={d} onClick={() => setDuration(d)} className={`py-4 rounded-xl text-[10px] font-black transition-all border ${duration === d ? "bg-indigo-600 border-indigo-500 text-white shadow-xl shadow-indigo-600/20" : "bg-white/40 dark:bg-white/[0.02] border-white/80"}`}>{d}</button>
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                  <div className="space-y-5">
+                    <div className="space-y-2.5">
+                      <label className="text-xs font-bold text-slate-700 dark:text-slate-300 flex items-center gap-2">
+                        <Clock className="w-3.5 h-3.5 text-blue-500" />
+                        Symptom Duration
+                      </label>
+                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                        {["< 24h", "1-2 days", "3-7 days", "7+ days"].map(
+                          (d) => (
+                            <button
+                              key={d}
+                              onClick={() => setDuration(d)}
+                              className={`py-2.5 px-3 rounded-xl text-xs font-bold transition-all border cursor-pointer ${
+                                duration === d
+                                  ? "bg-gradient-to-r from-blue-600 to-indigo-600 border-blue-500 text-white shadow-md shadow-blue-600/20"
+                                  : "bg-white/80 dark:bg-white/[0.03] border-slate-200/80 dark:border-white/[0.08] text-slate-700 dark:text-slate-300 hover:border-blue-500/40"
+                              }`}
+                            >
+                              {d}
+                            </button>
+                          )
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="space-y-2.5">
+                      <label className="text-xs font-bold text-slate-700 dark:text-slate-300">
+                        Symptom Trend
+                      </label>
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                        {[
+                          "No Change",
+                          "Slightly Worsening",
+                          "Severely Worsening",
+                        ].map((opt) => (
+                          <button
+                            key={opt}
+                            onClick={() => setIsWorsening(opt)}
+                            className={`py-2.5 px-3 rounded-xl text-xs font-bold transition-all border cursor-pointer ${
+                              isWorsening === opt
+                                ? opt === "Severely Worsening"
+                                  ? "bg-rose-600 border-rose-500 text-white shadow-md shadow-rose-600/20"
+                                  : "bg-gradient-to-r from-blue-600 to-indigo-600 border-blue-500 text-white shadow-md shadow-blue-600/20"
+                                : "bg-white/80 dark:bg-white/[0.03] border-slate-200/80 dark:border-white/[0.08] text-slate-700 dark:text-slate-300 hover:border-blue-500/40"
+                            }`}
+                          >
+                            {opt}
+                          </button>
                         ))}
                       </div>
                     </div>
-                    
-                    <div className="space-y-4">
-                      <p className="text-[10px] font-black uppercase tracking-widest text-gray-400 px-2">Diagnostic Pathway</p>
-                      <div className="flex flex-col md:flex-row gap-3 md:gap-4">
-                        {["No Change", "Slightly Waging", "Severely Worsening"].map(opt => (
-                          <button key={opt} onClick={() => setIsWorsening(opt)} className={`flex-1 py-4 md:py-5 rounded-xl text-[10px] font-black transition-all border ${isWorsening === opt ? "bg-red-600 border-red-500 text-white shadow-xl shadow-red-600/20" : "bg-white/40 dark:bg-white/[0.02] border-white/80"}`}>{opt}</button>
-                        ))}
-                      </div>
+
+                    <div className="space-y-2">
+                      <label className="text-xs font-bold text-slate-700 dark:text-slate-300">
+                        Current Medications
+                      </label>
+                      <textarea
+                        value={medications}
+                        onChange={(e) => setMedications(e.target.value)}
+                        placeholder="List any current prescriptions or OTC medicines..."
+                        rows={3}
+                        className="w-full bg-white/85 dark:bg-white/[0.03] border border-slate-200/80 dark:border-white/[0.08] rounded-2xl px-4 py-3 text-xs md:text-sm font-medium text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:border-blue-500/50 resize-none"
+                      />
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
-                    <textarea value={medications} onChange={e => setMedications(e.target.value)} placeholder="Pharmacological Ledger..." className="md:col-span-2 bg-white/40 dark:bg-white/[0.02] border border-white/80 p-5 md:p-6 rounded-2xl text-xs md:text-sm font-bold h-32 no-scrollbar" />
-                    <input value={allergy} onChange={e => setAllergy(e.target.value)} placeholder="Allergy Profile" className="bg-white/40 dark:bg-white/[0.02] border border-white/80 p-5 rounded-xl md:rounded-2xl text-[10px] font-black" />
-                    <input value={chronicIllness} onChange={e => setChronicIllness(e.target.value)} placeholder="Chronic Conditions" className="bg-white/40 dark:bg-white/[0.02] border border-white/80 p-5 rounded-xl md:rounded-2xl text-[10px] font-black" />
-                    <input value={recentTravel} onChange={e => setRecentTravel(e.target.value)} placeholder="Recent Global Travel" className="md:col-span-2 bg-white/40 dark:bg-white/[0.02] border border-white/80 p-5 rounded-xl md:rounded-2xl text-[10px] font-black" />
+                  <div className="space-y-4">
+                    <div className="space-y-1.5">
+                      <label className="text-xs font-bold text-slate-700 dark:text-slate-300">
+                        Known Allergies
+                      </label>
+                      <input
+                        value={allergy}
+                        onChange={(e) => setAllergy(e.target.value)}
+                        placeholder="e.g. Penicillin, Dust, Peanuts"
+                        className="w-full bg-white/85 dark:bg-white/[0.03] border border-slate-200/80 dark:border-white/[0.08] px-4 py-3 rounded-xl text-xs md:text-sm font-medium text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:border-blue-500/50"
+                      />
+                    </div>
+                    <div className="space-y-1.5">
+                      <label className="text-xs font-bold text-slate-700 dark:text-slate-300">
+                        Chronic Conditions
+                      </label>
+                      <input
+                        value={chronicIllness}
+                        onChange={(e) => setChronicIllness(e.target.value)}
+                        placeholder="e.g. Asthma, Diabetes, Hypertension"
+                        className="w-full bg-white/85 dark:bg-white/[0.03] border border-slate-200/80 dark:border-white/[0.08] px-4 py-3 rounded-xl text-xs md:text-sm font-medium text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:border-blue-500/50"
+                      />
+                    </div>
+                    <div className="space-y-1.5">
+                      <label className="text-xs font-bold text-slate-700 dark:text-slate-300">
+                        Past Surgeries
+                      </label>
+                      <input
+                        value={pastSurgery}
+                        onChange={(e) => setPastSurgery(e.target.value)}
+                        placeholder="e.g. Appendectomy (optional)"
+                        className="w-full bg-white/85 dark:bg-white/[0.03] border border-slate-200/80 dark:border-white/[0.08] px-4 py-3 rounded-xl text-xs md:text-sm font-medium text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:border-blue-500/50"
+                      />
+                    </div>
+                    <div className="space-y-1.5">
+                      <label className="text-xs font-bold text-slate-700 dark:text-slate-300">
+                        Recent Travel
+                      </label>
+                      <input
+                        value={recentTravel}
+                        onChange={(e) => setRecentTravel(e.target.value)}
+                        placeholder="Any recent domestic or international travel"
+                        className="w-full bg-white/85 dark:bg-white/[0.03] border border-slate-200/80 dark:border-white/[0.08] px-4 py-3 rounded-xl text-xs md:text-sm font-medium text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:border-blue-500/50"
+                      />
+                    </div>
                   </div>
                 </div>
               </div>
             )}
 
+            {/* STEP 4: REGION & REVIEW */}
             {step === 4 && (
-              <div className="space-y-8 md:space-y-12 animate-in fade-in slide-in-from-bottom-10 duration-700">
-                <div className="space-y-2 md:space-y-3">
-                  <div className="flex items-center gap-3">
-                    <div className="w-1.5 h-6 md:w-2 md:h-8 bg-emerald-500 rounded-full" />
-                    <h2 className="text-2xl md:text-4xl font-black tracking-tighter">Epidemiological Sync</h2>
-                  </div>
-                  <p className="text-gray-700 dark:text-gray-400 font-bold ml-4 md:ml-5 text-sm md:text-base">Determine geographic influence on localized viral vectors.</p>
+              <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
+                <div>
+                  <h2 className="text-xl md:text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+                    Regional Context &amp; Final Review
+                  </h2>
+                  <p className="text-xs md:text-sm text-slate-500 dark:text-slate-400 mt-1">
+                    Select your region so seasonal and environmental patterns can be factored in.
+                  </p>
                 </div>
 
-                <div className="max-w-xl mx-auto w-full p-6 md:p-12 rounded-[2rem] md:rounded-[2.5rem] bg-emerald-600/5 border border-emerald-600/10 space-y-6 md:space-y-8 text-center">
-                  <div className="relative group">
-                    <MapPin className="absolute left-5 md:left-6 top-1/2 -translate-y-1/2 text-emerald-600 w-5 h-5 md:w-6 md:h-6" />
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                  <div className="lg:col-span-7 p-6 rounded-2xl bg-gradient-to-br from-emerald-500/[0.08] via-blue-500/[0.04] to-transparent border border-emerald-500/20 space-y-4">
+                    <div className="flex items-center justify-between">
+                      <label className="text-xs font-bold text-slate-700 dark:text-slate-200 flex items-center gap-2">
+                        <MapPin className="w-4 h-4 text-emerald-500" />
+                        City / Region
+                      </label>
+                      <button
+                        onClick={() => setUseManualLocation((prev) => !prev)}
+                        className="text-[11px] font-bold text-blue-600 dark:text-blue-400 hover:underline cursor-pointer"
+                      >
+                        {useManualLocation
+                          ? "Choose from list"
+                          : "Enter manually"}
+                      </button>
+                    </div>
+
                     {!useManualLocation ? (
-                      <select value={location} onChange={e => e.target.value === "manual" ? setUseManualLocation(true) : setLocation(e.target.value)} className="w-full pl-12 md:pl-16 pr-8 md:pr-10 border border-white dark:border-white/10 bg-white/80 dark:bg-black py-4 md:py-6 rounded-2xl md:rounded-3xl text-sm md:text-lg font-black appearance-none outline-none">
-                        <option value="">Select Indian Bio-Region...</option>
-                        {INDIAN_CITIES.map(c => <option key={c} value={c}>{c}</option>)}
-                        <option value="manual">✎ Manual Co-ordinates</option>
+                      <select
+                        value={location}
+                        onChange={(e) =>
+                          e.target.value === "manual"
+                            ? setUseManualLocation(true)
+                            : setLocation(e.target.value)
+                        }
+                        className="w-full px-4 py-3.5 rounded-xl border border-slate-200/80 dark:border-white/[0.1] bg-white/90 dark:bg-[#0b1329] text-sm font-semibold text-slate-900 dark:text-white outline-none focus:border-emerald-500/50"
+                      >
+                        <option value="">Select Indian City...</option>
+                        {INDIAN_CITIES.map((c) => (
+                          <option key={c} value={c}>
+                            {c}
+                          </option>
+                        ))}
+                        <option value="manual">Enter Custom Location</option>
                       </select>
                     ) : (
-                      <input value={location} onChange={e => setLocation(e.target.value)} placeholder="City or Coordinates..." className="w-full pl-12 md:pl-16 pr-6 border border-white dark:border-white/10 bg-white/80 dark:bg-black py-4 md:py-6 rounded-2xl md:rounded-3xl text-sm md:text-lg font-black outline-none" />
+                      <input
+                        value={location}
+                        onChange={(e) => setLocation(e.target.value)}
+                        placeholder="Enter city or region..."
+                        className="w-full px-4 py-3.5 rounded-xl border border-slate-200/80 dark:border-white/[0.1] bg-white/90 dark:bg-[#0b1329] text-sm font-semibold text-slate-900 dark:text-white outline-none focus:border-emerald-500/50"
+                      />
                     )}
+
+                    <p className="text-[11px] text-emerald-700 dark:text-emerald-400/80 font-medium flex items-center gap-2">
+                      <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+                      Regional epidemiology &amp; seasonal weather weighting active
+                    </p>
                   </div>
-                  <div className="flex items-center gap-2 md:gap-3 justify-center text-emerald-700 dark:text-emerald-600/60 pb-2">
-                     <AlertTriangle size={14} className="md:w-4 md:h-4" />
-                     <span className="text-[9px] md:text-[10px] font-black uppercase tracking-widest">Regional epidemiology engine online</span>
+
+                  {/* Quick Pre-Run Summary */}
+                  <div className="lg:col-span-5 p-5 rounded-2xl bg-white/80 dark:bg-white/[0.03] border border-slate-200/80 dark:border-white/[0.08] space-y-3">
+                    <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                      Assessment Summary
+                    </h3>
+                    <div className="space-y-2 text-xs">
+                      <div className="flex justify-between gap-2">
+                        <span className="text-slate-500">Symptoms</span>
+                        <span className="font-bold text-slate-900 dark:text-white text-right">
+                          {selectedSymptoms.length > 0
+                            ? `${selectedSymptoms.length} selected`
+                            : customSymptoms
+                            ? "Custom notes"
+                            : "None yet"}
+                        </span>
+                      </div>
+                      <div className="flex justify-between gap-2">
+                        <span className="text-slate-500">Vitals</span>
+                        <span className="font-bold text-slate-900 dark:text-white">
+                          {temperature}°F · {heartRate} BPM · {spo2}%
+                        </span>
+                      </div>
+                      <div className="flex justify-between gap-2">
+                        <span className="text-slate-500">Duration</span>
+                        <span className="font-bold text-slate-900 dark:text-white">
+                          {duration} ({isWorsening})
+                        </span>
+                      </div>
+                    </div>
                   </div>
                 </div>
               </div>
             )}
           </div>
 
-          <div className="mt-8 md:mt-12 flex flex-col md:flex-row gap-4 md:gap-6">
-            {step > 1 && (
-              <button onClick={prevStep} className="w-full md:px-12 py-4 md:py-5 rounded-xl md:rounded-[1.5rem] font-black border border-indigo-600/20 text-indigo-600 hover:bg-indigo-600/5 transition-all text-xs md:text-base">
-                PREVIOUS PHASE
-              </button>
-            )}
-            {step < 4 ? (
-              <button onClick={nextStep} className="flex-1 bg-gray-900 dark:bg-indigo-600 text-white py-4 md:py-5 rounded-xl md:rounded-[1.5rem] font-black shadow-2xl transition-all hover:scale-[1.02] text-xs md:text-base">
-                PROCEED TO PHASE 0{step + 1} →
+          {/* Navigation Footer */}
+          <div className="mt-8 pt-6 border-t border-slate-200/70 dark:border-white/[0.07] flex flex-col sm:flex-row items-center justify-between gap-3">
+            {step > 1 ? (
+              <button
+                onClick={prevStep}
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl font-bold text-xs border border-slate-200/90 dark:border-white/[0.1] bg-white/80 dark:bg-white/[0.04] text-slate-700 dark:text-slate-200 hover:border-blue-500/40 transition-all cursor-pointer"
+              >
+                <ChevronLeft className="w-4 h-4" />
+                Previous
               </button>
             ) : (
-              <button onClick={handlePredict} className="flex-1 bg-gradient-to-r from-indigo-600 via-purple-600 to-emerald-600 text-white py-5 md:py-6 rounded-2xl md:rounded-[2rem] font-black shadow-2xl shadow-indigo-600/30 transition-all hover:scale-[1.02] active:scale-95 text-base md:text-xl tracking-tighter uppercase">
-                Initialize Synthesis
+              <div />
+            )}
+
+            {step < 4 ? (
+              <button
+                onClick={nextStep}
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-bold text-xs md:text-sm shadow-lg shadow-blue-600/25 hover:shadow-blue-600/40 hover:-translate-y-0.5 transition-all cursor-pointer"
+              >
+                <span>Continue to {PHASES[step].label}</span>
+                <ArrowRight className="w-4 h-4" />
+              </button>
+            ) : (
+              <button
+                onClick={handlePredict}
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-8 py-3.5 rounded-xl bg-gradient-to-r from-blue-600 via-indigo-600 to-emerald-500 hover:opacity-95 text-white font-bold text-sm shadow-xl shadow-blue-600/25 hover:-translate-y-0.5 transition-all cursor-pointer"
+              >
+                <Sparkles className="w-4 h-4" />
+                <span>Run AI Assessment</span>
               </button>
             )}
           </div>
         </div>
       )}
 
-      {/* 🚀 AI Core Analysis (Premium Staging) */}
+      {/* ─── STEP 5: LOADING STATE ─── */}
       {step === 5 && loading && (
-         <div className="relative border border-white/80 dark:border-white/[0.05] bg-white/[0.6] dark:bg-[#030712]/30 backdrop-blur-[60px] p-10 md:p-32 rounded-[2.5rem] md:rounded-[4rem] text-center space-y-8 md:space-y-12">
-            <div className="relative w-32 h-32 md:w-56 md:h-56 mx-auto">
-               <div className="absolute inset-0 grayscale blur-3xl opacity-20">
-                  <Microscope className="w-full h-full" strokeWidth={0.5} />
-               </div>
-               <div className="absolute inset-0 border-[0.8rem] md:border-[1.5rem] border-indigo-600/10 rounded-full animate-ping" />
-               <div className="absolute inset-1 md:inset-2 border-4 md:border-8 border-t-indigo-500 border-r-indigo-500/20 border-b-emerald-400/20 border-l-purple-500/20 rounded-full animate-spin duration-1000" />
-               <div className="absolute inset-0 flex items-center justify-center">
-                  <Activity className="w-12 h-12 md:w-20 md:h-20 text-indigo-600 animate-pulse" />
-               </div>
+        <div className="glass-refraction relative rounded-3xl border border-white/80 dark:border-white/[0.08] bg-white/75 dark:bg-[#060d1f]/80 backdrop-blur-2xl p-12 md:p-24 text-center space-y-6 shadow-2xl">
+          <div className="relative w-28 h-28 mx-auto">
+            <div className="absolute inset-0 rounded-full border-4 border-blue-500/15 animate-ping" />
+            <div className="absolute inset-1 rounded-full border-4 border-t-blue-600 border-r-indigo-500/30 border-b-emerald-500/30 border-l-transparent animate-spin" />
+            <div className="absolute inset-0 flex items-center justify-center">
+              <Activity className="w-10 h-10 text-blue-600 dark:text-blue-400 animate-pulse" />
             </div>
-            <div className="space-y-4 md:space-y-6">
-               <h2 className="text-3xl md:text-5xl font-black tracking-tighter bg-gradient-to-b from-gray-900 to-gray-500 dark:from-white dark:to-gray-500 bg-clip-text text-transparent">Synthesizing markers</h2>
-               <div className="flex flex-col md:flex-row items-center justify-center gap-3">
-                  <div className="flex gap-2">
-                    <div className="w-2 h-2 rounded-full bg-emerald-500 animate-bounce" />
-                    <div className="w-2 h-2 rounded-full bg-indigo-500 animate-bounce delay-150" />
-                    <div className="w-2 h-2 rounded-full bg-purple-500 animate-bounce delay-300" />
-                  </div>
-                  <span className="text-[10px] font-black text-gray-400 uppercase tracking-widest md:ml-4">Mapping Regional Viral Vectors</span>
-               </div>
-            </div>
-         </div>
+          </div>
+          <div className="space-y-2">
+            <h2 className="text-2xl md:text-3xl font-extrabold tracking-tight bg-gradient-to-r from-slate-900 via-blue-700 to-emerald-600 dark:from-white dark:via-blue-300 dark:to-emerald-400 bg-clip-text text-transparent">
+              Synthesizing Clinical Markers
+            </h2>
+            <p className="text-xs md:text-sm text-slate-500 dark:text-slate-400 font-medium">
+              Evaluating symptom clusters, vitals, and regional health patterns...
+            </p>
+          </div>
+        </div>
       )}
 
-      {/* 🏥 Final Clinical Report */}
+      {/* ─── STEP 5: FINAL CLINICAL REPORT ─── */}
       {step === 5 && !loading && result && (
-        <div className="space-y-8 md:space-y-10 animate-in zoom-in-95 fade-in-0 duration-700">
-          <div className="flex flex-col md:flex-row items-center justify-between gap-4 px-4 md:px-8">
-            <button onClick={() => setStep(1)} className="flex items-center gap-2 text-[10px] font-black text-gray-500 uppercase tracking-widest hover:text-indigo-600 transition-colors group">
-              <ChevronLeft size={16} className="transition-transform group-hover:-translate-x-1" />
-              New Analysis
+        <div className="space-y-6 animate-in fade-in zoom-in-95 duration-500">
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-3">
+            <button
+              onClick={() => setStep(1)}
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/80 dark:bg-white/[0.04] border border-slate-200/80 dark:border-white/[0.08] text-xs font-bold text-slate-700 dark:text-slate-200 hover:text-blue-600 transition-all cursor-pointer"
+            >
+              <ChevronLeft className="w-4 h-4" />
+              New Assessment
             </button>
-            <button onClick={downloadReport} className="w-full md:w-auto flex items-center justify-center gap-2 px-8 py-4 bg-emerald-600 text-white rounded-xl md:rounded-2xl font-black text-xs md:text-sm transition-all hover:scale-105 active:scale-95 shadow-xl shadow-emerald-600/20">
-              <Download size={18} />
+            <button
+              onClick={downloadReport}
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold text-xs md:text-sm shadow-lg shadow-emerald-600/25 hover:-translate-y-0.5 transition-all cursor-pointer"
+            >
+              <Download className="w-4 h-4" />
               Export Clinical PDF
             </button>
           </div>
 
-          <div ref={reportRef} className="relative border border-white/80 dark:border-white/[0.05] bg-white/[0.8] dark:bg-[#030712]/60 backdrop-blur-[60px] p-6 md:p-16 rounded-[2rem] md:rounded-[3rem] shadow-2xl overflow-hidden">
-            <div className="absolute top-0 right-0 p-8 md:p-12 opacity-5 pointer-events-none">
-              <Stethoscope className="w-40 h-40 md:w-60 md:h-60" />
+          <div
+            ref={reportRef}
+            className="glass-refraction relative rounded-3xl border border-white/80 dark:border-white/[0.08] bg-white/85 dark:bg-[#060d1f]/85 backdrop-blur-2xl p-6 md:p-10 shadow-2xl overflow-hidden space-y-7"
+          >
+            <div className="pointer-events-none absolute top-0 right-0 p-8 opacity-[0.04]">
+              <Stethoscope className="w-48 h-48" />
             </div>
-            
-            <div className="relative z-10 space-y-8 md:space-y-12">
-              <div className="flex flex-col md:flex-row justify-between gap-6 md:gap-8 border-b border-gray-100 dark:border-white/5 pb-8 md:pb-12">
-                <div className="space-y-2">
-                  <div className="flex items-center gap-3 text-indigo-600">
-                    <CheckCircle2 size={typeof window !== 'undefined' && window.innerWidth < 768 ? 24 : 32} />
-                    <h2 className="text-2xl md:text-4xl font-black">AI Assessment</h2>
-                  </div>
-                  <p className="text-[10px] md:text-sm font-bold text-gray-500">Generated on: {new Date().toLocaleString()}</p>
+
+            {/* Report Top Summary */}
+            <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6 pb-6 border-b border-slate-200/70 dark:border-white/[0.08]">
+              <div className="space-y-1.5">
+                <div className="inline-flex items-center gap-2 text-blue-600 dark:text-blue-400">
+                  <CheckCircle2 className="w-5 h-5" />
+                  <span className="text-xs font-bold uppercase tracking-wider">
+                    AI Clinical Assessment
+                  </span>
+                </div>
+                <h2 className="text-2xl md:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+                  Diagnostic Synthesis Report
+                </h2>
+                <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">
+                  Generated on {new Date().toLocaleString()}
+                </p>
+              </div>
+
+              <div className="flex flex-col sm:flex-row gap-3.5">
+                <div
+                  className={`px-5 py-3.5 rounded-2xl bg-gradient-to-br ${getRiskColor(
+                    severity
+                  )} text-white shadow-lg`}
+                >
+                  <p className="text-[10px] font-bold uppercase tracking-wider opacity-85">
+                    Severity Calibration
+                  </p>
+                  <p className="text-lg font-extrabold mt-0.5">
+                    {severity} Priority
+                  </p>
                 </div>
 
-                <div className="flex flex-col gap-4">
-                  <div className={`px-6 py-4 md:px-8 md:py-4 rounded-[1.2rem] md:rounded-[1.5rem] bg-gradient-to-br ${getRiskColor(severity)} text-white shadow-2xl flex-1`}>
-                    <p className="text-[10px] font-black uppercase tracking-widest opacity-80 mb-1 leading-none">Severity Calibration</p>
-                    <span className="text-xl md:text-2xl font-black">{severity} Priority</span>
-                  </div>
-                  
-                  <div className="px-6 py-4 md:px-8 md:py-4 rounded-[1.2rem] md:rounded-[1.5rem] bg-indigo-500/5 dark:bg-white/5 border border-indigo-500/10 dark:border-white/[0.05] backdrop-blur-md flex-1 flex flex-col sm:flex-row items-center justify-between gap-4">
-                    <div className="text-center sm:text-left">
-                      <p className="text-[10px] font-black uppercase tracking-widest text-indigo-500 mb-1 leading-none">Specialist Lead</p>
-                      <div className="flex items-center justify-center sm:justify-start gap-2">
-                        <UserIcon size={16} className="text-emerald-500" />
-                        <span className="text-sm md:text-lg font-black text-gray-900 dark:text-white uppercase truncate max-w-[150px] md:max-w-none">
-                          {getTopDoctorName(result) || getRecommendedSpecialist(result)}
-                        </span>
-                      </div>
+                <div className="px-5 py-3.5 rounded-2xl bg-white/80 dark:bg-white/[0.04] border border-slate-200/80 dark:border-white/[0.08] flex items-center justify-between gap-4">
+                  <div>
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400">
+                      Specialist Lead
+                    </p>
+                    <div className="flex items-center gap-1.5 mt-0.5">
+                      <UserIcon className="w-4 h-4 text-emerald-500 shrink-0" />
+                      <span className="text-sm font-bold text-slate-900 dark:text-white truncate max-w-[160px]">
+                        {getTopDoctorName(result) ||
+                          getRecommendedSpecialist(result)}
+                      </span>
                     </div>
-                    <button 
+                  </div>
+                  <button
+                    onClick={() => {
+                      const docName = getTopDoctorName(result);
+                      const specName = getRecommendedSpecialist(result);
+                      router.push(
+                        `/dashboard/chat?context=briefing&specialist=${encodeURIComponent(
+                          specName
+                        )}&doctor=${encodeURIComponent(docName)}`
+                      );
+                    }}
+                    className="px-4 py-2 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 text-white text-xs font-bold hover:opacity-95 transition-all shadow-md shadow-blue-600/20 whitespace-nowrap cursor-pointer"
+                  >
+                    AI Briefing
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            {/* Clinical Context Snapshot */}
+            <div className="relative z-10 grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+              {[
+                { label: "Location", value: location || "General Region" },
+                { label: "Duration", value: duration },
+                { label: "Progression", value: isWorsening },
+                {
+                  label: "Medical History",
+                  value: allergy || chronicIllness ? "Active Factors" : "Nominal",
+                },
+              ].map((stat) => (
+                <div
+                  key={stat.label}
+                  className="p-4 rounded-2xl bg-slate-50/80 dark:bg-white/[0.03] border border-slate-200/70 dark:border-white/[0.06]"
+                >
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                    {stat.label}
+                  </p>
+                  <p className="text-sm font-bold text-slate-900 dark:text-white mt-1 truncate">
+                    {stat.value}
+                  </p>
+                </div>
+              ))}
+            </div>
+
+            {/* Structured Visual Report Body */}
+            <div className="relative z-10">
+              <ReportRenderer content={result} />
+            </div>
+
+            {/* Disclaimer */}
+            <div className="relative z-10 flex items-center gap-3 p-4 rounded-2xl bg-amber-500/10 border border-amber-500/20 text-amber-700 dark:text-amber-300">
+              <ShieldAlert className="w-5 h-5 shrink-0" />
+              <p className="text-xs font-semibold leading-relaxed">
+                Informational non-diagnostic guidance only. Always consult a qualified physician for medical decisions or emergencies.
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ─── DIAGNOSTIC LEDGER (HISTORY) ─── */}
+      {history.length > 0 && (
+        <div className="space-y-5">
+          <div className="flex items-center gap-3 px-1">
+            <History className="w-5 h-5 text-blue-600 dark:text-blue-400" />
+            <h2 className="text-xl md:text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+              Past Assessments
+            </h2>
+            <div className="flex-1 h-px bg-slate-200/80 dark:bg-white/[0.08]" />
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            {history.slice(0, 6).map((item) => {
+              const isHigh = item.severity === "High";
+              const isMod = item.severity === "Moderate";
+              const accentTop = isHigh
+                ? "from-rose-500 via-red-500 to-orange-500"
+                : isMod
+                ? "from-amber-500 via-orange-500 to-yellow-500"
+                : "from-emerald-500 via-teal-500 to-cyan-500";
+              const glowColor = isHigh
+                ? "bg-rose-500/15"
+                : isMod
+                ? "bg-amber-500/15"
+                : "bg-emerald-500/15";
+              const dateLabel = item.createdAt?.toDate
+                ? item.createdAt
+                    .toDate()
+                    .toLocaleDateString([], { month: "short", day: "numeric" })
+                : "Recent";
+              const symptomsList = item.symptoms || [];
+
+              return (
+                <div
+                  key={item.id}
+                  className="group relative overflow-hidden rounded-3xl border border-white/85 dark:border-white/[0.09] bg-white/80 dark:bg-[#0b1329]/80 backdrop-blur-2xl p-5 transition-all duration-300 hover:bg-white dark:hover:bg-[#0f1936] hover:-translate-y-1 hover:shadow-[0_20px_50px_-12px_rgba(15,23,42,0.18)] dark:hover:shadow-[0_24px_60px_-12px_rgba(0,0,0,0.65)] flex flex-col justify-between"
+                >
+                  {/* Top Accent Hairline */}
+                  <div
+                    className={`pointer-events-none absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r ${accentTop} opacity-80 group-hover:opacity-100 transition-opacity`}
+                  />
+                  {/* Hover Corner Glow */}
+                  <div
+                    className={`pointer-events-none absolute -right-10 -top-10 w-28 h-28 rounded-full blur-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-500 ${glowColor}`}
+                  />
+
+                  <div className="relative space-y-4">
+                    {/* Top Row */}
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-2.5">
+                        <div
+                          className={`w-9 h-9 rounded-xl flex items-center justify-center border ${
+                            isHigh
+                              ? "bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/20"
+                              : isMod
+                              ? "bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20"
+                              : "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20"
+                          }`}
+                        >
+                          <Activity className="w-4 h-4" />
+                        </div>
+                        <div>
+                          <span
+                            className={`inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider border ${
+                              isHigh
+                                ? "bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/20"
+                                : isMod
+                                ? "bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20"
+                                : "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20"
+                            }`}
+                          >
+                            {item.severity} Risk
+                          </span>
+                        </div>
+                      </div>
+
+                      <span className="text-[11px] font-semibold text-slate-400 dark:text-slate-500 flex items-center gap-1">
+                        <Clock className="w-3 h-3" />
+                        {dateLabel}
+                      </span>
+                    </div>
+
+                    {/* Symptom Pills */}
+                    <div className="space-y-2">
+                      <div className="flex flex-wrap gap-1.5 min-h-[28px]">
+                        {symptomsList.length > 0 ? (
+                          <>
+                            {symptomsList.slice(0, 3).map((sym) => (
+                              <span
+                                key={sym}
+                                className="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100/90 dark:bg-white/[0.06] text-slate-700 dark:text-slate-200 border border-slate-200/70 dark:border-white/[0.06]"
+                              >
+                                {sym}
+                              </span>
+                            ))}
+                            {symptomsList.length > 3 && (
+                              <span className="px-2 py-1 rounded-lg text-[11px] font-bold bg-blue-500/10 text-blue-600 dark:text-blue-400">
+                                +{symptomsList.length - 3}
+                              </span>
+                            )}
+                          </>
+                        ) : (
+                          <span className="text-sm font-bold text-slate-800 dark:text-slate-100">
+                            Clinical Assessment
+                          </span>
+                        )}
+                      </div>
+
+                      <p className="text-xs text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+                        <MapPin className="w-3.5 h-3.5 text-blue-500 shrink-0" />
+                        <span className="truncate">
+                          {item.location || "General Region"}
+                        </span>
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* Actions */}
+                  <div className="relative flex items-center gap-2 mt-5 pt-4 border-t border-slate-200/60 dark:border-white/[0.06]">
+                    <button
                       onClick={() => {
-                        const docName = getTopDoctorName(result);
-                        const specName = getRecommendedSpecialist(result);
-                        router.push(`/dashboard/chat?context=briefing&specialist=${encodeURIComponent(specName)}&doctor=${encodeURIComponent(docName)}`);
+                        setResult(item.prediction);
+                        setSeverity(item.severity || "");
+                        setStep(5);
+                        window.scrollTo({ top: 0, behavior: "smooth" });
                       }}
-                      className="w-full sm:w-auto px-6 py-3 bg-indigo-600 text-white rounded-xl text-[10px] font-black uppercase tracking-widest hover:scale-105 active:scale-95 transition-all shadow-lg shadow-indigo-600/20 whitespace-nowrap"
+                      className="flex-1 inline-flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white text-xs font-bold shadow-md shadow-blue-600/20 hover:shadow-blue-600/35 transition-all cursor-pointer"
                     >
-                      Briefing
+                      <Search className="w-3.5 h-3.5" />
+                      View Report
+                    </button>
+                    <button
+                      onClick={async () => {
+                        if (!user) return;
+                        await deleteDiseaseHistory(user.uid, item.id);
+                        setHistory(await getDiseaseHistory(user.uid));
+                      }}
+                      aria-label="Delete assessment"
+                      className="p-2.5 rounded-xl bg-rose-500/10 text-rose-500 hover:bg-rose-500 hover:text-white border border-rose-500/15 transition-all cursor-pointer"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
                     </button>
                   </div>
                 </div>
-              </div>
-
-              {/* 📊 Clinical Context Snapshot */}
-              <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
-                <div className="p-4 md:p-6 rounded-2xl md:rounded-3xl bg-gray-50 dark:bg-white/[0.02] border border-gray-100 dark:border-white/5">
-                  <p className="text-[9px] md:text-[10px] font-black text-gray-600 dark:text-gray-400 uppercase mb-1 md:mb-2 leading-none">Location</p>
-                  <p className="text-[10px] md:text-sm font-black text-gray-800 dark:text-gray-200 truncate">{location || "Kolkata, IN"}</p>
-                </div>
-                <div className="p-4 md:p-6 rounded-2xl md:rounded-3xl bg-gray-50 dark:bg-white/[0.02] border border-gray-100 dark:border-white/5">
-                  <p className="text-[9px] md:text-[10px] font-black text-gray-600 dark:text-gray-400 uppercase mb-1 md:mb-2 leading-none">Duration</p>
-                  <p className="text-[10px] md:text-sm font-black text-gray-800 dark:text-gray-200">{duration}</p>
-                </div>
-                <div className="p-4 md:p-6 rounded-2xl md:rounded-3xl bg-gray-50 dark:bg-white/[0.02] border border-gray-100 dark:border-white/5">
-                  <p className="text-[9px] md:text-[10px] font-black text-gray-600 dark:text-gray-400 uppercase mb-1 md:mb-2 leading-none">Progression</p>
-                  <p className="text-[10px] md:text-sm font-black text-gray-800 dark:text-gray-200">{isWorsening}</p>
-                </div>
-                <div className="p-4 md:p-6 rounded-2xl md:rounded-3xl bg-gray-50 dark:bg-white/[0.02] border border-gray-100 dark:border-white/5">
-                  <p className="text-[9px] md:text-[10px] font-black text-gray-600 dark:text-gray-400 uppercase mb-1 md:mb-2 leading-none">History</p>
-                  <p className="text-[10px] md:text-sm font-black text-gray-800 dark:text-gray-200">{allergy || chronicIllness ? "Active Complex" : "Nominal"}</p>
-                </div>
-              </div>
-
-              {/* ✍️ Detailed Result Body */}
-              <div className="bg-white/40 dark:bg-black/20 rounded-[1.5rem] md:rounded-[2rem] p-6 md:p-10 border border-white dark:border-white/5 shadow-inner">
-                <div className="prose dark:prose-invert max-w-none 
-                  prose-h1:text-indigo-600 dark:prose-h1:text-indigo-400 prose-h1:font-black prose-h1:text-xl md:prose-h1:text-3xl
-                  prose-h2:text-indigo-600 dark:prose-h2:text-indigo-400 prose-h2:font-black prose-h2:text-lg md:prose-h2:text-2xl
-                  prose-p:text-gray-700 dark:prose-p:text-gray-300 prose-p:font-bold prose-p:leading-relaxed prose-p:text-xs md:prose-p:text-lg
-                  prose-ul:list-disc prose-li:text-gray-700 dark:prose-li:text-gray-300 prose-li:font-bold prose-li:mb-2 prose-li:text-xs md:prose-li:text-lg">
-                  <ReactMarkdown remarkPlugins={[remarkGfm]}>
-                    {result}
-                  </ReactMarkdown>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-3 p-5 md:p-6 rounded-xl md:rounded-2xl bg-amber-500/10 border border-amber-500/20 text-amber-700 dark:text-amber-400">
-                <AlertTriangle size={typeof window !== 'undefined' && window.innerWidth < 768 ? 16 : 20} className="flex-shrink-0" />
-                <p className="text-[9px] md:text-xs font-black uppercase tracking-wide leading-tight">Legal: This document contains AI-generated non-diagnostic guidance.</p>
-              </div>
-            </div>
+              );
+            })}
           </div>
         </div>
       )}
 
-      {/* 📚 Re-Engineered Prediction History */}
-      {history.length > 0 && (
-        <div className="space-y-8 md:space-y-10">
-          <div className="flex items-center gap-3 md:gap-4 px-2 md:px-4">
-            <History className="w-5 h-5 md:w-6 md:h-6 text-indigo-600" />
-            <h2 className="text-2xl md:text-3xl font-black tracking-tighter">Diagnostic Ledger</h2>
-            <div className="flex-1 h-[1px] bg-gray-200 dark:bg-white/10" />
-          </div>
-          
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
-            {history.slice(0, 6).map((item) => (
-              <div key={item.id} className="relative group border border-white/80 dark:border-white/[0.05] bg-white/[0.4] dark:bg-white/[0.02] backdrop-blur-2xl p-6 md:p-8 rounded-[2rem] transition-all hover:bg-white hover:scale-[1.03] hover:shadow-xl dark:hover:bg-white/10">
-                <div className="flex justify-between items-start mb-4 md:mb-6">
-                  <div className={`p-2.5 md:p-3 rounded-lg md:rounded-xl ${item.severity === "High" ? "bg-red-500/10 text-red-600" : item.severity === "Moderate" ? "bg-amber-500/10 text-amber-600" : "bg-emerald-500/10 text-emerald-600"}`}>
-                    <Activity size={18} />
-                  </div>
-                  <span className={`text-[9px] md:text-[10px] font-black uppercase tracking-widest ${item.severity === "High" ? "text-red-500" : item.severity === "Moderate" ? "text-amber-500" : "text-emerald-500"}`}>
-                    {item.severity} Risk
-                  </span>
-                </div>
-
-                <div className="space-y-1 md:space-y-2 mb-6 md:mb-8">
-                  <h3 className="text-base md:text-lg font-black text-gray-900 dark:text-white line-clamp-1">
-                    {item.symptoms?.join(", ") || "Case Study"}
-                  </h3>
-                  <div className="flex items-center gap-2 text-[9px] md:text-[10px] font-black text-gray-600 dark:text-gray-400 uppercase tracking-tighter">
-                    <MapPin size={10} />
-                    {item.location || "Undisclosed Global"}
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-3 md:gap-4">
-                  <button onClick={() => { 
-                    setResult(item.prediction); 
-                    setSeverity(item.severity || ""); 
-                    setStep(5); 
-                    window.scrollTo({ top: 0, behavior: "smooth" }); 
-                  }} className="flex-1 flex items-center justify-center gap-2 py-3 rounded-lg md:rounded-xl bg-indigo-600 text-white text-[9px] md:text-[10px] font-black uppercase tracking-widest shadow-lg shadow-indigo-600/20 active:scale-95 transition-all">
-                    <Search size={12} className="md:w-3.5 md:h-3.5" />
-                    Recall
-                  </button>
-                  <button onClick={async () => {
-                    if (!user) return;
-                    await deleteDiseaseHistory(user.uid, item.id);
-                    setHistory(await getDiseaseHistory(user.uid));
-                  }} className="p-3 rounded-lg md:rounded-xl bg-red-500/5 text-red-500 hover:bg-red-500 hover:text-white transition-all text-xs">
-                    <Trash2 size={12} className="md:w-3.5 md:h-3.5" />
-                  </button>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
-
-      {/* 🔮 Extended Analysis Overlay */}
+      {/* ─── ARCHIVE OVERLAY ─── */}
       {expandedPrediction && (
         <div className="fixed inset-0 z-[110] flex items-center justify-center p-4 md:p-8 isolate">
-          <div className="absolute inset-0 bg-black/60 backdrop-blur-2xl transition-all" onClick={() => setExpandedPrediction(null)} />
-          <div className="relative bg-white/95 dark:bg-[#030712]/95 backdrop-blur-[60px] max-w-4xl w-full max-h-[90vh] overflow-y-auto rounded-[2.5rem] md:rounded-[3.5rem] p-8 md:p-16 shadow-[0_30px_100px_rgba(0,0,0,0.5)] animate-in zoom-in-95 duration-500 border border-white/20 no-scrollbar">
-            <button onClick={() => setExpandedPrediction(null)} className="absolute top-6 md:top-10 right-6 md:right-10 w-10 h-10 md:w-12 md:h-12 flex items-center justify-center bg-gray-100 dark:bg-white/5 rounded-xl md:rounded-2xl hover:bg-red-500 hover:text-white transition-all">
-              <ChevronLeft className="w-5 h-5 md:w-6 md:h-6" />
+          <div
+            className="absolute inset-0 bg-black/60 backdrop-blur-xl"
+            onClick={() => setExpandedPrediction(null)}
+          />
+          <div className="relative bg-white/95 dark:bg-[#060d1f]/95 backdrop-blur-2xl max-w-3xl w-full max-h-[85vh] overflow-y-auto rounded-3xl p-6 md:p-10 shadow-2xl border border-white/20">
+            <button
+              onClick={() => setExpandedPrediction(null)}
+              aria-label="Close report"
+              className="absolute top-5 right-5 w-9 h-9 flex items-center justify-center bg-slate-100 dark:bg-white/[0.06] rounded-xl text-slate-600 dark:text-slate-300 hover:bg-rose-500 hover:text-white transition-all cursor-pointer"
+            >
+              <X className="w-4 h-4" />
             </button>
-            
-            <div className="space-y-8 md:space-y-12">
-              <div className="flex items-center gap-4 md:gap-6">
-                 <div className="w-16 h-16 md:w-20 md:h-20 rounded-2xl md:rounded-[2rem] bg-indigo-600/10 flex items-center justify-center text-indigo-600">
-                    <FileText className="w-8 h-8 md:w-10 md:h-10" />
-                 </div>
-                 <div>
-                    <h2 className="text-2xl md:text-4xl font-black tracking-tighter">Archive Report</h2>
-                    <p className="text-[10px] md:text-sm font-bold text-gray-700 dark:text-gray-500 uppercase tracking-widest">{expandedPrediction.id.slice(0, 8)}</p>
-                 </div>
+
+            <div className="space-y-6">
+              <div className="flex items-center gap-4">
+                <div className="w-12 h-12 rounded-2xl bg-blue-500/10 flex items-center justify-center text-blue-600 dark:text-blue-400">
+                  <FileText className="w-6 h-6" />
+                </div>
+                <div>
+                  <h2 className="text-xl md:text-2xl font-extrabold text-slate-900 dark:text-white">
+                    Archived Assessment
+                  </h2>
+                  <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider">
+                    ID: {expandedPrediction.id.slice(0, 8)}
+                  </p>
+                </div>
               </div>
-              
-              <div className="prose dark:prose-invert max-w-none text-sm md:text-lg font-bold leading-relaxed">
-                <ReactMarkdown remarkPlugins={[remarkGfm]}>{expandedPrediction.prediction}</ReactMarkdown>
-              </div>
+
+              <ReportRenderer content={expandedPrediction.prediction} />
             </div>
           </div>
         </div>
@@ -650,21 +1187,354 @@ export default function DiseasePredictorPage() {
     </div>
   );
 }
-function BiometricInput({ label, value, setValue, icon, unit }: any) {
+
+interface BiometricInputProps {
+  label: string;
+  value: string;
+  setValue: (val: string) => void;
+  icon: ReactNode;
+  unit: string;
+}
+
+function BiometricInput({
+  label,
+  value,
+  setValue,
+  icon,
+  unit,
+}: BiometricInputProps) {
   return (
-    <div className="space-y-3 md:space-y-4">
-      <p className="text-[10px] font-black uppercase tracking-widest text-gray-600 dark:text-gray-500 px-2 flex items-center gap-2">
-        {icon} {label}
-      </p>
-      <div className="relative group/input">
+    <div className="p-4 rounded-2xl bg-white/80 dark:bg-white/[0.03] border border-slate-200/80 dark:border-white/[0.08] space-y-2.5">
+      <label className="text-xs font-bold text-slate-700 dark:text-slate-300 flex items-center gap-2">
+        {icon}
+        {label}
+      </label>
+      <div className="relative">
         <input
           value={value}
           onChange={(e) => setValue(e.target.value)}
-          className="w-full bg-white/40 dark:bg-white/[0.02] border border-white/80 dark:border-white/[0.1] px-5 md:px-6 py-4 md:py-5 rounded-xl md:rounded-2xl text-base md:text-lg font-black outline-none focus:ring-4 focus:ring-indigo-600/10 transition-all"
+          className="w-full bg-slate-50/80 dark:bg-white/[0.04] border border-slate-200/80 dark:border-white/[0.08] pl-3.5 pr-14 py-2.5 rounded-xl text-sm font-bold text-slate-900 dark:text-white outline-none focus:border-blue-500/50 transition-all"
         />
-        <div className="absolute right-5 md:right-6 top-1/2 -translate-y-1/2 text-[9px] md:text-xs font-black text-gray-600 dark:text-gray-400 tracking-widest uppercase">
+        <span className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[11px] font-bold text-slate-400 uppercase">
           {unit}
+        </span>
+      </div>
+    </div>
+  );
+}
+
+interface ParsedCondition {
+  name: string;
+  percentage: number;
+}
+
+interface ParsedSection {
+  title: string;
+  body: string;
+}
+
+function getSectionStyle(title: string) {
+  const lower = title.toLowerCase();
+  if (lower.includes("red flag") || lower.includes("immediate care")) {
+    return {
+      icon: ShieldAlert,
+      cardClass:
+        "bg-gradient-to-br from-rose-50/90 via-white/90 to-red-50/60 dark:from-rose-950/30 dark:via-[#0b1329]/90 dark:to-red-950/20 border-rose-200/90 dark:border-rose-500/25",
+      iconWrap:
+        "bg-rose-500/15 text-rose-600 dark:text-rose-400 border-rose-500/25",
+      titleColor: "text-rose-700 dark:text-rose-300",
+    };
+  }
+  if (lower.includes("next step") || lower.includes("strategic")) {
+    return {
+      icon: ListChecks,
+      cardClass:
+        "bg-gradient-to-br from-emerald-50/80 via-white/90 to-teal-50/50 dark:from-emerald-950/25 dark:via-[#0b1329]/90 dark:to-teal-950/15 border-emerald-200/80 dark:border-emerald-500/20",
+      iconWrap:
+        "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/25",
+      titleColor: "text-slate-900 dark:text-white",
+    };
+  }
+  if (lower.includes("differential")) {
+    return {
+      icon: Brain,
+      cardClass:
+        "bg-gradient-to-br from-indigo-50/80 via-white/90 to-violet-50/50 dark:from-indigo-950/25 dark:via-[#0b1329]/90 dark:to-violet-950/15 border-indigo-200/80 dark:border-indigo-500/20",
+      iconWrap:
+        "bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 border-indigo-500/25",
+      titleColor: "text-slate-900 dark:text-white",
+    };
+  }
+  if (lower.includes("regional") || lower.includes("physician") || lower.includes("referral")) {
+    return {
+      icon: Building2,
+      cardClass:
+        "bg-gradient-to-br from-sky-50/80 via-white/90 to-blue-50/50 dark:from-sky-950/25 dark:via-[#0b1329]/90 dark:to-blue-950/15 border-sky-200/80 dark:border-sky-500/20",
+      iconWrap:
+        "bg-sky-500/15 text-sky-600 dark:text-sky-400 border-sky-500/25",
+      titleColor: "text-slate-900 dark:text-white",
+    };
+  }
+  return {
+    icon: Activity,
+    cardClass:
+      "bg-white/85 dark:bg-white/[0.03] border-slate-200/80 dark:border-white/[0.08]",
+    iconWrap:
+      "bg-blue-500/15 text-blue-600 dark:text-blue-400 border-blue-500/25",
+    titleColor: "text-slate-900 dark:text-white",
+  };
+}
+
+function cleanHeadingTitle(raw: string): string {
+  return raw
+    .replace(/^#{1,4}\s*/, "")
+    .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, "")
+    .replace(/:$/, "")
+    .trim();
+}
+
+function ReportRenderer({ content }: { content: string }) {
+  // Remove trailing disclaimer blockquote if present (already rendered in dedicated banner)
+  const sanitized = content
+    .replace(/>\s*⚠️?\s*\*{0,2}Clinical Disclaimer\*{0,2}:[\s\S]*$/i, "")
+    .trim();
+
+  // Extract likelihood conditions (e.g. "1. **Condition** — 45%" or "1. Condition — 45%")
+  const conditions: ParsedCondition[] = [];
+  const conditionRegex =
+    /^\s*\d+\.\s*\*{0,2}([^—–\-\n*]+?)\*{0,2}\s*[—–-]\s*(\d{1,3})\s*%/gm;
+  let match: RegExpExecArray | null;
+  while ((match = conditionRegex.exec(sanitized)) !== null) {
+    const pct = Math.min(100, Math.max(0, parseInt(match[2], 10)));
+    conditions.push({
+      name: match[1].trim(),
+      percentage: pct,
+    });
+  }
+
+  // Split into sections by markdown headings or emoji-prefixed Possible Conditions line
+  const lines = sanitized.split(/\r?\n/);
+  const sections: ParsedSection[] = [];
+  let currentTitle = "";
+  let currentLines: string[] = [];
+
+  for (const line of lines) {
+    const trimmed = line.trim();
+    if (trimmed === "---") continue;
+
+    const isHeading =
+      /^#{1,4}\s+/.test(trimmed) ||
+      /^🔎\s*Possible Conditions/i.test(trimmed);
+
+    if (isHeading) {
+      if (currentTitle || currentLines.length > 0) {
+        sections.push({
+          title: currentTitle,
+          body: currentLines.join("\n").trim(),
+        });
+      }
+      currentTitle = cleanHeadingTitle(trimmed);
+      currentLines = [];
+    } else {
+      currentLines.push(line);
+    }
+  }
+
+  if (currentTitle || currentLines.length > 0) {
+    sections.push({
+      title: currentTitle,
+      body: currentLines.join("\n").trim(),
+    });
+  }
+
+  // Filter out the likelihood section from regular cards if we extracted structured conditions
+  const detailSections = sections.filter((sec) => {
+    const lower = sec.title.toLowerCase();
+    if (
+      conditions.length > 0 &&
+      (lower.includes("possible conditions") ||
+        lower.includes("likelihood probability"))
+    ) {
+      return false;
+    }
+    return sec.body.length > 0;
+  });
+
+  if (conditions.length === 0 && detailSections.length === 0) {
+    return (
+      <div className="rounded-2xl bg-white/80 dark:bg-white/[0.03] border border-slate-200/80 dark:border-white/[0.08] p-6">
+        <div className="prose prose-sm md:prose-base dark:prose-invert max-w-none">
+          <ReactMarkdown remarkPlugins={[remarkGfm]}>{content}</ReactMarkdown>
         </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-6">
+      {/* ─── LIKELIHOOD PROBABILITY CARDS ─── */}
+      {conditions.length > 0 && (
+        <div className="space-y-3">
+          <div className="flex items-center justify-between px-1">
+            <div className="flex items-center gap-2">
+              <TrendingUp className="w-4 h-4 text-blue-600 dark:text-blue-400" />
+              <h3 className="text-sm font-extrabold uppercase tracking-wider text-slate-700 dark:text-slate-200">
+                Possible Conditions &amp; Likelihood
+              </h3>
+            </div>
+            <span className="text-[11px] font-semibold text-slate-400">
+              AI Probability Estimate
+            </span>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            {conditions.slice(0, 3).map((cond, idx) => {
+              const cardThemes = [
+                {
+                  label: "Primary Match",
+                  surface:
+                    "bg-gradient-to-br from-blue-50/95 via-white/95 to-emerald-50/75 dark:from-blue-950/40 dark:via-[#0b1329]/95 dark:to-emerald-950/30 border-blue-200/90 dark:border-blue-500/30",
+                  topBar: "from-blue-600 via-indigo-500 to-emerald-500",
+                  badge:
+                    "bg-blue-600 text-white shadow-sm shadow-blue-600/25",
+                  ringColor: "text-blue-600 dark:text-blue-400",
+                  glow: "bg-blue-500/15",
+                },
+                {
+                  label: "Secondary Match",
+                  surface:
+                    "bg-gradient-to-br from-indigo-50/90 via-white/95 to-violet-50/60 dark:from-indigo-950/35 dark:via-[#0b1329]/95 dark:to-violet-950/25 border-indigo-200/85 dark:border-indigo-500/25",
+                  topBar: "from-indigo-500 to-violet-500",
+                  badge:
+                    "bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border border-indigo-500/25",
+                  ringColor: "text-indigo-600 dark:text-indigo-400",
+                  glow: "bg-indigo-500/15",
+                },
+                {
+                  label: "Possible Match",
+                  surface:
+                    "bg-gradient-to-br from-sky-50/90 via-white/95 to-teal-50/60 dark:from-sky-950/35 dark:via-[#0b1329]/95 dark:to-teal-950/25 border-teal-200/85 dark:border-teal-500/25",
+                  topBar: "from-sky-500 to-teal-500",
+                  badge:
+                    "bg-teal-500/15 text-teal-700 dark:text-teal-300 border border-teal-500/25",
+                  ringColor: "text-teal-600 dark:text-teal-400",
+                  glow: "bg-teal-500/15",
+                },
+              ];
+              const theme = cardThemes[idx] || cardThemes[2];
+              const radius = 20;
+              const circumference = 2 * Math.PI * radius;
+              const offset =
+                circumference - (cond.percentage / 100) * circumference;
+
+              return (
+                <div
+                  key={cond.name}
+                  className={`group relative overflow-hidden p-5 rounded-3xl border shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between gap-4 ${theme.surface}`}
+                >
+                  {/* Top Accent Bar */}
+                  <div
+                    className={`pointer-events-none absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r ${theme.topBar}`}
+                  />
+                  {/* Hover Ambient Glow */}
+                  <div
+                    className={`pointer-events-none absolute -right-8 -top-8 w-24 h-24 rounded-full blur-2xl opacity-40 group-hover:opacity-90 transition-opacity ${theme.glow}`}
+                  />
+
+                  <div className="relative flex items-center justify-between gap-3">
+                    <span
+                      className={`px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider ${theme.badge}`}
+                    >
+                      #{idx + 1} · {theme.label}
+                    </span>
+
+                    {/* Circular Probability Gauge */}
+                    <div className="relative w-12 h-12 flex items-center justify-center shrink-0">
+                      <svg className="w-12 h-12 -rotate-90" viewBox="0 0 48 48">
+                        <circle
+                          cx="24"
+                          cy="24"
+                          r={radius}
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="4"
+                          className="text-slate-200/80 dark:text-white/[0.08]"
+                        />
+                        <circle
+                          cx="24"
+                          cy="24"
+                          r={radius}
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="4"
+                          strokeLinecap="round"
+                          strokeDasharray={circumference}
+                          strokeDashoffset={offset}
+                          className={`${theme.ringColor} transition-all duration-700`}
+                        />
+                      </svg>
+                      <span className="absolute text-[11px] font-extrabold text-slate-900 dark:text-white">
+                        {cond.percentage}%
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="relative space-y-2.5">
+                    <p className="text-base font-extrabold text-slate-900 dark:text-white leading-snug">
+                      {cond.name}
+                    </p>
+                    <div className="w-full h-2 rounded-full bg-slate-200/80 dark:bg-white/[0.08] overflow-hidden">
+                      <div
+                        className={`h-full rounded-full bg-gradient-to-r ${theme.topBar} transition-all duration-700`}
+                        style={{ width: `${cond.percentage}%` }}
+                      />
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      {/* ─── STRUCTURED CLINICAL INSIGHT CARDS ─── */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        {detailSections.map((sec, i) => {
+          const style = getSectionStyle(sec.title);
+          const Icon = style.icon;
+          const isWide =
+            sec.title.toLowerCase().includes("red flag") ||
+            sec.title.toLowerCase().includes("regional") ||
+            (i === detailSections.length - 1 && detailSections.length % 2 === 1);
+
+          return (
+            <div
+              key={`${sec.title}-${i}`}
+              className={`p-5 rounded-2xl border backdrop-blur-xl shadow-sm space-y-3 ${
+                isWide ? "md:col-span-2" : ""
+              } ${style.cardClass}`}
+            >
+              {sec.title && (
+                <div className="flex items-center gap-2.5 pb-2.5 border-b border-slate-200/60 dark:border-white/[0.06]">
+                  <div
+                    className={`w-8 h-8 rounded-xl border flex items-center justify-center shrink-0 ${style.iconWrap}`}
+                  >
+                    <Icon className="w-4 h-4" />
+                  </div>
+                  <h3 className={`text-sm md:text-base font-bold ${style.titleColor}`}>
+                    {sec.title}
+                  </h3>
+                </div>
+              )}
+
+              <div className="prose prose-sm dark:prose-invert max-w-none prose-p:text-slate-700 dark:prose-p:text-slate-200 prose-p:leading-relaxed prose-p:my-1.5 prose-li:text-slate-700 dark:prose-li:text-slate-200 prose-li:my-1 prose-strong:text-slate-900 dark:prose-strong:text-white prose-ul:my-1.5 prose-blockquote:border-l-blue-500 prose-blockquote:bg-blue-500/5 prose-blockquote:py-1 prose-blockquote:px-3 prose-blockquote:rounded-r-xl">
+                <ReactMarkdown remarkPlugins={[remarkGfm]}>
+                  {sec.body}
+                </ReactMarkdown>
+              </div>
+            </div>
+          );
+        })}
       </div>
     </div>
   );
