@@ -49,7 +49,7 @@ export async function POST(req: Request) {
         const recentHistory = history.slice(-12);
 
         historyContext = recentHistory
-          .map((msg: any) =>
+          .map((msg) =>
             msg.role === "user"
               ? `User: ${msg.content}`
               : `Assistant: ${msg.content}`,
