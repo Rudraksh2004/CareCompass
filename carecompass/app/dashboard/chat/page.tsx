@@ -192,6 +192,7 @@ export default function ChatPage() {
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const briefingTriggeredRef = useRef(false);
+  const initKeyRef = useRef<string | null>(null);
 
   const [sessions, setSessions] = useState<ChatSession[]>([]);
   const [activeSession, setActiveSession] = useState<string | null>(null);
@@ -227,24 +228,23 @@ export default function ChatPage() {
 
   useEffect(() => {
     if (!user) return;
-    let cancelled = false;
+    const context = searchParams.get("context") || "";
+    const specialist = searchParams.get("specialist") || "";
+    const initKey = `${user.uid}:${context}:${specialist}`;
+    if (initKeyRef.current === initKey) return;
+    initKeyRef.current = initKey;
 
     const runInit = async () => {
-      const context = searchParams.get("context");
-      const specialist = searchParams.get("specialist");
-
       if (context === "briefing" && specialist) {
         const sid = await createChatSession(user.uid);
-        if (cancelled) return;
         setActiveSession(sid);
         setMessages([]);
         await fetchSessions();
-        if (!cancelled) setInitializing(false);
+        setInitializing(false);
         return;
       }
 
       const data = (await getChatSessions(user.uid)) as ChatSession[];
-      if (cancelled) return;
       setSessions(data);
       if (data.length > 0) {
         const latest = data[0].id;
@@ -252,18 +252,14 @@ export default function ChatPage() {
         await loadMessages(latest);
       } else {
         const newSessionId = await createChatSession(user.uid);
-        if (cancelled) return;
         setActiveSession(newSessionId);
         setMessages([]);
         await fetchSessions();
       }
-      if (!cancelled) setInitializing(false);
+      setInitializing(false);
     };
 
     void runInit();
-    return () => {
-      cancelled = true;
-    };
   }, [user, searchParams, fetchSessions, loadMessages]);
 
   useEffect(() => {
