@@ -2,13 +2,13 @@ import { db } from "@/lib/firebase";
 import { doc, getDoc, collection, query, where, getDocs } from "firebase/firestore";
 
 interface Props {
-  params: {
+  params: Promise<{
     uid: string;
-  };
+  }>;
 }
 
 export default async function EmergencyPublicPage({ params }: Props) {
-  const uid = params.uid;
+  const { uid } = await params;
   let data = null;
 
   // 1. Try new nested structure
@@ -93,7 +93,7 @@ export default async function EmergencyPublicPage({ params }: Props) {
   );
 }
 
-function Info({ label, value }: any) {
+function Info({ label, value }: { label: string; value?: string }) {
   return (
     <div className="bg-white/20 rounded-xl p-3">
       <p className="text-xs opacity-80">{label}</p>
