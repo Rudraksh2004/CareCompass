@@ -1,17 +1,50 @@
 import { NextResponse } from "next/server";
+import { parseJsonBody, requireApiAuth } from "@/lib/apiSecurity";
 
 export async function POST(req: Request) {
   try {
-    const { logs, type } = await req.json();
+    const authResult = await requireApiAuth(req, "ai-health-insight", 20, 60_000);
+    if ("errorResponse" in authResult) {
+      return authResult.errorResponse;
+    }
 
-    if (!logs || logs.length === 0) {
+    const bodyResult = await parseJsonBody<{ logs?: unknown; type?: unknown }>(
+      req,
+      128_000
+    );
+    if ("errorResponse" in bodyResult) {
+      return bodyResult.errorResponse;
+    }
+
+    const rawLogs = Array.isArray(bodyResult.data.logs)
+      ? bodyResult.data.logs.slice(0, 100)
+      : [];
+    const type =
+      typeof bodyResult.data.type === "string"
+        ? bodyResult.data.type.slice(0, 100)
+        : "General";
+
+    if (rawLogs.length === 0) {
       return NextResponse.json({
         insight: "No health data available to analyze.",
       });
     }
 
-    const formattedLogs = logs
-      .map((log: any, i: number) => `Entry ${i + 1}: ${log.value}`)
+    if (!process.env.GEMINI_API_KEY) {
+      return NextResponse.json(
+        { error: "AI service not configured." },
+        { status: 500 }
+      );
+    }
+
+    const formattedLogs = rawLogs
+      .map((log: unknown, i: number) => {
+        const val =
+          log && typeof log === "object" && "value" in log
+            ? String((log as { value: unknown }).value).slice(0, 200)
+            : "";
+        return `Entry ${i + 1}: ${val}`;
+      })
       .join("\n");
 
     const prompt = `
@@ -48,8 +81,6 @@ Explain:
     );
 
     const data = await response.json();
-
-    console.log("Health Insight API Response:", data);
 
     const text =
       data?.candidates?.[0]?.content?.parts?.[0]?.text ||
