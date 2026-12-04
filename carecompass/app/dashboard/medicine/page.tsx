@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
+import { authFetch } from "@/lib/authFetch";
 import Tesseract from "tesseract.js";
 import { extractTextFromPDF } from "@/utils/pdfExtractor";
 import { exportMedicalPDF } from "@/utils/pdfExporter";
@@ -145,7 +146,7 @@ function MedicineContent() {
     setResult("");
 
     try {
-      const res = await fetch("/api/ai/medicine-describer", {
+      const res = await authFetch("/api/ai/medicine-describer", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ medicineText: finalText }),

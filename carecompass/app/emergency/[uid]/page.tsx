@@ -1,5 +1,14 @@
+import type { Metadata } from "next";
 import { db } from "@/lib/firebase";
 import { doc, getDoc, collection, query, where, getDocs } from "firebase/firestore";
+import { isValidFirestoreId } from "@/lib/apiSecurity";
+
+export const metadata: Metadata = {
+  robots: {
+    index: false,
+    follow: false,
+  },
+};
 
 interface Props {
   params: Promise<{
@@ -7,8 +16,26 @@ interface Props {
   }>;
 }
 
+function sanitizeTelHref(contact: unknown): string | null {
+  if (typeof contact !== "string") return null;
+  const cleaned = contact.replace(/[^0-9+\-()\s]/g, "").trim();
+  return cleaned.length >= 3 ? `tel:${cleaned}` : null;
+}
+
 export default async function EmergencyPublicPage({ params }: Props) {
   const { uid } = await params;
+
+  if (!isValidFirestoreId(uid)) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-black text-white px-6">
+        <div className="text-center">
+          <h1 className="text-2xl font-bold mb-2">Emergency Info Not Found</h1>
+          <p className="text-gray-400">Invalid emergency profile identifier.</p>
+        </div>
+      </div>
+    );
+  }
+
   let data = null;
 
   // 1. Try new nested structure
@@ -78,16 +105,19 @@ export default async function EmergencyPublicPage({ params }: Props) {
         </div>
 
         {/* Call Button */}
-        {data.contact && (
-          <div className="mt-8 text-center">
-            <a
-              href={`tel:${data.contact}`}
-              className="inline-block bg-white text-red-600 font-semibold px-6 py-3 rounded-xl shadow hover:scale-105 transition"
-            >
-              📞 Call Emergency Contact
-            </a>
-          </div>
-        )}
+        {(() => {
+          const telHref = sanitizeTelHref(data.contact);
+          return telHref ? (
+            <div className="mt-8 text-center">
+              <a
+                href={telHref}
+                className="inline-block bg-white text-red-600 font-semibold px-6 py-3 rounded-xl shadow hover:scale-105 transition"
+              >
+                📞 Call Emergency Contact
+              </a>
+            </div>
+          ) : null;
+        })()}
       </div>
     </div>
   );
