@@ -7,19 +7,42 @@ import {
   getDocs,
   limit,
 } from "firebase/firestore";
+import { parseJsonBody, requireApiAuth } from "@/lib/apiSecurity";
 
 export async function POST(req: Request) {
   try {
-    const { uid } = await req.json();
+    const authResult = await requireApiAuth(req, "ai-health-summary", 15, 60_000);
+    if ("errorResponse" in authResult) {
+      return authResult.errorResponse;
+    }
 
-    if (!uid) {
+    const bodyResult = await parseJsonBody<{ uid?: unknown }>(req, 16_000);
+    if ("errorResponse" in bodyResult) {
+      return bodyResult.errorResponse;
+    }
+
+    const { uid: bodyUid } = bodyResult.data;
+    if (bodyUid !== undefined && bodyUid !== null && bodyUid !== authResult.user.uid) {
       return NextResponse.json(
         {
-          summary: "User not authenticated.",
+          summary: "Forbidden: cannot access another user's health data.",
           healthScore: 0,
           riskLevel: "Unknown",
         },
-        { status: 400 }
+        { status: 403 }
+      );
+    }
+
+    const uid = authResult.user.uid;
+
+    if (!process.env.GEMINI_API_KEY) {
+      return NextResponse.json(
+        {
+          summary: "AI service not configured.",
+          healthScore: 0,
+          riskLevel: "Unknown",
+        },
+        { status: 500 }
       );
     }
 
