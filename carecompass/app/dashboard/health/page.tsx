@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useMemo, useRef, Suspense } from "react";
 import { useAuth } from "@/context/AuthContext";
+import { authFetch } from "@/lib/authFetch";
 import { addHealthLog, getHealthLogs, deleteHealthLog } from "@/services/healthService";
 import { getUserProfile } from "@/services/userService";
 import {
@@ -226,7 +227,7 @@ function HealthContent() {
     setLoadingInsight(true);
     setInsight("");
     try {
-      const res = await fetch("/api/ai/health-insight", {
+      const res = await authFetch("/api/ai/health-insight", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ logs: rawLogs, type: effectiveType }),
@@ -244,7 +245,7 @@ function HealthContent() {
     setLoadingTrend(true);
     setTrendAnalysis("");
     try {
-      const res = await fetch("/api/ai/trend-detection", {
+      const res = await authFetch("/api/ai/trend-detection", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ logs: rawLogs, type: effectiveType, profile }),

@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef, useCallback } from "react";
 import { useAuth } from "@/context/AuthContext";
+import { authFetch } from "@/lib/authFetch";
 import { useSearchParams } from "next/navigation";
 import {
   createChatSession,
@@ -297,7 +298,7 @@ export default function ChatPage() {
     async (firstMessage: string, sessionId: string) => {
       if (!user) return;
       try {
-        const res = await fetch("/api/ai/generate-title", {
+        const res = await authFetch("/api/ai/generate-title", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ message: firstMessage }),
@@ -504,7 +505,7 @@ export default function ChatPage() {
         );
         if (isFirstMessage) generateSmartTitle(userMessage, sessionId);
 
-        const chatRes = await fetch("/api/ai/chat", {
+        const chatRes = await authFetch("/api/ai/chat", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
@@ -528,7 +529,7 @@ export default function ChatPage() {
         await saveMessage(uid, sessionId, "assistant", aiReply);
 
         try {
-          const suggestionRes = await fetch("/api/ai/suggestions", {
+          const suggestionRes = await authFetch("/api/ai/suggestions", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ text: aiReply }),
