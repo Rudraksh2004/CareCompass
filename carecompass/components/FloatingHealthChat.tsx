@@ -4,6 +4,7 @@ import { useState, useRef, useEffect } from "react";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
 import { useAuth } from "@/context/AuthContext";
+import { authFetch } from "@/lib/authFetch";
 import { createChatSession, saveMessage } from "@/services/chatService";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
@@ -71,7 +72,7 @@ export default function FloatingHealthChat() {
       p === "/" ? pathname === "/" : pathname.startsWith(p)
     );
 
-  if (isHidden) {
+  if (isHidden || !user) {
     return null;
   }
 
@@ -102,7 +103,7 @@ export default function FloatingHealthChat() {
         await saveMessage(user.uid, activeSid, "user", text);
       }
 
-      const res = await fetch("/api/ai/chat", {
+      const res = await authFetch("/api/ai/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
