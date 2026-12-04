@@ -4,6 +4,7 @@ import { useState, useEffect, Suspense } from "react";
 import Tesseract from "tesseract.js";
 import { extractTextFromPDF } from "@/utils/pdfExtractor";
 import { useAuth } from "@/context/AuthContext";
+import { authFetch } from "@/lib/authFetch";
 import { saveHistory, getHistory } from "@/services/historyService";
 import { exportMedicalPDF } from "@/utils/pdfExporter";
 import ReactMarkdown from "react-markdown";
@@ -107,7 +108,7 @@ function PrescriptionContent() {
     setLoading(true);
     setResult("");
     try {
-      const res = await fetch("/api/ai/simplify-prescription", {
+      const res = await authFetch("/api/ai/simplify-prescription", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ prescriptionText }),

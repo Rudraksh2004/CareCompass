@@ -5,6 +5,7 @@ import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
+import { authFetch } from "@/lib/authFetch";
 import {
   Activity,
   MapPin,
@@ -169,7 +170,7 @@ export default function DiseasePredictorPage() {
     setStep(5);
 
     try {
-      const res = await fetch("/api/ai/disease-predictor", {
+      const res = await authFetch("/api/ai/disease-predictor", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
