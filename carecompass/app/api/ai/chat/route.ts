@@ -1,6 +1,22 @@
 import { NextResponse } from "next/server";
 import { db } from "@/lib/firebase";
 import { collection, getDocs, orderBy, query } from "firebase/firestore";
+import {
+  isValidFirestoreId,
+  parseJsonBody,
+  requireApiAuth,
+} from "@/lib/apiSecurity";
+
+const ALLOWED_IMAGE_MIME_TYPES = new Set([
+  "image/jpeg",
+  "image/jpg",
+  "image/png",
+  "image/webp",
+  "image/gif",
+]);
+const MAX_ATTACHMENTS = 5;
+const MAX_MESSAGE_CHARS = 10_000;
+const MAX_BASE64_CHARS = 5_000_000;
 
 interface IncomingAttachment {
   name: string;
@@ -12,25 +28,91 @@ interface IncomingAttachment {
 
 export async function POST(req: Request) {
   try {
-    const { message, uid, sessionId, attachments } = await req.json();
-    const attachedList: IncomingAttachment[] = Array.isArray(attachments)
-      ? attachments
+    const authResult = await requireApiAuth(req, "ai-chat", 30, 60_000);
+    if ("errorResponse" in authResult) {
+      return authResult.errorResponse;
+    }
+
+    const bodyResult = await parseJsonBody<{
+      message?: unknown;
+      uid?: unknown;
+      sessionId?: unknown;
+      attachments?: unknown;
+    }>(req, 10_000_000);
+    if ("errorResponse" in bodyResult) {
+      return bodyResult.errorResponse;
+    }
+
+    const { message: rawMessage, uid: bodyUid, sessionId, attachments } = bodyResult.data;
+
+    if (bodyUid !== undefined && bodyUid !== null && bodyUid !== authResult.user.uid) {
+      return NextResponse.json(
+        { error: "Forbidden: cannot access another user's session." },
+        { status: 403 }
+      );
+    }
+
+    const uid = authResult.user.uid;
+    const message = typeof rawMessage === "string" ? rawMessage.slice(0, MAX_MESSAGE_CHARS) : "";
+
+    const rawAttachments = Array.isArray(attachments)
+      ? attachments.slice(0, MAX_ATTACHMENTS)
       : [];
 
-    if (!message && attachedList.length === 0) {
-      return NextResponse.json({ reply: "No message or attachment provided." });
+    const attachedList: IncomingAttachment[] = [];
+    for (const item of rawAttachments) {
+      if (!item || typeof item !== "object") continue;
+      const att = item as Record<string, unknown>;
+      const kind = att.kind;
+      const name = typeof att.name === "string" ? att.name.slice(0, 200) : "attachment";
+      const mimeType = typeof att.mimeType === "string" ? att.mimeType.toLowerCase() : "";
+
+      if (kind === "text" && typeof att.textContent === "string") {
+        attachedList.push({
+          name,
+          mimeType: mimeType || "text/plain",
+          kind: "text",
+          textContent: att.textContent.slice(0, 50_000),
+        });
+      } else if (
+        kind === "image" &&
+        typeof att.base64Data === "string" &&
+        att.base64Data.length <= MAX_BASE64_CHARS &&
+        ALLOWED_IMAGE_MIME_TYPES.has(mimeType || "image/jpeg")
+      ) {
+        attachedList.push({
+          name,
+          mimeType: mimeType || "image/jpeg",
+          kind: "image",
+          base64Data: att.base64Data,
+        });
+      }
+    }
+
+    if (!message.trim() && attachedList.length === 0) {
+      return NextResponse.json(
+        { reply: "No message or attachment provided." },
+        { status: 400 }
+      );
     }
 
     const apiKey = process.env.GEMINI_API_KEY;
 
     if (!apiKey) {
-      return NextResponse.json({ reply: "AI service not configured." });
+      return NextResponse.json({ reply: "AI service not configured." }, { status: 500 });
     }
 
-    // 🔹 Fetch conversation memory
+    // 🔹 Fetch conversation memory (always scoped to verified uid)
     let historyContext = "";
 
-    if (uid && sessionId) {
+    if (sessionId !== undefined && sessionId !== null && !isValidFirestoreId(sessionId)) {
+      return NextResponse.json(
+        { error: "Invalid sessionId format." },
+        { status: 400 }
+      );
+    }
+
+    if (uid && isValidFirestoreId(sessionId)) {
       try {
         const messagesRef = collection(
           db,

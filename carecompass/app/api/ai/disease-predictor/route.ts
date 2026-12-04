@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { parseJsonBody, requireApiAuth } from "@/lib/apiSecurity";
 
 const RED_FLAG_SYMPTOMS = [
   "chest pain",
@@ -93,20 +94,49 @@ The prevalence of respiratory symptoms without severe biometric distress favors 
 
 export async function POST(req: NextRequest) {
   try {
-    const body = await req.json();
+    const authResult = await requireApiAuth(req, "ai-disease-predictor", 15, 60_000);
+    if ("errorResponse" in authResult) {
+      return authResult.errorResponse;
+    }
 
-    const {
-      symptoms = [],
-      customText = "",
-      location = "",
-      biometrics = null,
-      qa = null,
-    } = body;
+    const bodyResult = await parseJsonBody<{
+      symptoms?: unknown;
+      customText?: unknown;
+      location?: unknown;
+      biometrics?: unknown;
+      qa?: unknown;
+    }>(req, 128_000);
+    if ("errorResponse" in bodyResult) {
+      return bodyResult.errorResponse;
+    }
 
-    if ((!symptoms || symptoms.length === 0) && !customText && !biometrics) {
+    const body = bodyResult.data;
+
+    const symptoms = Array.isArray(body.symptoms)
+      ? body.symptoms.filter((s): s is string => typeof s === "string").slice(0, 50).map((s) => s.slice(0, 100))
+      : [];
+    const customText = typeof body.customText === "string" ? body.customText.slice(0, 2000) : "";
+    const location = typeof body.location === "string" ? body.location.slice(0, 200) : "";
+    const biometrics =
+      body.biometrics && typeof body.biometrics === "object"
+        ? (body.biometrics as Record<string, any>)
+        : null;
+    const qa =
+      body.qa && typeof body.qa === "object"
+        ? (body.qa as Record<string, any>)
+        : null;
+
+    if (symptoms.length === 0 && !customText && !biometrics) {
       return NextResponse.json(
         { error: "Please provide clinical data for analysis." },
         { status: 400 }
+      );
+    }
+
+    if (!process.env.GEMINI_API_KEY) {
+      return NextResponse.json(
+        { error: "AI service not configured." },
+        { status: 500 }
       );
     }
 
