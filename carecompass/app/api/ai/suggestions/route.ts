@@ -1,14 +1,31 @@
 import { NextResponse } from "next/server";
+import { parseJsonBody, requireApiAuth } from "@/lib/apiSecurity";
 
 export async function POST(req: Request) {
   try {
-    const { text } = await req.json();
+    const authResult = await requireApiAuth(req, "ai-suggestions", 30, 60_000);
+    if ("errorResponse" in authResult) {
+      return authResult.errorResponse;
+    }
 
-    if (!text) {
+    const bodyResult = await parseJsonBody<{ text?: unknown }>(req, 64_000);
+    if ("errorResponse" in bodyResult) {
+      return bodyResult.errorResponse;
+    }
+
+    const text =
+      typeof bodyResult.data.text === "string"
+        ? bodyResult.data.text.slice(0, 20_000)
+        : "";
+
+    if (!text.trim()) {
       return NextResponse.json({ suggestions: [] });
     }
 
     const apiKey = process.env.GEMINI_API_KEY;
+    if (!apiKey) {
+      return NextResponse.json({ suggestions: [] });
+    }
 
     const prompt = `
 Based on the following AI health answer, generate exactly 4 follow-up questions a user might ask next.
