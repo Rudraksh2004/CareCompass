@@ -1,8 +1,22 @@
 import { NextResponse } from "next/server";
+import { parseJsonBody, requireApiAuth } from "@/lib/apiSecurity";
 
 export async function POST(req: Request) {
   try {
-    const { reportText } = await req.json();
+    const authResult = await requireApiAuth(req, "ai-explain", 20, 60_000);
+    if ("errorResponse" in authResult) {
+      return authResult.errorResponse;
+    }
+
+    const bodyResult = await parseJsonBody<{ reportText?: unknown }>(req, 256_000);
+    if ("errorResponse" in bodyResult) {
+      return bodyResult.errorResponse;
+    }
+
+    const reportText =
+      typeof bodyResult.data.reportText === "string"
+        ? bodyResult.data.reportText.slice(0, 50_000)
+        : "";
 
     if (!reportText || reportText.trim() === "") {
       return NextResponse.json(

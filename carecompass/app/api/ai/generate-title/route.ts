@@ -1,11 +1,29 @@
 import { NextResponse } from "next/server";
+import { parseJsonBody, requireApiAuth } from "@/lib/apiSecurity";
 
 export async function POST(req: Request) {
   try {
-    const { message } = await req.json();
+    const authResult = await requireApiAuth(req, "ai-generate-title", 30, 60_000);
+    if ("errorResponse" in authResult) {
+      return authResult.errorResponse;
+    }
 
-    if (!message) {
+    const bodyResult = await parseJsonBody<{ message?: unknown }>(req, 32_000);
+    if ("errorResponse" in bodyResult) {
+      return bodyResult.errorResponse;
+    }
+
+    const message =
+      typeof bodyResult.data.message === "string"
+        ? bodyResult.data.message.slice(0, 5_000)
+        : "";
+
+    if (!message.trim()) {
       return NextResponse.json({ title: "New Chat" });
+    }
+
+    if (!process.env.GEMINI_API_KEY) {
+      return NextResponse.json({ title: "Medical Chat" });
     }
 
     const prompt = `
