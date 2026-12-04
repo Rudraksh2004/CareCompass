@@ -1,8 +1,22 @@
 import { NextResponse } from "next/server";
+import { parseJsonBody, requireApiAuth } from "@/lib/apiSecurity";
 
 export async function POST(req: Request) {
   try {
-    const { medicineText } = await req.json();
+    const authResult = await requireApiAuth(req, "ai-medicine-describer", 20, 60_000);
+    if ("errorResponse" in authResult) {
+      return authResult.errorResponse;
+    }
+
+    const bodyResult = await parseJsonBody<{ medicineText?: unknown }>(req, 32_000);
+    if ("errorResponse" in bodyResult) {
+      return bodyResult.errorResponse;
+    }
+
+    const medicineText =
+      typeof bodyResult.data.medicineText === "string"
+        ? bodyResult.data.medicineText.slice(0, 500)
+        : "";
 
     if (!medicineText || medicineText.trim().length < 2) {
       return NextResponse.json(
@@ -12,6 +26,12 @@ export async function POST(req: Request) {
     }
 
     const apiKey = process.env.GEMINI_API_KEY;
+    if (!apiKey) {
+      return NextResponse.json(
+        { error: "AI service not configured." },
+        { status: 500 }
+      );
+    }
 
     const response = await fetch(
       `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`,

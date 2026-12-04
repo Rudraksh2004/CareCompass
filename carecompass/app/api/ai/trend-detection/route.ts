@@ -1,17 +1,63 @@
 import { NextResponse } from "next/server";
+import { parseJsonBody, requireApiAuth } from "@/lib/apiSecurity";
 
 export async function POST(req: Request) {
   try {
-    const { logs, type, profile } = await req.json();
+    const authResult = await requireApiAuth(req, "ai-trend-detection", 20, 60_000);
+    if ("errorResponse" in authResult) {
+      return authResult.errorResponse;
+    }
 
-    if (!logs || logs.length < 2) {
+    const bodyResult = await parseJsonBody<{
+      logs?: unknown;
+      type?: unknown;
+      profile?: unknown;
+    }>(req, 128_000);
+    if ("errorResponse" in bodyResult) {
+      return bodyResult.errorResponse;
+    }
+
+    const rawLogs = Array.isArray(bodyResult.data.logs)
+      ? bodyResult.data.logs.slice(0, 100)
+      : [];
+    const type =
+      typeof bodyResult.data.type === "string"
+        ? bodyResult.data.type.slice(0, 100)
+        : "General";
+    const profileObj =
+      bodyResult.data.profile && typeof bodyResult.data.profile === "object"
+        ? (bodyResult.data.profile as Record<string, unknown>)
+        : {};
+    const profile = {
+      name: typeof profileObj.name === "string" ? profileObj.name.slice(0, 100) : "User",
+      age: profileObj.age !== undefined ? String(profileObj.age).slice(0, 10) : "Unknown",
+      bloodGroup:
+        typeof profileObj.bloodGroup === "string"
+          ? profileObj.bloodGroup.slice(0, 10)
+          : "Unknown",
+    };
+
+    if (rawLogs.length < 2) {
       return NextResponse.json({
         analysis: "Add at least 2 logs to detect trends.",
       });
     }
 
-    const formattedLogs = logs
-      .map((log: any, i: number) => `Entry ${i + 1}: ${log.value}`)
+    if (!process.env.GEMINI_API_KEY) {
+      return NextResponse.json(
+        { error: "AI service not configured." },
+        { status: 500 }
+      );
+    }
+
+    const formattedLogs = rawLogs
+      .map((log: unknown, i: number) => {
+        const val =
+          log && typeof log === "object" && "value" in log
+            ? String((log as { value: unknown }).value).slice(0, 200)
+            : "";
+        return `Entry ${i + 1}: ${val}`;
+      })
       .join("\n");
 
     const prompt = `
@@ -53,8 +99,6 @@ Provide:
     );
 
     const data = await response.json();
-
-    console.log("Trend Detection API Response:", data);
 
     const analysis =
       data?.candidates?.[0]?.content?.parts?.[0]?.text ||
