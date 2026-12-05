@@ -45,15 +45,15 @@ export default function DashboardPreview() {
 
       <div className="rounded-[calc(1.5rem-1px)] md:rounded-[calc(2rem-1px)] bg-white/95 dark:bg-[#080d1a]/95 backdrop-blur-2xl overflow-hidden border border-white/60 dark:border-white/[0.06]">
         {/* Window Chrome */}
-        <div className="flex items-center justify-between px-4 md:px-6 py-3.5 border-b border-slate-200/80 dark:border-white/[0.06] bg-slate-50/80 dark:bg-white/[0.02]">
-          <div className="flex items-center gap-2">
-            <span className="w-3 h-3 rounded-full bg-[#ff5f56]/90" />
-            <span className="w-3 h-3 rounded-full bg-[#ffbd2e]/90" />
-            <span className="w-3 h-3 rounded-full bg-[#27c93f]/90" />
+        <div className="flex items-center justify-between px-3 sm:px-4 md:px-6 py-2.5 sm:py-3.5 border-b border-slate-200/80 dark:border-white/[0.06] bg-slate-50/80 dark:bg-white/[0.02]">
+          <div className="flex items-center gap-1.5 sm:gap-2">
+            <span className="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-[#ff5f56]/90" />
+            <span className="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-[#ffbd2e]/90" />
+            <span className="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-[#27c93f]/90" />
           </div>
 
-          <div className="flex items-center gap-2 px-3 py-1 rounded-full bg-white dark:bg-white/[0.04] border border-slate-200/80 dark:border-white/[0.08] text-[11px] font-mono text-slate-500 dark:text-slate-400">
-            <Lock className="w-3 h-3 text-emerald-500" />
+          <div className="flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-0.5 sm:py-1 rounded-full bg-white dark:bg-white/[0.04] border border-slate-200/80 dark:border-white/[0.08] text-[10px] sm:text-[11px] font-mono text-slate-500 dark:text-slate-400">
+            <Lock className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-emerald-500" />
             <span>carecompass.ai/dashboard</span>
           </div>
 
@@ -67,7 +67,7 @@ export default function DashboardPreview() {
         </div>
 
         {/* Main Preview Body */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 min-h-[420px]">
+        <div className="grid grid-cols-1 lg:grid-cols-12 lg:min-h-[420px]">
           {/* Left Sidebar (Desktop) */}
           <aside className="hidden lg:flex lg:col-span-3 flex-col justify-between p-5 border-r border-slate-200/80 dark:border-white/[0.06] bg-slate-50/50 dark:bg-white/[0.01]">
             <div className="space-y-1.5">
@@ -109,7 +109,7 @@ export default function DashboardPreview() {
           </aside>
 
           {/* Mobile/Tablet Tab Switcher */}
-          <div className="lg:hidden flex items-center gap-1.5 p-3 border-b border-slate-200/80 dark:border-white/[0.06] overflow-x-auto bg-slate-50/50 dark:bg-white/[0.01]">
+          <div className="lg:hidden flex items-center gap-1.5 p-2.5 sm:p-3 border-b border-slate-200/80 dark:border-white/[0.06] overflow-x-auto bg-slate-50/50 dark:bg-white/[0.01]">
             {TABS.map((tab) => {
               const active = activeTab === tab.id;
               return (
@@ -117,7 +117,7 @@ export default function DashboardPreview() {
                   key={tab.id}
                   type="button"
                   onClick={() => setActiveTab(tab.id)}
-                  className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
+                  className={`flex items-center gap-1.5 px-2.5 py-1.5 sm:px-3 sm:py-2 rounded-lg sm:rounded-xl text-[11px] sm:text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
                     active
                       ? "bg-blue-600 text-white shadow-sm"
                       : "text-slate-600 dark:text-slate-400 bg-white/70 dark:bg-white/[0.04]"
@@ -131,26 +131,26 @@ export default function DashboardPreview() {
           </div>
 
           {/* Right Content Canvas */}
-          <div className="lg:col-span-9 p-5 md:p-8 text-left">
+          <div className="lg:col-span-9 p-3.5 sm:p-5 md:p-8 text-left">
             {activeTab === "report" && (
-              <div className="space-y-5 animate-[fadeIn_0.3s_ease-out]">
-                <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="space-y-3.5 sm:space-y-5 animate-[fadeIn_0.3s_ease-out]">
+                <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-3">
                   <div>
-                    <span className="text-[11px] font-mono uppercase tracking-wider text-blue-600 dark:text-blue-400 font-semibold">
+                    <span className="text-[10px] sm:text-[11px] font-mono uppercase tracking-wider text-blue-600 dark:text-blue-400 font-semibold">
                       OCR + Gemini Synthesis
                     </span>
-                    <h3 className="text-lg md:text-xl font-bold text-slate-900 dark:text-white mt-0.5">
+                    <h3 className="text-base sm:text-lg md:text-xl font-bold text-slate-900 dark:text-white mt-0.5">
                       Comprehensive Metabolic &amp; Lipid Panel
                     </h3>
                   </div>
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20">
-                    <CheckCircle2 className="w-3.5 h-3.5" />
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-full text-[11px] sm:text-xs font-medium bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20">
+                    <CheckCircle2 className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
                     Decoded in 1.8s
                   </span>
                 </div>
 
                 {/* Biomarker Grid */}
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3.5">
                   {[
                     { name: "HbA1c", value: "5.4%", range: "Ref: 4.0–5.6%", status: "Optimal", tone: "emerald" },
                     { name: "LDL Cholesterol", value: "118 mg/dL", range: "Ref: <100 mg/dL", status: "Borderline", tone: "amber" },
@@ -158,10 +158,10 @@ export default function DashboardPreview() {
                   ].map((m) => (
                     <div
                       key={m.name}
-                      className="p-4 rounded-2xl bg-slate-50/90 dark:bg-white/[0.03] border border-slate-200/70 dark:border-white/[0.06]"
+                      className="p-3 sm:p-4 rounded-xl sm:rounded-2xl bg-slate-50/90 dark:bg-white/[0.03] border border-slate-200/70 dark:border-white/[0.06]"
                     >
-                      <div className="flex items-center justify-between mb-2">
-                        <span className="text-xs font-medium text-slate-500 dark:text-slate-400">{m.name}</span>
+                      <div className="flex items-center justify-between mb-1 sm:mb-2">
+                        <span className="text-[11px] sm:text-xs font-medium text-slate-500 dark:text-slate-400">{m.name}</span>
                         <span
                           className={`text-[10px] font-semibold px-2 py-0.5 rounded-full ${
                             m.tone === "emerald"
@@ -174,19 +174,19 @@ export default function DashboardPreview() {
                           {m.status}
                         </span>
                       </div>
-                      <div className="text-xl font-bold text-slate-900 dark:text-white tracking-tight">{m.value}</div>
-                      <div className="text-[11px] font-mono text-slate-400 dark:text-slate-500 mt-1">{m.range}</div>
+                      <div className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white tracking-tight">{m.value}</div>
+                      <div className="text-[10px] sm:text-[11px] font-mono text-slate-400 dark:text-slate-500 mt-0.5 sm:mt-1">{m.range}</div>
                     </div>
                   ))}
                 </div>
 
                 {/* Plain-Language Summary */}
-                <div className="p-4 md:p-5 rounded-2xl bg-gradient-to-r from-blue-50/90 via-indigo-50/50 to-transparent dark:from-blue-500/10 dark:via-indigo-500/5 dark:to-transparent border border-blue-200/70 dark:border-blue-400/20">
-                  <div className="flex items-center gap-2 text-xs font-semibold text-blue-700 dark:text-blue-300 mb-2">
-                    <Sparkles className="w-4 h-4" />
+                <div className="p-3 sm:p-4 md:p-5 rounded-xl sm:rounded-2xl bg-gradient-to-r from-blue-50/90 via-indigo-50/50 to-transparent dark:from-blue-500/10 dark:via-indigo-500/5 dark:to-transparent border border-blue-200/70 dark:border-blue-400/20">
+                  <div className="flex items-center gap-2 text-[11px] sm:text-xs font-semibold text-blue-700 dark:text-blue-300 mb-1 sm:mb-2">
+                    <Sparkles className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                     Plain-Language AI Summary
                   </div>
-                  <p className="text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
+                  <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
                     Your blood sugar control (<strong>HbA1c 5.4%</strong>) is well within the healthy range.{" "}
                     <strong>LDL cholesterol</strong> is mildly elevated, and <strong>Vitamin D</strong> is slightly below
                     optimal—consider discussing dietary fiber adjustments and Vitamin D3 supplementation with your
