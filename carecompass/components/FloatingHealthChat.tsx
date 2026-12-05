@@ -148,12 +148,12 @@ export default function FloatingHealthChat() {
   };
 
   return (
-    <div className="fixed bottom-5 right-5 sm:bottom-6 sm:right-6 z-[95] flex flex-col items-end">
+    <div className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-[95] flex flex-col items-end">
       {/* ─── FLOATING QUICK-CHAT POPOVER ─── */}
       {open && (
-        <div className="mb-3.5 w-[calc(100vw-2.5rem)] sm:w-[390px] h-[500px] max-h-[calc(100vh-7.5rem)] rounded-3xl overflow-hidden border border-white/80 dark:border-white/[0.1] ring-1 ring-inset ring-white/50 dark:ring-white/[0.05] bg-white/85 dark:bg-[#070f24]/90 backdrop-blur-2xl backdrop-saturate-150 shadow-[0_24px_70px_-10px_rgba(15,23,42,0.28)] dark:shadow-[0_28px_80px_-10px_rgba(0,0,0,0.8)] flex flex-col animate-in fade-in slide-in-from-bottom-4 duration-300">
+        <div className="mb-3 w-[calc(100vw-2rem)] sm:w-[390px] h-[440px] sm:h-[500px] max-h-[calc(100vh-5.5rem)] sm:max-h-[calc(100vh-7.5rem)] rounded-2xl sm:rounded-3xl overflow-hidden border border-white/80 dark:border-white/[0.1] ring-1 ring-inset ring-white/50 dark:ring-white/[0.05] bg-white/85 dark:bg-[#070f24]/90 backdrop-blur-2xl backdrop-saturate-150 shadow-[0_24px_70px_-10px_rgba(15,23,42,0.28)] dark:shadow-[0_28px_80px_-10px_rgba(0,0,0,0.8)] flex flex-col animate-in fade-in slide-in-from-bottom-4 duration-300">
           {/* Header */}
-          <div className="relative px-4 py-3.5 border-b border-slate-200/70 dark:border-white/[0.08] bg-gradient-to-r from-blue-600/[0.07] via-indigo-600/[0.05] to-emerald-500/[0.07] flex items-center justify-between">
+          <div className="relative px-3.5 sm:px-4 py-2.5 sm:py-3.5 border-b border-slate-200/70 dark:border-white/[0.08] bg-gradient-to-r from-blue-600/[0.07] via-indigo-600/[0.05] to-emerald-500/[0.07] flex items-center justify-between">
             <div className="flex items-center gap-2.5">
               <div className="relative w-9 h-9 rounded-xl bg-gradient-to-br from-blue-600 via-indigo-600 to-emerald-500 p-[1.5px] shadow-md shadow-blue-500/20">
                 <div className="w-full h-full rounded-[10.5px] bg-white dark:bg-[#0a132c] flex items-center justify-center">
@@ -302,23 +302,23 @@ export default function FloatingHealthChat() {
       <button
         onClick={() => setOpen((prev) => !prev)}
         aria-label={open ? "Close AI Health Chat" : "Open AI Health Chat"}
-        className="group relative flex items-center gap-2.5 p-1.5 pr-4 rounded-full bg-white/85 dark:bg-[#0a132c]/90 border border-white/90 dark:border-white/[0.12] ring-1 ring-blue-500/20 backdrop-blur-2xl shadow-[0_14px_40px_-8px_rgba(37,99,235,0.45)] hover:shadow-[0_18px_50px_-6px_rgba(37,99,235,0.65)] hover:-translate-y-0.5 active:translate-y-0 transition-all duration-300 cursor-pointer"
+        className="group relative flex items-center gap-2.5 p-1 sm:p-1.5 sm:pr-4 rounded-full bg-white/85 dark:bg-[#0a132c]/90 border border-white/90 dark:border-white/[0.12] ring-1 ring-blue-500/20 backdrop-blur-2xl shadow-[0_14px_40px_-8px_rgba(37,99,235,0.45)] hover:shadow-[0_18px_50px_-6px_rgba(37,99,235,0.65)] hover:-translate-y-0.5 active:translate-y-0 transition-all duration-300 cursor-pointer"
       >
         {/* Outer Ambient Glow */}
         <span className="pointer-events-none absolute -inset-1 rounded-full bg-gradient-to-r from-blue-600 via-indigo-500 to-emerald-500 opacity-25 group-hover:opacity-45 blur-md transition-opacity duration-300" />
 
-        <span className="relative w-11 h-11 rounded-full bg-gradient-to-br from-blue-600 via-indigo-600 to-emerald-500 flex items-center justify-center text-white shadow-inner">
+        <span className="relative w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-gradient-to-br from-blue-600 via-indigo-600 to-emerald-500 flex items-center justify-center text-white shadow-inner">
           {open ? (
-            <X className="w-5 h-5 transition-transform duration-200" />
+            <X className="w-4 h-4 sm:w-5 sm:h-5 transition-transform duration-200" />
           ) : (
-            <Bot className="w-5 h-5 transition-transform duration-300 group-hover:scale-110" />
+            <Bot className="w-4 h-4 sm:w-5 sm:h-5 transition-transform duration-300 group-hover:scale-110" />
           )}
           {!open && (
-            <span className="absolute -top-0.5 -right-0.5 w-3 h-3 rounded-full bg-emerald-400 ring-2 ring-white dark:ring-[#0a132c] animate-pulse" />
+            <span className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-emerald-400 ring-2 ring-white dark:ring-[#0a132c] animate-pulse" />
           )}
         </span>
 
-        <span className="relative flex flex-col items-start text-left pr-0.5">
+        <span className="relative hidden sm:flex flex-col items-start text-left pr-0.5">
           <span className="text-xs font-extrabold tracking-tight text-slate-900 dark:text-white leading-none">
             AI Health Chat
           </span>
