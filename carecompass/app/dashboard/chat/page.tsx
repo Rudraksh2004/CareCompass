@@ -611,23 +611,23 @@ export default function ChatPage() {
     sessions.find((s) => s.id === activeSession)?.title || "New Consultation";
 
   return (
-    <div className="max-w-[1160px] mx-auto space-y-5 animate-in fade-in duration-700">
+    <div className="max-w-[1160px] mx-auto space-y-3.5 sm:space-y-5 animate-in fade-in duration-700">
       {/* ─── HERO SECTION ─── */}
-      <section className="relative overflow-hidden rounded-3xl border border-white/80 dark:border-white/[0.09] ring-1 ring-inset ring-white/50 dark:ring-white/[0.04] bg-gradient-to-br from-white/85 via-blue-50/60 to-emerald-50/50 dark:from-[#0a1329]/90 dark:via-[#081024]/90 dark:to-[#071923]/85 backdrop-blur-2xl px-6 py-6 md:px-8 md:py-7 shadow-[0_20px_60px_-15px_rgba(15,23,42,0.12)] dark:shadow-[0_24px_70px_-15px_rgba(0,0,0,0.7)]">
+      <section className="relative overflow-hidden rounded-2xl sm:rounded-3xl border border-white/80 dark:border-white/[0.09] ring-1 ring-inset ring-white/50 dark:ring-white/[0.04] bg-gradient-to-br from-white/85 via-blue-50/60 to-emerald-50/50 dark:from-[#0a1329]/90 dark:via-[#081024]/90 dark:to-[#071923]/85 backdrop-blur-2xl px-4 py-4 sm:px-6 sm:py-6 md:px-8 md:py-7 shadow-[0_20px_60px_-15px_rgba(15,23,42,0.12)] dark:shadow-[0_24px_70px_-15px_rgba(0,0,0,0.7)]">
         {/* Specular top hairline & ambient glows */}
         <div className="pointer-events-none absolute inset-x-12 top-0 h-px bg-gradient-to-r from-transparent via-blue-500/60 to-transparent" />
         <div className="pointer-events-none absolute -top-20 -right-16 w-72 h-72 rounded-full bg-blue-500/15 dark:bg-blue-500/20 blur-3xl" />
         <div className="pointer-events-none absolute -bottom-24 -left-16 w-64 h-64 rounded-full bg-emerald-500/15 dark:bg-emerald-500/15 blur-3xl" />
 
-        <div className="relative z-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
-          <div className="space-y-2.5 max-w-2xl">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/90 dark:bg-white/[0.06] border border-blue-200/80 dark:border-blue-400/20 text-[10px] font-bold uppercase tracking-widest text-blue-700 dark:text-blue-300 shadow-sm">
+        <div className="relative z-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3.5 sm:gap-5">
+          <div className="space-y-1.5 sm:space-y-2.5 max-w-2xl">
+            <div className="inline-flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-0.5 sm:py-1 rounded-full bg-white/90 dark:bg-white/[0.06] border border-blue-200/80 dark:border-blue-400/20 text-[9px] sm:text-[10px] font-bold uppercase tracking-widest text-blue-700 dark:text-blue-300 shadow-sm">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
               <Sparkles className="w-3 h-3 text-blue-600 dark:text-blue-400" />
               <span>CareCompass AI Health Studio</span>
             </div>
 
-            <h1 className="text-2xl sm:text-3xl md:text-4xl font-black tracking-tight text-slate-900 dark:text-white leading-[1.15]">
+            <h1 className="text-xl sm:text-3xl md:text-4xl font-black tracking-tight text-slate-900 dark:text-white leading-[1.15]">
               Intelligent{" "}
               <span className="bg-gradient-to-r from-blue-600 via-indigo-600 to-emerald-500 dark:from-blue-400 dark:via-indigo-400 dark:to-emerald-400 bg-clip-text text-transparent">
                 Clinical Guidance
