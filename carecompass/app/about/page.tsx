@@ -62,12 +62,12 @@ export default function AboutPage() {
   return (
     <div className="min-h-screen text-slate-900 dark:text-slate-100 selection:bg-blue-500/20">
       {/* ─── NAVIGATION ─── */}
-      <nav className="fixed top-0 w-full z-50 border-b border-white/70 dark:border-white/[0.08] backdrop-blur-2xl bg-white/70 dark:bg-[#030712]/70 px-4 md:px-8 py-3.5">
+      <nav className="fixed top-0 w-full z-50 border-b border-white/70 dark:border-white/[0.08] backdrop-blur-2xl bg-white/70 dark:bg-[#030712]/70 px-4 md:px-8 py-2.5 sm:py-3.5">
         <div className="max-w-7xl mx-auto flex items-center justify-between">
-          <div className="flex items-center gap-4 md:gap-8">
+          <div className="flex items-center gap-3 md:gap-8">
             <button
               onClick={() => router.back()}
-              className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white/80 dark:bg-white/[0.05] border border-slate-200/80 dark:border-white/[0.08] text-xs font-bold text-slate-700 dark:text-slate-200 hover:text-blue-600 dark:hover:text-blue-400 transition-all cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 sm:px-3 rounded-xl bg-white/80 dark:bg-white/[0.05] border border-slate-200/80 dark:border-white/[0.08] text-xs font-bold text-slate-700 dark:text-slate-200 hover:text-blue-600 dark:hover:text-blue-400 transition-all cursor-pointer"
             >
               <ChevronLeft className="w-4 h-4" />
               <span>Back</span>
@@ -112,50 +112,50 @@ export default function AboutPage() {
       </nav>
 
       {/* ─── HERO SECTION ─── */}
-      <section className="relative pt-32 md:pt-40 pb-16 md:pb-24 px-6 overflow-hidden">
+      <section className="relative pt-24 sm:pt-32 md:pt-40 pb-10 sm:pb-16 md:pb-24 px-4 sm:px-6 overflow-hidden">
         <div className="pointer-events-none absolute top-10 left-1/2 -translate-x-1/2 w-[700px] h-[360px] bg-gradient-to-r from-blue-500/15 via-indigo-500/10 to-emerald-500/15 blur-[120px] rounded-full -z-10" />
 
-        <div className="max-w-4xl mx-auto text-center space-y-6">
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/80 dark:bg-white/[0.05] border border-slate-200/80 dark:border-white/[0.08] text-[11px] font-bold uppercase tracking-widest text-blue-600 dark:text-blue-400 shadow-sm">
+        <div className="max-w-4xl mx-auto text-center space-y-4 sm:space-y-6">
+          <div className="inline-flex items-center gap-2 px-3 sm:px-4 py-1 sm:py-1.5 rounded-full bg-white/80 dark:bg-white/[0.05] border border-slate-200/80 dark:border-white/[0.08] text-[10px] sm:text-[11px] font-bold uppercase tracking-widest text-blue-600 dark:text-blue-400 shadow-sm">
             <Sparkles className="w-3.5 h-3.5 text-emerald-500" />
             <span>About CareCompass</span>
           </div>
 
-          <h1 className="text-4xl sm:text-6xl md:text-7xl font-extrabold tracking-tight leading-[1.08] text-slate-900 dark:text-white">
+          <h1 className="text-3xl sm:text-6xl md:text-7xl font-extrabold tracking-tight leading-[1.08] text-slate-900 dark:text-white">
             Clarity for every{" "}
             <span className="bg-gradient-to-r from-blue-600 via-indigo-600 to-emerald-500 dark:from-blue-400 dark:via-indigo-300 dark:to-emerald-400 bg-clip-text text-transparent">
               health decision.
             </span>
           </h1>
 
-          <p className="text-base md:text-xl text-slate-600 dark:text-slate-400 max-w-2xl mx-auto font-medium leading-relaxed">
+          <p className="text-sm sm:text-base md:text-xl text-slate-600 dark:text-slate-400 max-w-2xl mx-auto font-medium leading-relaxed">
             CareCompass brings lab reports, prescriptions, medication adherence, AI health guidance, and emergency readiness together in one private, intelligent companion.
           </p>
         </div>
       </section>
 
       {/* ─── CORE VISION & TRUST ─── */}
-      <section className="py-12 md:py-16 px-6 max-w-6xl mx-auto">
-        <div className="grid lg:grid-cols-12 gap-8 md:gap-10 items-center">
-          <div className="lg:col-span-7 space-y-6">
-            <div className="space-y-3">
+      <section className="py-8 sm:py-12 md:py-16 px-4 sm:px-6 max-w-6xl mx-auto">
+        <div className="grid lg:grid-cols-12 gap-6 sm:gap-8 md:gap-10 items-center">
+          <div className="lg:col-span-7 space-y-4 sm:space-y-6">
+            <div className="space-y-2 sm:space-y-3">
               <span className="text-xs font-bold uppercase tracking-widest text-blue-600 dark:text-blue-400">
                 Our Mission
               </span>
-              <h2 className="text-2xl md:text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+              <h2 className="text-xl sm:text-2xl md:text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white">
                 Bridging the gap between clinical data and everyday understanding.
               </h2>
-              <p className="text-sm md:text-base text-slate-600 dark:text-slate-400 leading-relaxed">
+              <p className="text-xs sm:text-sm md:text-base text-slate-600 dark:text-slate-400 leading-relaxed">
                 Healthcare records are often fragmented and full of complex terminology. CareCompass empowers patients with structured, easy-to-understand AI insights while keeping medical control firmly in their hands.
               </p>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div className="glass-refraction p-6 rounded-3xl bg-white/80 dark:bg-white/[0.03] border border-white/80 dark:border-white/[0.08] shadow-sm space-y-3">
-                <div className="w-10 h-10 rounded-xl bg-blue-500/10 border border-blue-500/20 flex items-center justify-center text-blue-600 dark:text-blue-400 font-extrabold text-xs">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+              <div className="glass-refraction p-4 sm:p-6 rounded-2xl sm:rounded-3xl bg-white/80 dark:bg-white/[0.03] border border-white/80 dark:border-white/[0.08] shadow-sm space-y-2 sm:space-y-3">
+                <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-blue-500/10 border border-blue-500/20 flex items-center justify-center text-blue-600 dark:text-blue-400 font-extrabold text-xs">
                   01
                 </div>
-                <h3 className="text-base font-extrabold text-slate-900 dark:text-white">
+                <h3 className="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white">
                   Clinical Precision
                 </h3>
                 <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
@@ -163,11 +163,11 @@ export default function AboutPage() {
                 </p>
               </div>
 
-              <div className="glass-refraction p-6 rounded-3xl bg-white/80 dark:bg-white/[0.03] border border-white/80 dark:border-white/[0.08] shadow-sm space-y-3">
-                <div className="w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-600 dark:text-emerald-400 font-extrabold text-xs">
+              <div className="glass-refraction p-4 sm:p-6 rounded-2xl sm:rounded-3xl bg-white/80 dark:bg-white/[0.03] border border-white/80 dark:border-white/[0.08] shadow-sm space-y-2 sm:space-y-3">
+                <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-600 dark:text-emerald-400 font-extrabold text-xs">
                   02
                 </div>
-                <h3 className="text-base font-extrabold text-slate-900 dark:text-white">
+                <h3 className="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white">
                   Privacy First
                 </h3>
                 <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
@@ -179,7 +179,7 @@ export default function AboutPage() {
 
           <div className="lg:col-span-5 relative">
             <div className="pointer-events-none absolute -inset-4 bg-gradient-to-br from-blue-500/15 to-emerald-500/15 blur-3xl rounded-full opacity-70" />
-            <div className="glass-refraction relative rounded-3xl border border-white/80 dark:border-white/[0.08] bg-white/75 dark:bg-[#060d1f]/80 backdrop-blur-2xl p-7 md:p-8 shadow-xl space-y-6">
+            <div className="glass-refraction relative rounded-2xl sm:rounded-3xl border border-white/80 dark:border-white/[0.08] bg-white/75 dark:bg-[#060d1f]/80 backdrop-blur-2xl p-5 sm:p-7 md:p-8 shadow-xl space-y-4 sm:space-y-6">
               <div className="pointer-events-none absolute inset-x-10 top-0 h-px bg-gradient-to-r from-transparent via-blue-500/50 to-transparent" />
               {[
                 {
@@ -226,23 +226,23 @@ export default function AboutPage() {
       </section>
 
       {/* ─── PLATFORM CAPABILITIES ─── */}
-      <section className="py-12 md:py-16 px-6 max-w-6xl mx-auto">
-        <div className="text-center max-w-2xl mx-auto mb-10 space-y-2">
+      <section className="py-8 sm:py-12 md:py-16 px-4 sm:px-6 max-w-6xl mx-auto">
+        <div className="text-center max-w-2xl mx-auto mb-6 sm:mb-10 space-y-1.5 sm:space-y-2">
           <span className="text-xs font-bold uppercase tracking-widest text-emerald-600 dark:text-emerald-400">
             Unified Suite
           </span>
-          <h2 className="text-2xl md:text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+          <h2 className="text-xl sm:text-2xl md:text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white">
             Everything you need for daily health clarity
           </h2>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
           {CAPABILITIES.map((cap) => {
             const Icon = cap.icon;
             return (
               <div
                 key={cap.title}
-                className="glass-refraction p-6 rounded-3xl bg-white/75 dark:bg-[#060d1f]/75 border border-white/80 dark:border-white/[0.08] backdrop-blur-xl shadow-sm hover:-translate-y-1 hover:shadow-xl transition-all duration-300 space-y-3"
+                className="glass-refraction p-4 sm:p-6 rounded-2xl sm:rounded-3xl bg-white/75 dark:bg-[#060d1f]/75 border border-white/80 dark:border-white/[0.08] backdrop-blur-xl shadow-sm hover:-translate-y-1 hover:shadow-xl transition-all duration-300 space-y-2 sm:space-y-3"
               >
                 <div
                   className={`w-10 h-10 rounded-xl border flex items-center justify-center ${cap.color}`}
@@ -262,18 +262,18 @@ export default function AboutPage() {
       </section>
 
       {/* ─── PROJECT ARCHITECT (RUDRAKSH GANGULY) ─── */}
-      <section className="py-16 md:py-24 px-6 relative">
+      <section className="py-10 sm:py-16 md:py-24 px-4 sm:px-6 relative">
         <div className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[560px] h-[360px] bg-blue-600/10 blur-[140px] rounded-full -z-10" />
 
         <div className="max-w-4xl mx-auto">
-          <div className="glass-refraction relative overflow-hidden rounded-3xl bg-white/80 dark:bg-[#060d1f]/80 backdrop-blur-2xl border border-white/85 dark:border-white/[0.09] shadow-[0_28px_80px_-15px_rgba(15,23,42,0.14)] dark:shadow-[0_32px_90px_-15px_rgba(0,0,0,0.75)] p-8 md:p-12">
+          <div className="glass-refraction relative overflow-hidden rounded-2xl sm:rounded-3xl bg-white/80 dark:bg-[#060d1f]/80 backdrop-blur-2xl border border-white/85 dark:border-white/[0.09] shadow-[0_28px_80px_-15px_rgba(15,23,42,0.14)] dark:shadow-[0_32px_90px_-15px_rgba(0,0,0,0.75)] p-5 sm:p-8 md:p-12">
             <div className="pointer-events-none absolute inset-x-16 top-0 h-px bg-gradient-to-r from-transparent via-blue-500/60 to-transparent" />
 
-            <div className="flex flex-col md:flex-row items-center gap-8 md:gap-12">
+            <div className="flex flex-col md:flex-row items-center gap-5 sm:gap-8 md:gap-12">
               {/* Photo */}
               <div className="relative shrink-0 group/photo">
                 <div className="absolute -inset-2 rounded-full bg-gradient-to-tr from-blue-600 via-indigo-500 to-emerald-500 opacity-30 blur-lg group-hover/photo:opacity-55 transition-opacity duration-500" />
-                <div className="relative w-44 h-44 md:w-56 md:h-56 rounded-full p-1 bg-gradient-to-br from-blue-600 via-indigo-500 to-emerald-500 shadow-2xl">
+                <div className="relative w-32 h-32 sm:w-44 sm:h-44 md:w-56 md:h-56 rounded-full p-1 bg-gradient-to-br from-blue-600 via-indigo-500 to-emerald-500 shadow-2xl">
                   <div className="w-full h-full rounded-full overflow-hidden bg-slate-900">
                     <img
                       src="/rudraksh.JPG"
@@ -361,21 +361,21 @@ export default function AboutPage() {
       </section>
 
       {/* ─── CORE VALUES SECTION ─── */}
-      <section className="py-16 md:py-24 px-6 relative overflow-hidden bg-gradient-to-br from-blue-700 via-indigo-700 to-emerald-700 text-white">
+      <section className="py-10 sm:py-16 md:py-24 px-4 sm:px-6 relative overflow-hidden bg-gradient-to-br from-blue-700 via-indigo-700 to-emerald-700 text-white">
         <div className="pointer-events-none absolute -top-24 -left-24 w-96 h-96 rounded-full bg-white/10 blur-3xl" />
         <div className="pointer-events-none absolute -bottom-24 -right-24 w-96 h-96 rounded-full bg-emerald-400/20 blur-3xl" />
 
         <div className="relative z-10 max-w-6xl mx-auto">
-          <div className="text-center max-w-2xl mx-auto mb-12 space-y-2">
+          <div className="text-center max-w-2xl mx-auto mb-7 sm:mb-12 space-y-1.5 sm:space-y-2">
             <span className="text-xs font-bold uppercase tracking-widest text-blue-200">
               Our Principles
             </span>
-            <h2 className="text-3xl md:text-5xl font-extrabold tracking-tight">
+            <h2 className="text-2xl sm:text-3xl md:text-5xl font-extrabold tracking-tight">
               Built on three core pillars
             </h2>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5 sm:gap-6">
             {[
               {
                 icon: Lock,
@@ -397,7 +397,7 @@ export default function AboutPage() {
               return (
                 <div
                   key={v.title}
-                  className="p-7 rounded-3xl bg-white/10 backdrop-blur-xl border border-white/20 space-y-3 hover:bg-white/15 transition-all"
+                  className="p-4 sm:p-7 rounded-2xl sm:rounded-3xl bg-white/10 backdrop-blur-xl border border-white/20 space-y-2 sm:space-y-3 hover:bg-white/15 transition-all"
                 >
                   <div className="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center">
                     <Icon className="w-5 h-5 text-white" />

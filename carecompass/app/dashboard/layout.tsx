@@ -294,29 +294,31 @@ export default function DashboardLayout({
       {/* MAIN CONTENT */}
       <main className="flex-1 flex flex-col">
         {/* Header (Liquid Glass) */}
-        <header className="h-[80px] lg:h-[90px] px-4 md:px-10 flex items-center justify-between border-b border-white/80 dark:border-white/[0.08] backdrop-blur-[60px] bg-white/[0.4] dark:bg-[#030712]/40 sticky top-0 z-30 transition-all duration-700">
-          <div className="flex items-center gap-4 md:gap-6">
+        <header className="h-14 sm:h-[76px] lg:h-[90px] px-3 sm:px-4 md:px-10 flex items-center justify-between border-b border-white/80 dark:border-white/[0.08] backdrop-blur-[60px] bg-white/[0.4] dark:bg-[#030712]/40 sticky top-0 z-30 transition-all duration-700">
+          <div className="flex items-center gap-2.5 sm:gap-4 md:gap-6">
             <button 
               onClick={() => setMobileMenuOpen(true)}
-              className="lg:hidden p-2 rounded-xl bg-white/40 dark:bg-white/[0.03] border border-white dark:border-white/[0.08] text-gray-900 dark:text-white"
+              aria-label="Open navigation menu"
+              className="lg:hidden p-1.5 sm:p-2 rounded-xl bg-white/40 dark:bg-white/[0.03] border border-white dark:border-white/[0.08] text-gray-900 dark:text-white"
             >
-              <PanelLeftOpen size={20} />
+              <PanelLeftOpen className="w-4 h-4 sm:w-5 sm:h-5" />
             </button>
             <div className="flex flex-col">
-              <h2 className="text-3xl font-black tracking-tighter text-gray-900 dark:text-white">
+              <h2 className="text-lg sm:text-2xl md:text-3xl font-black tracking-tighter text-gray-900 dark:text-white leading-tight">
                 Bio-Status <span className="text-blue-600 dark:text-blue-500">Center</span>
               </h2>
-              <p className="text-[10px] font-black uppercase tracking-[0.3em] text-gray-600 dark:text-gray-500">Operational Integrity Active</p>
+              <p className="text-[9px] sm:text-[10px] font-black uppercase tracking-[0.18em] sm:tracking-[0.3em] text-gray-600 dark:text-gray-500">Operational Integrity Active</p>
             </div>
           </div>
 
-          <div className="flex items-center gap-6">
+          <div className="flex items-center gap-3 sm:gap-6">
             <button 
               onClick={toggleTheme}
-              className="w-12 h-12 rounded-2xl bg-white/40 dark:bg-white/[0.03] border border-white dark:border-white/[0.08] backdrop-blur-3xl flex items-center justify-center text-xl hover:scale-110 active:scale-95 transition-all shadow-lg group relative overflow-hidden"
+              aria-label="Toggle color theme"
+              className="w-9 h-9 sm:w-11 sm:h-11 md:w-12 md:h-12 rounded-xl sm:rounded-2xl bg-white/40 dark:bg-white/[0.03] border border-white dark:border-white/[0.08] backdrop-blur-3xl flex items-center justify-center text-xl hover:scale-110 active:scale-95 transition-all shadow-lg group relative overflow-hidden"
             >
               <div className="absolute inset-0 bg-gradient-to-br from-indigo-500/10 to-emerald-500/10 opacity-0 group-hover:opacity-100 transition-opacity" />
-              {theme === "dark" ? <Sun className="w-5 h-5 text-amber-400 animate-pulse" /> : <Moon className="w-5 h-5 text-indigo-600" />}
+              {theme === "dark" ? <Sun className="w-4 h-4 sm:w-5 sm:h-5 text-amber-400 animate-pulse" /> : <Moon className="w-4 h-4 sm:w-5 sm:h-5 text-indigo-600" />}
             </button>
 
             <div className="hidden lg:flex items-center gap-4 px-6 py-3 rounded-[2rem] bg-white/40 dark:bg-white/[0.03] border border-white dark:border-white/[0.08] backdrop-blur-3xl transition-all hover:scale-[1.05] hover:shadow-xl group">
@@ -330,7 +332,7 @@ export default function DashboardLayout({
         </header>
 
         {/* Page Content */}
-        <div className="flex-1 p-6 md:p-10 overflow-y-auto">
+        <div className="flex-1 p-3 sm:p-6 md:p-10 overflow-y-auto">
           <div className="max-w-[1400px] mx-auto">{children}</div>
         </div>
 
@@ -339,8 +341,8 @@ export default function DashboardLayout({
           <div className="pointer-events-none absolute inset-x-12 top-0 h-px bg-gradient-to-r from-transparent via-blue-500/45 to-transparent" />
           <div className="pointer-events-none absolute -bottom-24 right-10 w-64 h-64 rounded-full bg-blue-500/[0.06] blur-3xl" />
 
-          <div className="max-w-[1400px] mx-auto px-6 md:px-10 pt-10 pb-6 relative z-10">
-            <div className="grid grid-cols-1 md:grid-cols-12 gap-8 mb-8">
+          <div className="max-w-[1400px] mx-auto px-4 sm:px-6 md:px-10 pt-6 sm:pt-10 pb-5 sm:pb-6 relative z-10">
+            <div className="grid grid-cols-1 md:grid-cols-12 gap-5 sm:gap-8 mb-5 sm:mb-8">
               {/* Brand & Socials */}
               <div className="md:col-span-5 space-y-4">
                 <Link href="/dashboard" className="inline-flex items-center gap-3 group">
