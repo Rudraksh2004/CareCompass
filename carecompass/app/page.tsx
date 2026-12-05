@@ -44,11 +44,11 @@ const TrustMarquee = () => {
     "QR EMERGENCY ID",
   ];
   return (
-    <div className="w-full py-5 bg-white/60 dark:bg-white/[0.02] backdrop-blur-xl border-y border-slate-200/70 dark:border-white/[0.06] overflow-hidden">
+    <div className="w-full py-3 sm:py-5 bg-white/60 dark:bg-white/[0.02] backdrop-blur-xl border-y border-slate-200/70 dark:border-white/[0.06] overflow-hidden">
       <div className="flex whitespace-nowrap animate-marquee">
         {[...items, ...items].map((text, i) => (
-          <div key={i} className="flex items-center gap-10 md:gap-14 mx-5 md:mx-7">
-            <span className="text-[11px] md:text-xs font-semibold text-slate-500 dark:text-slate-400 tracking-[0.22em] uppercase">
+          <div key={i} className="flex items-center gap-6 sm:gap-10 md:gap-14 mx-3 sm:mx-5 md:mx-7">
+            <span className="text-[10px] sm:text-[11px] md:text-xs font-semibold text-slate-500 dark:text-slate-400 tracking-[0.2em] sm:tracking-[0.22em] uppercase">
               {text}
             </span>
             <span className="w-1.5 h-1.5 rounded-full bg-blue-500/40 flex-shrink-0" />
@@ -68,13 +68,13 @@ const AccordionItem = ({ title, content }: { title: string; content: string }) =
         type="button"
         onClick={() => setOpen(!open)}
         aria-expanded={open}
-        className="w-full px-6 py-5 flex items-center justify-between gap-4 text-left cursor-pointer"
+        className="w-full px-4 py-3.5 sm:px-6 sm:py-5 flex items-center justify-between gap-3 sm:gap-4 text-left cursor-pointer"
       >
-        <span className="text-base md:text-lg font-semibold text-slate-900 dark:text-slate-100">
+        <span className="text-sm sm:text-base md:text-lg font-semibold text-slate-900 dark:text-slate-100">
           {title}
         </span>
         <ChevronDown
-          className={`w-5 h-5 text-blue-600 dark:text-blue-400 shrink-0 transition-transform duration-300 ${
+          className={`w-4 h-4 sm:w-5 sm:h-5 text-blue-600 dark:text-blue-400 shrink-0 transition-transform duration-300 ${
             open ? "rotate-180" : ""
           }`}
         />
@@ -85,7 +85,7 @@ const AccordionItem = ({ title, content }: { title: string; content: string }) =
         }`}
       >
         <div className="overflow-hidden">
-          <p className="px-6 pb-6 text-sm md:text-base text-slate-600 dark:text-slate-400 leading-relaxed">
+          <p className="px-4 pb-4 sm:px-6 sm:pb-6 text-xs sm:text-sm md:text-base text-slate-600 dark:text-slate-400 leading-relaxed">
             {content}
           </p>
         </div>
@@ -182,29 +182,29 @@ export default function Home() {
           navVisible ? "translate-y-0 opacity-100" : "-translate-y-28 opacity-0"
         } ${
           scrolled
-            ? "top-3 max-w-[92%] md:max-w-4xl rounded-2xl md:rounded-full shadow-[0_14px_40px_-10px_rgba(37,99,235,0.16)] dark:shadow-[0_18px_50px_-12px_rgba(0,0,0,0.7)]"
-            : "top-5 max-w-[95%] md:max-w-6xl rounded-2xl md:rounded-full shadow-[0_10px_35px_-10px_rgba(15,23,42,0.08)] dark:shadow-[0_14px_40px_-12px_rgba(0,0,0,0.55)]"
+            ? "top-2.5 sm:top-3 max-w-[94%] md:max-w-4xl rounded-2xl md:rounded-full shadow-[0_14px_40px_-10px_rgba(37,99,235,0.16)] dark:shadow-[0_18px_50px_-12px_rgba(0,0,0,0.7)]"
+            : "top-3 sm:top-5 max-w-[95%] md:max-w-6xl rounded-2xl md:rounded-full shadow-[0_10px_35px_-10px_rgba(15,23,42,0.08)] dark:shadow-[0_14px_40px_-12px_rgba(0,0,0,0.55)]"
         } border border-white/80 dark:border-white/[0.1] ring-1 ring-inset ring-white/50 dark:ring-white/[0.05] backdrop-blur-2xl backdrop-saturate-150 bg-white/80 dark:bg-[#060d1f]/80`}
       >
         {/* Top specular hairline */}
         <div className="pointer-events-none absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-blue-400/50 dark:via-blue-400/35 to-transparent" />
 
         <div
-          className={`px-4 md:px-6 flex items-center justify-between gap-4 transition-all duration-300 ${
-            scrolled ? "py-2" : "py-2.5 md:py-3"
+          className={`px-3.5 sm:px-4 md:px-6 flex items-center justify-between gap-2 sm:gap-4 transition-all duration-300 ${
+            scrolled ? "py-1.5 sm:py-2" : "py-2 sm:py-2.5 md:py-3"
           }`}
         >
-          <Link href="/" className="flex items-center gap-2.5 group shrink-0">
+          <Link href="/" className="flex items-center gap-2 sm:gap-2.5 group shrink-0">
             <div className="relative flex items-center justify-center">
               <div className="absolute -inset-1.5 rounded-full bg-gradient-to-tr from-blue-500/25 via-indigo-500/20 to-emerald-400/25 blur-md opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
               <img
                 src="/logo.png"
                 alt="CareCompass"
-                className="relative w-8 h-8 md:w-9 md:h-9 transition-transform duration-300 group-hover:scale-105 group-hover:drop-shadow-[0_0_10px_rgba(59,130,246,0.35)]"
+                className="relative w-7 h-7 sm:w-8 sm:h-8 md:w-9 md:h-9 transition-transform duration-300 group-hover:scale-105 group-hover:drop-shadow-[0_0_10px_rgba(59,130,246,0.35)]"
               />
             </div>
             <div className="flex items-center gap-2">
-              <span className="text-lg md:text-xl font-bold tracking-tight bg-gradient-to-r from-blue-600 via-indigo-600 to-emerald-500 dark:from-blue-400 dark:via-indigo-300 dark:to-emerald-400 bg-clip-text text-transparent">
+              <span className="text-base sm:text-lg md:text-xl font-bold tracking-tight bg-gradient-to-r from-blue-600 via-indigo-600 to-emerald-500 dark:from-blue-400 dark:via-indigo-300 dark:to-emerald-400 bg-clip-text text-transparent">
                 CareCompass
               </span>
               <span className="hidden xl:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold tracking-wide bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20">
@@ -237,24 +237,24 @@ export default function Home() {
             })}
           </nav>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5 sm:gap-2">
             <button
               type="button"
               onClick={toggleTheme}
               aria-label="Toggle color theme"
-              className="w-9 h-9 md:w-10 md:h-10 rounded-full border border-slate-200/80 dark:border-white/[0.1] bg-white/80 dark:bg-white/[0.05] flex items-center justify-center hover:scale-105 hover:border-blue-500/30 hover:shadow-md hover:shadow-blue-500/10 active:scale-95 transition-all cursor-pointer group"
+              className="w-8 h-8 sm:w-9 sm:h-9 md:w-10 md:h-10 rounded-full border border-slate-200/80 dark:border-white/[0.1] bg-white/80 dark:bg-white/[0.05] flex items-center justify-center hover:scale-105 hover:border-blue-500/30 hover:shadow-md hover:shadow-blue-500/10 active:scale-95 transition-all cursor-pointer group"
             >
               {isDark ? (
-                <Moon className="w-4 h-4 text-blue-400 transition-transform duration-300 group-hover:-rotate-12" />
+                <Moon className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-blue-400 transition-transform duration-300 group-hover:-rotate-12" />
               ) : (
-                <Sun className="w-4 h-4 text-amber-500 transition-transform duration-300 group-hover:rotate-45" />
+                <Sun className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-amber-500 transition-transform duration-300 group-hover:rotate-45" />
               )}
             </button>
 
             {user ? (
               <Link
                 href="/dashboard"
-                className="group/cta px-4 md:px-5 py-2 md:py-2.5 bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 dark:from-white dark:via-slate-100 dark:to-white text-white dark:text-slate-900 rounded-full font-semibold text-xs md:text-sm shadow-md hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200 inline-flex items-center gap-1.5"
+                className="group/cta px-3.5 sm:px-4 md:px-5 py-1.5 sm:py-2 md:py-2.5 bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 dark:from-white dark:via-slate-100 dark:to-white text-white dark:text-slate-900 rounded-full font-semibold text-xs md:text-sm shadow-md hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200 inline-flex items-center gap-1.5"
               >
                 Dashboard
                 <ArrowRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover/cta:translate-x-0.5" />
@@ -281,7 +281,7 @@ export default function Home() {
               type="button"
               onClick={() => setMobileMenu(!mobileMenu)}
               aria-label="Toggle mobile menu"
-              className="md:hidden w-9 h-9 rounded-full border border-slate-200 dark:border-white/[0.1] bg-white/80 dark:bg-white/[0.05] flex items-center justify-center hover:border-blue-500/30 transition-colors cursor-pointer"
+              className="md:hidden w-8 h-8 sm:w-9 sm:h-9 rounded-full border border-slate-200 dark:border-white/[0.1] bg-white/80 dark:bg-white/[0.05] flex items-center justify-center hover:border-blue-500/30 transition-colors cursor-pointer"
             >
               {mobileMenu ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
             </button>
@@ -300,8 +300,8 @@ export default function Home() {
 
         {/* Mobile Menu */}
         {mobileMenu && (
-          <div className="md:hidden border-t border-slate-200/70 dark:border-white/[0.08] px-5 py-5 space-y-4 bg-white/95 dark:bg-[#060d1f]/95 backdrop-blur-2xl rounded-b-2xl">
-            <div className="grid grid-cols-2 gap-2">
+          <div className="md:hidden border-t border-slate-200/70 dark:border-white/[0.08] px-4 py-3.5 space-y-3 bg-white/95 dark:bg-[#060d1f]/95 backdrop-blur-2xl rounded-b-2xl">
+            <div className="grid grid-cols-2 gap-1.5">
               {["Modules", "Protocol", "Security", "FAQ"].map((item) => {
                 const id = item.toLowerCase();
                 const isActive = activeSection === id;
@@ -310,7 +310,7 @@ export default function Home() {
                     key={item}
                     href={`#${id}`}
                     onClick={() => setMobileMenu(false)}
-                    className={`px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all ${
+                    className={`px-3 py-2 rounded-xl text-xs font-semibold transition-all ${
                       isActive
                         ? "bg-blue-50 dark:bg-blue-500/15 text-blue-600 dark:text-blue-300 border border-blue-200/70 dark:border-blue-500/25"
                         : "text-slate-700 dark:text-slate-200 bg-slate-100/60 dark:bg-white/[0.04] hover:bg-slate-100 dark:hover:bg-white/[0.08]"
@@ -322,30 +322,30 @@ export default function Home() {
               })}
             </div>
             <div className="h-px bg-slate-200/80 dark:bg-white/10" />
-            <div className="flex flex-col gap-2.5">
+            <div className="flex gap-2">
               {user ? (
                 <Link
                   href="/dashboard"
                   onClick={() => setMobileMenu(false)}
-                  className="w-full py-3 rounded-full bg-gradient-to-r from-slate-900 to-slate-800 dark:from-white dark:to-slate-100 text-white dark:text-slate-900 font-semibold text-sm flex items-center justify-center gap-2 shadow-md"
+                  className="w-full py-2.5 rounded-full bg-gradient-to-r from-slate-900 to-slate-800 dark:from-white dark:to-slate-100 text-white dark:text-slate-900 font-semibold text-xs flex items-center justify-center gap-2 shadow-md"
                 >
-                  Open Dashboard <ArrowRight className="w-4 h-4" />
+                  Open Dashboard <ArrowRight className="w-3.5 h-3.5" />
                 </Link>
               ) : (
                 <>
                   <Link
                     href="/auth/login"
                     onClick={() => setMobileMenu(false)}
-                    className="w-full py-2.5 rounded-full border border-slate-200 dark:border-white/15 font-semibold text-sm text-center text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-white/[0.05] transition-colors"
+                    className="flex-1 py-2 rounded-full border border-slate-200 dark:border-white/15 font-semibold text-xs text-center text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-white/[0.05] transition-colors"
                   >
                     Log in
                   </Link>
                   <Link
                     href="/auth/signup"
                     onClick={() => setMobileMenu(false)}
-                    className="w-full py-2.5 rounded-full bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-semibold text-sm text-center shadow-lg shadow-blue-600/25"
+                    className="flex-1 py-2 rounded-full bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-semibold text-xs text-center shadow-lg shadow-blue-600/25"
                   >
-                    Get Started Free
+                    Get Started
                   </Link>
                 </>
               )}
@@ -355,30 +355,30 @@ export default function Home() {
       </header>
 
       {/* ─── HERO SECTION ─── */}
-      <section className="relative px-6 pt-32 md:pt-40 pb-14 md:pb-20">
+      <section className="relative px-4 sm:px-6 pt-24 sm:pt-32 md:pt-40 pb-8 sm:pb-14 md:pb-20">
         <div className="max-w-5xl mx-auto text-center">
-          <div className="animate-fade-in-up inline-flex items-center gap-2 mb-6 px-4 py-1.5 rounded-full bg-white/80 dark:bg-white/[0.05] border border-slate-200/80 dark:border-blue-400/25 text-xs font-semibold text-blue-700 dark:text-blue-300 shadow-sm backdrop-blur-md">
-            <Sparkles className="w-3.5 h-3.5 text-blue-500 animate-badge-pulse" />
+          <div className="animate-fade-in-up inline-flex items-center gap-1.5 sm:gap-2 mb-4 sm:mb-6 px-3 sm:px-4 py-1 sm:py-1.5 rounded-full bg-white/80 dark:bg-white/[0.05] border border-slate-200/80 dark:border-blue-400/25 text-[11px] sm:text-xs font-semibold text-blue-700 dark:text-blue-300 shadow-sm backdrop-blur-md">
+            <Sparkles className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-blue-500 animate-badge-pulse" />
             <span>AI-Powered Health Intelligence Platform</span>
           </div>
 
-          <h1 className="animate-fade-in-up stagger-1 text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-extrabold tracking-tight leading-[1.08] text-slate-900 dark:text-white mb-6">
+          <h1 className="animate-fade-in-up stagger-1 text-3xl sm:text-5xl md:text-6xl lg:text-7xl font-extrabold tracking-tight leading-[1.08] text-slate-900 dark:text-white mb-4 sm:mb-6">
             Your Health, Decoded with{" "}
             <span className="bg-gradient-to-r from-blue-600 via-indigo-600 to-emerald-500 dark:from-blue-400 dark:via-indigo-400 dark:to-emerald-400 bg-clip-text text-transparent animate-gradient-shift">
               Clinical Clarity.
             </span>
           </h1>
 
-          <p className="animate-fade-in-up stagger-2 text-base md:text-xl text-slate-600 dark:text-slate-400 max-w-2xl mx-auto mb-10 leading-relaxed">
+          <p className="animate-fade-in-up stagger-2 text-sm sm:text-base md:text-xl text-slate-600 dark:text-slate-400 max-w-2xl mx-auto mb-6 sm:mb-10 leading-relaxed">
             Translate complex lab reports, simplify prescriptions, monitor vitals, and prepare for doctor visits—all in
             one private, Gemini-powered health companion.
           </p>
 
-          <div className="animate-fade-in-up stagger-3 flex flex-col sm:flex-row justify-center items-center gap-4">
+          <div className="animate-fade-in-up stagger-3 flex flex-col sm:flex-row justify-center items-center gap-2.5 sm:gap-4">
             {user ? (
               <Link
                 href="/dashboard"
-                className="w-full sm:w-auto group bg-blue-600 hover:bg-blue-700 text-white px-7 py-3.5 rounded-2xl text-base font-semibold shadow-lg shadow-blue-600/25 btn-liquid transition-all flex items-center justify-center gap-2.5"
+                className="w-full sm:w-auto group bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 sm:px-7 sm:py-3.5 rounded-xl sm:rounded-2xl text-sm sm:text-base font-semibold shadow-lg shadow-blue-600/25 btn-liquid transition-all flex items-center justify-center gap-2"
               >
                 <span>Open Health Hub</span>
                 <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
@@ -387,14 +387,14 @@ export default function Home() {
               <>
                 <Link
                   href="/auth/signup"
-                  className="w-full sm:w-auto group bg-blue-600 hover:bg-blue-700 text-white px-7 py-3.5 rounded-2xl text-base font-semibold shadow-lg shadow-blue-600/25 btn-liquid transition-all flex items-center justify-center gap-2.5"
+                  className="w-full sm:w-auto group bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 sm:px-7 sm:py-3.5 rounded-xl sm:rounded-2xl text-sm sm:text-base font-semibold shadow-lg shadow-blue-600/25 btn-liquid transition-all flex items-center justify-center gap-2"
                 >
                   <span>Start Free Account</span>
                   <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
                 </Link>
                 <Link
                   href="/auth/login"
-                  className="w-full sm:w-auto px-7 py-3.5 rounded-2xl border border-slate-300/80 dark:border-white/[0.12] bg-white/70 dark:bg-white/[0.03] hover:bg-white dark:hover:bg-white/[0.07] text-base font-semibold transition-all text-center backdrop-blur-md"
+                  className="w-full sm:w-auto px-6 py-3 sm:px-7 sm:py-3.5 rounded-xl sm:rounded-2xl border border-slate-300/80 dark:border-white/[0.12] bg-white/70 dark:bg-white/[0.03] hover:bg-white dark:hover:bg-white/[0.07] text-sm sm:text-base font-semibold transition-all text-center backdrop-blur-md"
                 >
                   Sign In
                 </Link>
@@ -402,7 +402,7 @@ export default function Home() {
             )}
           </div>
 
-          <div className="animate-fade-in-up stagger-4 mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs text-slate-500 dark:text-slate-400">
+          <div className="animate-fade-in-up stagger-4 mt-5 sm:mt-8 flex flex-wrap items-center justify-center gap-x-4 sm:gap-x-6 gap-y-1.5 text-[11px] sm:text-xs text-slate-500 dark:text-slate-400">
             <span className="inline-flex items-center gap-1.5">
               <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" /> Informational &amp; non-diagnostic
             </span>
@@ -417,7 +417,7 @@ export default function Home() {
       </section>
 
       {/* ─── INTERACTIVE DASHBOARD PREVIEW ─── */}
-      <section className="px-4 md:px-6 pb-20 md:pb-28">
+      <section className="px-3 sm:px-4 md:px-6 pb-12 sm:pb-20 md:pb-28">
         <div ref={addRevealRef} className="reveal max-w-5xl mx-auto">
           <DashboardPreview />
         </div>
@@ -426,49 +426,51 @@ export default function Home() {
       <TrustMarquee />
 
       {/* ─── CORE INTELLIGENCE MODULES ─── */}
-      <section id="modules" className="px-6 py-20 md:py-28 max-w-7xl mx-auto">
-        <div ref={addRevealRef} className="reveal text-center max-w-3xl mx-auto mb-14 md:mb-20">
-          <span className="inline-flex items-center gap-2 mb-4 px-3.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-[11px] font-semibold text-emerald-700 dark:text-emerald-400 uppercase tracking-widest">
+      <section id="modules" className="px-4 sm:px-6 py-12 sm:py-20 md:py-28 max-w-7xl mx-auto">
+        <div ref={addRevealRef} className="reveal text-center max-w-3xl mx-auto mb-8 sm:mb-14 md:mb-20">
+          <span className="inline-flex items-center gap-2 mb-3 sm:mb-4 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-[10px] sm:text-[11px] font-semibold text-emerald-700 dark:text-emerald-400 uppercase tracking-widest">
             Intelligence Modules
           </span>
-          <h2 className="text-3xl md:text-5xl font-bold tracking-tight text-slate-900 dark:text-white mb-5">
+          <h2 className="text-2xl sm:text-3xl md:text-5xl font-bold tracking-tight text-slate-900 dark:text-white mb-3 sm:mb-5">
             Six Specialized{" "}
             <span className="bg-gradient-to-r from-blue-600 to-emerald-500 dark:from-blue-400 dark:to-emerald-400 bg-clip-text text-transparent">
               Clinical Engines
             </span>
           </h2>
-          <p className="text-slate-600 dark:text-slate-400 text-base md:text-lg leading-relaxed">
+          <p className="text-slate-600 dark:text-slate-400 text-sm sm:text-base md:text-lg leading-relaxed">
             Every module works together to turn scattered lab PDFs, prescriptions, and daily vitals into clear,
             actionable health intelligence.
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-6">
           {fullFeatures.map((f, i) => (
             <div
               key={f.title}
               ref={addRevealRef}
-              className={`reveal stagger-${(i % 3) + 1} group relative rounded-3xl p-7 bg-white/80 dark:bg-white/[0.03] border border-slate-200/80 dark:border-white/[0.08] backdrop-blur-xl shadow-sm hover:shadow-xl hover:shadow-blue-500/5 hover:-translate-y-1.5 hover:border-blue-500/30 transition-all duration-300 flex flex-col justify-between`}
+              className={`reveal stagger-${(i % 3) + 1} group relative rounded-2xl sm:rounded-3xl p-4 sm:p-7 bg-white/80 dark:bg-white/[0.03] border border-slate-200/80 dark:border-white/[0.08] backdrop-blur-xl shadow-sm hover:shadow-xl hover:shadow-blue-500/5 hover:-translate-y-1.5 hover:border-blue-500/30 transition-all duration-300 flex flex-col justify-between`}
             >
               <div>
-                <div
-                  className={`w-12 h-12 rounded-2xl bg-gradient-to-br ${f.gradient} flex items-center justify-center mb-6 shadow-md text-white group-hover:scale-105 transition-transform`}
-                >
-                  {f.icon}
+                <div className="flex sm:block items-center gap-3 mb-2 sm:mb-0">
+                  <div
+                    className={`w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-gradient-to-br ${f.gradient} flex items-center justify-center sm:mb-6 shadow-md text-white group-hover:scale-105 transition-transform shrink-0`}
+                  >
+                    {f.icon}
+                  </div>
+                  <h3 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white sm:mb-2.5">{f.title}</h3>
                 </div>
-                <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-2.5">{f.title}</h3>
-                <p className="text-sm md:text-[15px] text-slate-600 dark:text-slate-400 leading-relaxed mb-6">
+                <p className="text-xs sm:text-sm md:text-[15px] text-slate-600 dark:text-slate-400 leading-relaxed mb-4 sm:mb-6">
                   {f.description}
                 </p>
               </div>
 
-              <div className="space-y-2.5 pt-4 border-t border-slate-200/60 dark:border-white/[0.06]">
+              <div className="space-y-1.5 sm:space-y-2.5 pt-3 sm:pt-4 border-t border-slate-200/60 dark:border-white/[0.06]">
                 {f.highlights.map((h) => (
                   <div
                     key={h}
-                    className="flex items-center gap-2.5 text-xs font-medium text-slate-700 dark:text-slate-300"
+                    className="flex items-center gap-2 sm:gap-2.5 text-[11px] sm:text-xs font-medium text-slate-700 dark:text-slate-300"
                   >
-                    <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
+                    <CheckCircle2 className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-emerald-500 shrink-0" />
                     <span>{h}</span>
                   </div>
                 ))}
@@ -481,19 +483,19 @@ export default function Home() {
       {/* ─── HOW IT WORKS (3-STEP PROTOCOL) ─── */}
       <section
         id="protocol"
-        className="py-20 md:py-28 px-6 bg-white/60 dark:bg-white/[0.015] border-y border-slate-200/70 dark:border-white/[0.06]"
+        className="py-12 sm:py-20 md:py-28 px-4 sm:px-6 bg-white/60 dark:bg-white/[0.015] border-y border-slate-200/70 dark:border-white/[0.06]"
       >
         <div className="max-w-6xl mx-auto">
-          <div ref={addRevealRef} className="reveal text-center max-w-2xl mx-auto mb-16">
-            <span className="text-xs font-semibold text-blue-600 dark:text-blue-400 uppercase tracking-widest mb-3 block">
+          <div ref={addRevealRef} className="reveal text-center max-w-2xl mx-auto mb-8 sm:mb-16">
+            <span className="text-[11px] sm:text-xs font-semibold text-blue-600 dark:text-blue-400 uppercase tracking-widest mb-2 sm:mb-3 block">
               How It Works
             </span>
-            <h2 className="text-3xl md:text-5xl font-bold tracking-tight text-slate-900 dark:text-white">
+            <h2 className="text-2xl sm:text-3xl md:text-5xl font-bold tracking-tight text-slate-900 dark:text-white">
               From Raw Report to Clarity in Seconds
             </h2>
           </div>
 
-          <div className="relative grid grid-cols-1 md:grid-cols-3 gap-8 md:gap-10">
+          <div className="relative grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-8 md:gap-10">
             {/* Connector Line (Desktop) */}
             <div className="hidden md:block absolute top-11 left-[18%] right-[18%] h-px bg-gradient-to-r from-blue-500/20 via-indigo-500/40 to-emerald-500/20" />
 
@@ -501,16 +503,18 @@ export default function Home() {
               <div
                 key={s.title}
                 ref={addRevealRef}
-                className={`reveal stagger-${i + 1} relative text-center p-6 rounded-3xl bg-white/70 dark:bg-white/[0.02] border border-slate-200/70 dark:border-white/[0.06]`}
+                className={`reveal stagger-${i + 1} relative text-left md:text-center p-4 sm:p-6 rounded-2xl sm:rounded-3xl bg-white/70 dark:bg-white/[0.02] border border-slate-200/70 dark:border-white/[0.06] flex md:block items-start gap-3.5`}
               >
-                <div className="relative w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-700 flex items-center justify-center mb-6 shadow-lg shadow-blue-600/20 text-white">
+                <div className="relative w-12 h-12 sm:w-16 sm:h-16 md:mx-auto rounded-xl sm:rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-700 flex items-center justify-center md:mb-6 shadow-lg shadow-blue-600/20 text-white shrink-0">
                   {s.icon}
-                  <span className="absolute -top-2 -right-2 w-6 h-6 rounded-full bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-[11px] font-bold flex items-center justify-center shadow">
+                  <span className="absolute -top-1.5 -right-1.5 sm:-top-2 sm:-right-2 w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-[10px] sm:text-[11px] font-bold flex items-center justify-center shadow">
                     0{i + 1}
                   </span>
                 </div>
-                <h3 className="text-lg font-bold text-slate-900 dark:text-white mb-2.5">{s.title}</h3>
-                <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">{s.description}</p>
+                <div>
+                  <h3 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white mb-1 sm:mb-2.5">{s.title}</h3>
+                  <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">{s.description}</p>
+                </div>
               </div>
             ))}
           </div>
@@ -518,29 +522,29 @@ export default function Home() {
       </section>
 
       {/* ─── SECURITY & COMPLIANCE ─── */}
-      <section id="security" className="py-20 md:py-28 px-6">
-        <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-center">
+      <section id="security" className="py-12 sm:py-20 md:py-28 px-4 sm:px-6">
+        <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-7 sm:gap-12 lg:gap-16 items-center">
           <div ref={addRevealRef} className="reveal">
-            <span className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 uppercase tracking-widest mb-3 block">
+            <span className="text-[11px] sm:text-xs font-semibold text-emerald-600 dark:text-emerald-400 uppercase tracking-widest mb-2 sm:mb-3 block">
               Fortress Architecture
             </span>
-            <h2 className="text-3xl md:text-5xl font-bold tracking-tight text-slate-900 dark:text-white mb-5">
+            <h2 className="text-2xl sm:text-3xl md:text-5xl font-bold tracking-tight text-slate-900 dark:text-white mb-3 sm:mb-5">
               Private by Design. Built for Sensitive Health Data.
             </h2>
-            <p className="text-base md:text-lg text-slate-600 dark:text-slate-400 leading-relaxed mb-10">
+            <p className="text-sm sm:text-base md:text-lg text-slate-600 dark:text-slate-400 leading-relaxed mb-6 sm:mb-10">
               Your medical records belong to you. Every upload and biometric log is isolated per user account,
               encrypted in transit and at rest, and never sold to third parties.
             </p>
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-2 gap-2.5 sm:gap-4">
               {complianceStats.map((s) => (
                 <div
                   key={s.label}
-                  className="p-5 rounded-2xl bg-white/80 dark:bg-white/[0.03] border border-slate-200/80 dark:border-white/[0.08] shadow-sm"
+                  className="p-3.5 sm:p-5 rounded-xl sm:rounded-2xl bg-white/80 dark:bg-white/[0.03] border border-slate-200/80 dark:border-white/[0.08] shadow-sm"
                 >
-                  <div className="text-2xl md:text-3xl font-bold text-blue-600 dark:text-blue-400 mb-1">
+                  <div className="text-xl sm:text-2xl md:text-3xl font-bold text-blue-600 dark:text-blue-400 mb-0.5 sm:mb-1">
                     {s.label}
                   </div>
-                  <div className="text-xs font-medium text-slate-600 dark:text-slate-400">{s.desc}</div>
+                  <div className="text-[11px] sm:text-xs font-medium text-slate-600 dark:text-slate-400">{s.desc}</div>
                 </div>
               ))}
             </div>
@@ -548,18 +552,18 @@ export default function Home() {
 
           <div ref={addRevealRef} className="reveal stagger-2 relative">
             <div className="absolute -inset-4 bg-gradient-to-tr from-blue-500/15 to-emerald-500/15 blur-3xl rounded-full -z-10" />
-            <div className="rounded-3xl bg-white/85 dark:bg-white/[0.03] border border-slate-200/80 dark:border-white/[0.08] backdrop-blur-2xl p-6 md:p-10 shadow-xl space-y-6">
+            <div className="rounded-2xl sm:rounded-3xl bg-white/85 dark:bg-white/[0.03] border border-slate-200/80 dark:border-white/[0.08] backdrop-blur-2xl p-4 sm:p-6 md:p-10 shadow-xl space-y-3 sm:space-y-6">
               {securityPillars.map((item) => (
                 <div
                   key={item.label}
-                  className="flex items-start gap-4 p-4 rounded-2xl bg-slate-50/80 dark:bg-white/[0.02] border border-slate-200/60 dark:border-white/[0.05]"
+                  className="flex items-start gap-3 sm:gap-4 p-3 sm:p-4 rounded-xl sm:rounded-2xl bg-slate-50/80 dark:bg-white/[0.02] border border-slate-200/60 dark:border-white/[0.05]"
                 >
-                  <div className={`w-12 h-12 rounded-xl flex items-center justify-center shrink-0 ${item.bgClass}`}>
+                  <div className={`w-10 h-10 sm:w-12 sm:h-12 rounded-xl flex items-center justify-center shrink-0 ${item.bgClass}`}>
                     {item.icon}
                   </div>
                   <div>
-                    <div className="text-base font-bold text-slate-900 dark:text-white">{item.label}</div>
-                    <div className="text-sm text-slate-600 dark:text-slate-400 mt-0.5 leading-relaxed">
+                    <div className="text-sm sm:text-base font-bold text-slate-900 dark:text-white">{item.label}</div>
+                    <div className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-0.5 leading-relaxed">
                       {item.desc}
                     </div>
                   </div>
@@ -571,17 +575,17 @@ export default function Home() {
       </section>
 
       {/* ─── STATS BAR ─── */}
-      <section className="py-12 px-6">
-        <div className="max-w-6xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6">
+      <section className="py-8 sm:py-12 px-4 sm:px-6">
+        <div className="max-w-6xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-2.5 sm:gap-4 md:gap-6">
           {mainStats.map((s) => (
             <div
               key={s.l}
-              className="text-center p-6 md:p-8 rounded-2xl bg-white/75 dark:bg-white/[0.03] border border-slate-200/80 dark:border-white/[0.08] backdrop-blur-xl"
+              className="text-center p-4 sm:p-6 md:p-8 rounded-2xl bg-white/75 dark:bg-white/[0.03] border border-slate-200/80 dark:border-white/[0.08] backdrop-blur-xl"
             >
-              <div className="text-3xl md:text-4xl font-extrabold bg-gradient-to-r from-blue-600 via-indigo-600 to-emerald-500 dark:from-blue-400 dark:via-indigo-400 dark:to-emerald-400 bg-clip-text text-transparent mb-1.5">
+              <div className="text-2xl sm:text-3xl md:text-4xl font-extrabold bg-gradient-to-r from-blue-600 via-indigo-600 to-emerald-500 dark:from-blue-400 dark:via-indigo-400 dark:to-emerald-400 bg-clip-text text-transparent mb-1 sm:mb-1.5">
                 {s.v}
               </div>
-              <div className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              <div className="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                 {s.l}
               </div>
             </div>
@@ -590,17 +594,17 @@ export default function Home() {
       </section>
 
       {/* ─── FAQ SECTION ─── */}
-      <section id="faq" className="py-20 md:py-28 px-6">
+      <section id="faq" className="py-12 sm:py-20 md:py-28 px-4 sm:px-6">
         <div className="max-w-3xl mx-auto">
-          <div ref={addRevealRef} className="reveal text-center mb-12">
-            <span className="text-xs font-semibold text-blue-600 dark:text-blue-400 uppercase tracking-widest mb-3 block">
+          <div ref={addRevealRef} className="reveal text-center mb-7 sm:mb-12">
+            <span className="text-[11px] sm:text-xs font-semibold text-blue-600 dark:text-blue-400 uppercase tracking-widest mb-2 sm:mb-3 block">
               Common Questions
             </span>
-            <h2 className="text-3xl md:text-5xl font-bold tracking-tight text-slate-900 dark:text-white">
+            <h2 className="text-2xl sm:text-3xl md:text-5xl font-bold tracking-tight text-slate-900 dark:text-white">
               Frequently Asked Questions
             </h2>
           </div>
-          <div className="space-y-4">
+          <div className="space-y-2.5 sm:space-y-4">
             {faqs.map((f) => (
               <AccordionItem key={f.q} title={f.q} content={f.a} />
             ))}
@@ -609,32 +613,32 @@ export default function Home() {
       </section>
 
       {/* ─── FINAL CTA ─── */}
-      <section className="px-4 md:px-6 py-16 md:py-24">
+      <section className="px-3 sm:px-4 md:px-6 py-10 sm:py-16 md:py-24">
         <div
           ref={addRevealRef}
           className="reveal relative max-w-6xl mx-auto overflow-hidden rounded-3xl md:rounded-[2.5rem] shadow-2xl"
         >
           <div className="absolute inset-0 bg-gradient-to-br from-blue-600 via-indigo-600 to-emerald-600 animate-gradient-shift" />
           <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(255,255,255,0.22),transparent_65%)]" />
-          <div className="relative z-10 px-6 py-14 md:px-16 md:py-24 text-center flex flex-col items-center">
-            <h2 className="text-3xl md:text-5xl font-extrabold text-white tracking-tight mb-5 max-w-2xl">
+          <div className="relative z-10 px-5 py-9 sm:px-6 sm:py-14 md:px-16 md:py-24 text-center flex flex-col items-center">
+            <h2 className="text-2xl sm:text-3xl md:text-5xl font-extrabold text-white tracking-tight mb-3 sm:mb-5 max-w-2xl">
               Take Control of Your Health Timeline Today
             </h2>
-            <p className="text-blue-50/90 text-base md:text-lg mb-10 max-w-2xl leading-relaxed">
+            <p className="text-blue-50/90 text-sm sm:text-base md:text-lg mb-6 sm:mb-10 max-w-2xl leading-relaxed">
               Create your private CareCompass hub in seconds—decode your next lab report, track vitals, and keep your
               Emergency ID ready wherever you go.
             </p>
-            <div className="flex flex-col sm:flex-row gap-4">
+            <div className="flex flex-col sm:flex-row gap-2.5 sm:gap-4 w-full sm:w-auto">
               <Link
                 href={user ? "/dashboard" : "/auth/signup"}
-                className="bg-white text-slate-900 hover:bg-blue-50 px-8 py-4 rounded-2xl text-base font-bold shadow-xl hover:scale-[1.02] active:scale-95 transition-all inline-flex items-center justify-center gap-2"
+                className="bg-white text-slate-900 hover:bg-blue-50 px-6 py-3 sm:px-8 sm:py-4 rounded-xl sm:rounded-2xl text-sm sm:text-base font-bold shadow-xl hover:scale-[1.02] active:scale-95 transition-all inline-flex items-center justify-center gap-2"
               >
                 <span>{user ? "Go to Dashboard" : "Create Free Account"}</span>
                 <ArrowRight className="w-4 h-4" />
               </Link>
               <Link
                 href="/about"
-                className="px-8 py-4 rounded-2xl border border-white/30 bg-white/10 hover:bg-white/20 text-white text-base font-semibold backdrop-blur-md transition-all"
+                className="px-6 py-3 sm:px-8 sm:py-4 rounded-xl sm:rounded-2xl border border-white/30 bg-white/10 hover:bg-white/20 text-white text-sm sm:text-base font-semibold backdrop-blur-md transition-all"
               >
                 Learn More
               </Link>
@@ -644,21 +648,21 @@ export default function Home() {
       </section>
 
       {/* ─── FOOTER ─── */}
-      <footer className="relative mt-16 border-t border-slate-200/80 dark:border-white/[0.08] bg-white/60 dark:bg-[#030712]/60 backdrop-blur-xl">
-        <div className="max-w-7xl mx-auto px-6 md:px-10 pt-14 pb-10">
+      <footer className="relative mt-8 sm:mt-16 border-t border-slate-200/80 dark:border-white/[0.08] bg-white/60 dark:bg-[#030712]/60 backdrop-blur-xl">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 md:px-10 pt-8 sm:pt-14 pb-8 sm:pb-10">
           {/* Newsletter / Updates */}
-          <div className="mb-14 p-6 md:p-10 rounded-3xl bg-white/80 dark:bg-white/[0.03] border border-slate-200/80 dark:border-white/[0.08] flex flex-col lg:flex-row items-center justify-between gap-6 shadow-sm">
+          <div className="mb-8 sm:mb-14 p-4 sm:p-6 md:p-10 rounded-2xl sm:rounded-3xl bg-white/80 dark:bg-white/[0.03] border border-slate-200/80 dark:border-white/[0.08] flex flex-col lg:flex-row items-center justify-between gap-4 sm:gap-6 shadow-sm">
             <div className="max-w-lg text-center lg:text-left">
-              <h3 className="text-xl md:text-2xl font-bold text-slate-900 dark:text-white mb-1.5">
+              <h3 className="text-lg sm:text-xl md:text-2xl font-bold text-slate-900 dark:text-white mb-1">
                 Stay Updated on Clinical AI
               </h3>
-              <p className="text-sm text-slate-600 dark:text-slate-400">
+              <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400">
                 Receive product updates, new diagnostic-support modules, and privacy enhancements.
               </p>
             </div>
             <form onSubmit={handleSubscribe} className="w-full lg:w-[400px]">
               {subscribed ? (
-                <div className="flex items-center justify-center lg:justify-start gap-2 px-5 py-3.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-700 dark:text-emerald-400 text-sm font-semibold">
+                <div className="flex items-center justify-center lg:justify-start gap-2 px-4 py-3 sm:px-5 sm:py-3.5 rounded-xl sm:rounded-2xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-700 dark:text-emerald-400 text-xs sm:text-sm font-semibold">
                   <CheckCircle2 className="w-4 h-4" />
                   You&apos;re subscribed to CareCompass updates.
                 </div>
@@ -670,12 +674,12 @@ export default function Home() {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="Enter your email address..."
-                    className="w-full bg-slate-50 dark:bg-white/[0.04] border border-slate-200 dark:border-white/[0.1] rounded-2xl pl-4 pr-14 py-3.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30 text-slate-900 dark:text-white placeholder-slate-400"
+                    className="w-full bg-slate-50 dark:bg-white/[0.04] border border-slate-200 dark:border-white/[0.1] rounded-xl sm:rounded-2xl pl-4 pr-14 py-3 sm:py-3.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30 text-slate-900 dark:text-white placeholder-slate-400"
                   />
                   <button
                     type="submit"
                     aria-label="Subscribe"
-                    className="absolute right-1.5 top-1.5 bottom-1.5 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white flex items-center justify-center transition-colors cursor-pointer"
+                    className="absolute right-1.5 top-1.5 bottom-1.5 px-3.5 sm:px-4 rounded-lg sm:rounded-xl bg-blue-600 hover:bg-blue-700 text-white flex items-center justify-center transition-colors cursor-pointer"
                   >
                     <Send className="w-4 h-4" />
                   </button>
@@ -685,8 +689,8 @@ export default function Home() {
           </div>
 
           {/* 4-Column Compact Footer Grid */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 mb-8">
-            <div className="space-y-3">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8 mb-6 sm:mb-8">
+            <div className="col-span-2 lg:col-span-1 space-y-2.5 sm:space-y-3">
               <div className="flex items-center gap-2.5">
                 <img src="/logo.png" alt="CareCompass" className="w-8 h-8" />
                 <span className="text-lg font-extrabold tracking-tight bg-gradient-to-r from-blue-600 via-indigo-600 to-emerald-500 dark:from-blue-400 dark:via-indigo-300 dark:to-emerald-400 bg-clip-text text-transparent">
@@ -756,8 +760,8 @@ export default function Home() {
               </ul>
             </div>
 
-            <div>
-              <h4 className="text-[11px] font-bold text-slate-900 dark:text-white uppercase tracking-wider mb-3">
+            <div className="col-span-2 lg:col-span-1">
+              <h4 className="text-[11px] font-bold text-slate-900 dark:text-white uppercase tracking-wider mb-2 sm:mb-3">
                 Important Notice
               </h4>
               <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
