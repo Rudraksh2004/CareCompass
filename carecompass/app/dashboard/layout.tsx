@@ -294,39 +294,61 @@ export default function DashboardLayout({
       {/* MAIN CONTENT */}
       <main className="flex-1 flex flex-col">
         {/* Header (Liquid Glass) */}
-        <header className="h-14 sm:h-[76px] lg:h-[90px] px-3 sm:px-4 md:px-10 flex items-center justify-between border-b border-white/80 dark:border-white/[0.08] backdrop-blur-[60px] bg-white/[0.4] dark:bg-[#030712]/40 sticky top-0 z-30 transition-all duration-700">
-          <div className="flex items-center gap-2.5 sm:gap-4 md:gap-6">
-            <button 
+        <header className="h-16 sm:h-[74px] px-4 sm:px-6 md:px-10 flex items-center justify-between border-b border-slate-200/70 dark:border-white/[0.07] backdrop-blur-2xl bg-white/70 dark:bg-[#050b18]/70 sticky top-0 z-30 transition-colors duration-500">
+          <div className="flex items-center gap-3 sm:gap-4">
+            <button
               onClick={() => setMobileMenuOpen(true)}
               aria-label="Open navigation menu"
-              className="lg:hidden p-1.5 sm:p-2 rounded-xl bg-white/40 dark:bg-white/[0.03] border border-white dark:border-white/[0.08] text-gray-900 dark:text-white"
+              className="lg:hidden p-2 rounded-xl bg-white/80 dark:bg-white/[0.05] border border-slate-200/80 dark:border-white/[0.08] text-slate-800 dark:text-white shadow-xs"
             >
               <PanelLeftOpen className="w-4 h-4 sm:w-5 sm:h-5" />
             </button>
             <div className="flex flex-col">
-              <h2 className="text-lg sm:text-2xl md:text-3xl font-black tracking-tighter text-gray-900 dark:text-white leading-tight">
-                Bio-Status <span className="text-blue-600 dark:text-blue-500">Center</span>
+              <div className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-400 dark:text-slate-500">
+                <span>CareCompass</span>
+                <span>/</span>
+                <span className="text-blue-600 dark:text-blue-400">Workspace</span>
+              </div>
+              <h2 className="text-base sm:text-xl md:text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white leading-tight">
+                {
+                  ({
+                    "/dashboard": "Health Overview",
+                    "/dashboard/health": "Health Tracking",
+                    "/dashboard/chat": "AI Health Chat",
+                    "/dashboard/report": "Report Explainer",
+                    "/dashboard/prescription": "Prescription Simplifier",
+                    "/dashboard/medicine": "Medicine Describer",
+                    "/dashboard/disease-predictor": "Disease Predictor",
+                    "/dashboard/reminders": "Medicine Reminders",
+                    "/dashboard/emergency": "Emergency Medical ID",
+                    "/dashboard/profile": "Profile Settings",
+                  } as Record<string, string>)[pathname] || "Bio-Status Center"
+                }
               </h2>
-              <p className="text-[9px] sm:text-[10px] font-black uppercase tracking-[0.18em] sm:tracking-[0.3em] text-gray-600 dark:text-gray-500">Operational Integrity Active</p>
             </div>
           </div>
 
-          <div className="flex items-center gap-3 sm:gap-6">
-            <button 
+          <div className="flex items-center gap-2.5 sm:gap-4">
+            <button
               onClick={toggleTheme}
               aria-label="Toggle color theme"
-              className="w-9 h-9 sm:w-11 sm:h-11 md:w-12 md:h-12 rounded-xl sm:rounded-2xl bg-white/40 dark:bg-white/[0.03] border border-white dark:border-white/[0.08] backdrop-blur-3xl flex items-center justify-center text-xl hover:scale-110 active:scale-95 transition-all shadow-lg group relative overflow-hidden"
+              className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/80 dark:bg-white/[0.05] border border-slate-200/80 dark:border-white/[0.1] flex items-center justify-center hover:scale-105 active:scale-95 transition-all shadow-sm group cursor-pointer"
             >
-              <div className="absolute inset-0 bg-gradient-to-br from-indigo-500/10 to-emerald-500/10 opacity-0 group-hover:opacity-100 transition-opacity" />
-              {theme === "dark" ? <Sun className="w-4 h-4 sm:w-5 sm:h-5 text-amber-400 animate-pulse" /> : <Moon className="w-4 h-4 sm:w-5 sm:h-5 text-indigo-600" />}
+              {theme === "dark" ? (
+                <Sun className="w-4 h-4 text-amber-400" />
+              ) : (
+                <Moon className="w-4 h-4 text-indigo-600" />
+              )}
             </button>
 
-            <div className="hidden lg:flex items-center gap-4 px-6 py-3 rounded-[2rem] bg-white/40 dark:bg-white/[0.03] border border-white dark:border-white/[0.08] backdrop-blur-3xl transition-all hover:scale-[1.05] hover:shadow-xl group">
-               <div className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse shadow-[0_0_10px_rgba(16,185,129,0.6)]" />
-               <div className="flex flex-col">
-                  <span className="text-[9px] font-black text-gray-600 dark:text-gray-500 uppercase tracking-widest leading-none mb-1">AI Link Status</span>
-                  <span className="text-[11px] font-bold text-gray-900 dark:text-white uppercase leading-none">Diagnostic Core Ready</span>
-               </div>
+            <div className="hidden md:flex items-center gap-2.5 px-3.5 py-2 rounded-full bg-emerald-500/10 border border-emerald-500/20">
+              <span className="relative flex h-2 w-2">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+                <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
+              </span>
+              <span className="text-[11px] font-semibold text-emerald-700 dark:text-emerald-300 tracking-wide">
+                Gemini Core Ready
+              </span>
             </div>
           </div>
         </header>
