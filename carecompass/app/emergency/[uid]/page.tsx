@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { db } from "@/lib/firebase";
 import { doc, getDoc, collection, query, where, getDocs } from "firebase/firestore";
 import { isValidFirestoreId } from "@/lib/apiSecurity";
+import { ShieldAlert, Phone, Droplet, User, AlertCircle, Activity, Pill } from "lucide-react";
 
 export const metadata: Metadata = {
   robots: {
@@ -77,43 +78,48 @@ export default async function EmergencyPublicPage({ params }: Props) {
 
 
   return (
-    <div className="min-h-screen bg-black flex items-center justify-center px-4">
-      <div className="w-full max-w-md bg-red-600 text-white rounded-3xl shadow-2xl p-8">
+    <div className="min-h-screen bg-slate-950 flex items-center justify-center px-4 py-8">
+      <div className="relative w-full max-w-md overflow-hidden rounded-3xl border border-rose-500/30 bg-gradient-to-b from-slate-900 via-slate-900 to-rose-950/60 text-white shadow-[0_30px_90px_-20px_rgba(244,63,94,0.35)] p-6 sm:p-8">
+        <div className="pointer-events-none absolute -top-24 -right-24 w-56 h-56 rounded-full bg-rose-500/20 blur-3xl" />
+
         {/* Header */}
-        <div className="text-center mb-6">
-          <h1 className="text-2xl font-bold">🚑 Emergency Medical ID</h1>
+        <div className="relative z-10 flex items-center justify-between mb-6 pb-5 border-b border-white/10">
+          <div className="flex items-center gap-3">
+            <div className="w-11 h-11 rounded-2xl bg-rose-500/20 border border-rose-400/30 flex items-center justify-center text-rose-400">
+              <ShieldAlert className="w-6 h-6" />
+            </div>
+            <div>
+              <h1 className="text-lg font-extrabold tracking-tight">Emergency Medical ID</h1>
+              <p className="text-slate-400 text-xs">CareCompass Responder Pass</p>
+            </div>
+          </div>
 
-          <p className="text-red-100 text-sm mt-1">
-            CareCompass Emergency Card
-          </p>
-        </div>
-
-        {/* Blood Group Badge */}
-        <div className="flex justify-center mb-6">
-          <div className="bg-white text-red-600 font-bold text-xl px-6 py-2 rounded-full shadow">
-            {data.bloodGroup || "Unknown"}
+          <div className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-rose-500 text-white font-extrabold text-sm shadow-lg shadow-rose-500/30">
+            <Droplet className="w-3.5 h-3.5 fill-current" />
+            {data.bloodGroup || "N/A"}
           </div>
         </div>
 
         {/* Medical Info */}
-        <div className="space-y-4 text-sm">
-          <Info label="Name" value={data.name} />
-          <Info label="Allergies" value={data.allergies} />
-          <Info label="Medical Conditions" value={data.conditions} />
-          <Info label="Medications" value={data.medications} />
-          <Info label="Emergency Contact" value={data.contact} />
+        <div className="relative z-10 space-y-3 text-sm">
+          <Info icon={<User className="w-4 h-4 text-slate-400" />} label="Patient Name" value={data.name} />
+          <Info icon={<AlertCircle className="w-4 h-4 text-rose-400" />} label="Known Allergies" value={data.allergies} />
+          <Info icon={<Activity className="w-4 h-4 text-amber-400" />} label="Medical Conditions" value={data.conditions} />
+          <Info icon={<Pill className="w-4 h-4 text-blue-400" />} label="Current Medications" value={data.medications} />
+          <Info icon={<Phone className="w-4 h-4 text-emerald-400" />} label="Emergency Contact" value={data.contact} />
         </div>
 
         {/* Call Button */}
         {(() => {
           const telHref = sanitizeTelHref(data.contact);
           return telHref ? (
-            <div className="mt-8 text-center">
+            <div className="relative z-10 mt-7">
               <a
                 href={telHref}
-                className="inline-block bg-white text-red-600 font-semibold px-6 py-3 rounded-xl shadow hover:scale-105 transition"
+                className="w-full inline-flex items-center justify-center gap-2 bg-white text-slate-950 hover:bg-rose-50 font-bold px-6 py-3.5 rounded-2xl shadow-xl hover:scale-[1.01] active:scale-[0.99] transition-all text-sm"
               >
-                📞 Call Emergency Contact
+                <Phone className="w-4 h-4 text-rose-600" />
+                Call Emergency Contact
               </a>
             </div>
           ) : null;
@@ -123,11 +129,14 @@ export default async function EmergencyPublicPage({ params }: Props) {
   );
 }
 
-function Info({ label, value }: { label: string; value?: string }) {
+function Info({ icon, label, value }: { icon: React.ReactNode; label: string; value?: string }) {
   return (
-    <div className="bg-white/20 rounded-xl p-3">
-      <p className="text-xs opacity-80">{label}</p>
-      <p className="font-semibold">{value || "-"}</p>
+    <div className="bg-white/[0.05] border border-white/[0.08] rounded-2xl p-3.5 flex items-start gap-3">
+      <div className="mt-0.5 shrink-0">{icon}</div>
+      <div>
+        <p className="text-[11px] uppercase tracking-wider font-semibold text-slate-400">{label}</p>
+        <p className="font-semibold text-white mt-0.5">{value || "None listed"}</p>
+      </div>
     </div>
   );
 }
