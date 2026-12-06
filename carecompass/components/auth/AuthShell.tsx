@@ -32,7 +32,7 @@ export default function AuthShell({ mode, children }: AuthShellProps) {
       <div className="w-full max-w-6xl mx-auto px-4 sm:px-5 md:px-8 pt-4 sm:pt-6 flex items-center justify-between z-20">
         <Link
           href="/"
-          className="inline-flex items-center gap-1.5 sm:gap-2 px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl border border-white/80 dark:border-white/[0.08] bg-white/70 dark:bg-white/[0.04] backdrop-blur-xl text-xs font-semibold text-slate-700 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400 shadow-sm transition-all"
+          className="inline-flex items-center gap-1.5 sm:gap-2 px-3.5 py-2 rounded-full border border-white/80 dark:border-white/[0.1] bg-white/75 dark:bg-white/[0.05] backdrop-blur-xl text-xs font-semibold text-slate-700 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400 shadow-sm transition-all"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
           <span>Back to Home</span>
@@ -42,7 +42,7 @@ export default function AuthShell({ mode, children }: AuthShellProps) {
           type="button"
           onClick={toggleTheme}
           aria-label="Toggle color theme"
-          className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl border border-white/80 dark:border-white/[0.08] bg-white/70 dark:bg-white/[0.04] backdrop-blur-xl flex items-center justify-center hover:scale-105 transition-all shadow-sm cursor-pointer"
+          className="w-9 h-9 sm:w-10 sm:h-10 rounded-full border border-white/80 dark:border-white/[0.1] bg-white/75 dark:bg-white/[0.05] backdrop-blur-xl flex items-center justify-center hover:scale-105 transition-all shadow-sm cursor-pointer"
         >
           {mounted && isDark ? (
             <Moon className="w-4 h-4 text-blue-400" />
