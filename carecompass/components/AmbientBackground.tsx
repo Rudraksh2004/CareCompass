@@ -78,27 +78,27 @@ export default function AmbientBackground() {
   const isDark = mounted ? theme === "dark" : false;
 
   return (
-    <div className="fixed inset-0 -z-10 pointer-events-none bg-gradient-to-br from-[#e8f0fe] via-[#f3f6fc] to-[#e6f7f1] dark:from-[#020617] dark:via-[#060d1f] dark:to-[#021019] transition-colors duration-700">
+    <div className="fixed inset-0 -z-10 pointer-events-none bg-gradient-to-b from-[#f4f7fb] via-[#f8fafc] to-[#eef6f3] dark:from-[#030712] dark:via-[#050b18] dark:to-[#030c14] transition-colors duration-700">
       {/* Top Hero Aurora Spotlight */}
-      <div className="absolute top-[-18%] left-1/2 -translate-x-1/2 w-[1100px] h-[620px] rounded-full bg-gradient-to-b from-blue-400/35 via-indigo-300/25 to-transparent dark:from-blue-500/25 dark:via-indigo-500/15 dark:to-transparent blur-[110px]" />
+      <div className="absolute top-[-22%] left-1/2 -translate-x-1/2 w-[1150px] h-[640px] rounded-full bg-gradient-to-b from-blue-400/25 via-indigo-300/18 to-transparent dark:from-blue-500/20 dark:via-indigo-500/12 dark:to-transparent blur-[120px]" />
 
       {/* Dynamic Fluid Mesh Orbs */}
       <div className="absolute inset-0 overflow-hidden">
-        <div className="absolute -top-[12%] -left-[10%] w-[62%] h-[62%] rounded-full bg-sky-400/30 dark:bg-blue-600/22 blur-[120px] animate-fluid-mesh" />
-        <div className="absolute top-[22%] -right-[12%] w-[55%] h-[55%] rounded-full bg-indigo-400/25 dark:bg-indigo-600/20 blur-[125px] animate-fluid-mesh [animation-delay:4s]" />
-        <div className="absolute -bottom-[15%] left-[12%] w-[60%] h-[60%] rounded-full bg-emerald-400/25 dark:bg-emerald-500/18 blur-[125px] animate-fluid-mesh [animation-delay:2s]" />
-        <div className="absolute bottom-[18%] right-[18%] w-[40%] h-[40%] rounded-full bg-cyan-300/25 dark:bg-cyan-500/15 blur-[110px] animate-fluid-mesh [animation-delay:6s]" />
+        <div className="absolute -top-[14%] -left-[10%] w-[56%] h-[56%] rounded-full bg-sky-400/20 dark:bg-blue-600/16 blur-[130px] animate-fluid-mesh" />
+        <div className="absolute top-[20%] -right-[12%] w-[50%] h-[50%] rounded-full bg-indigo-400/18 dark:bg-indigo-600/14 blur-[130px] animate-fluid-mesh [animation-delay:4s]" />
+        <div className="absolute -bottom-[16%] left-[12%] w-[55%] h-[55%] rounded-full bg-emerald-400/18 dark:bg-emerald-500/12 blur-[130px] animate-fluid-mesh [animation-delay:2s]" />
+        <div className="absolute bottom-[18%] right-[18%] w-[38%] h-[38%] rounded-full bg-cyan-300/18 dark:bg-cyan-500/10 blur-[110px] animate-fluid-mesh [animation-delay:6s]" />
       </div>
 
-      {/* Subtle Architectural Grid with Radial Fade */}
+      {/* Crisp Architectural Grid with Radial Fade */}
       <div
-        className="absolute inset-0 opacity-[0.35] dark:opacity-[0.16]"
+        className="absolute inset-0 opacity-[0.38] dark:opacity-[0.18]"
         style={{
           backgroundImage:
-            "linear-gradient(to right, rgba(59, 130, 246, 0.08) 1px, transparent 1px), linear-gradient(to bottom, rgba(59, 130, 246, 0.08) 1px, transparent 1px)",
-          backgroundSize: "56px 56px",
-          maskImage: "radial-gradient(ellipse 80% 70% at 50% 25%, #000 40%, transparent 100%)",
-          WebkitMaskImage: "radial-gradient(ellipse 80% 70% at 50% 25%, #000 40%, transparent 100%)",
+            "linear-gradient(to right, rgba(59, 130, 246, 0.07) 1px, transparent 1px), linear-gradient(to bottom, rgba(59, 130, 246, 0.07) 1px, transparent 1px)",
+          backgroundSize: "64px 64px",
+          maskImage: "radial-gradient(ellipse 85% 65% at 50% 20%, #000 35%, transparent 100%)",
+          WebkitMaskImage: "radial-gradient(ellipse 85% 65% at 50% 20%, #000 35%, transparent 100%)",
         }}
       />
 
