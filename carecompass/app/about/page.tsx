@@ -61,36 +61,34 @@ export default function AboutPage() {
 
   return (
     <div className="min-h-screen text-slate-900 dark:text-slate-100 selection:bg-blue-500/20">
-      {/* ─── NAVIGATION ─── */}
-      <nav className="fixed top-0 w-full z-50 border-b border-white/70 dark:border-white/[0.08] backdrop-blur-2xl bg-white/70 dark:bg-[#030712]/70 px-4 md:px-8 py-2.5 sm:py-3.5">
-        <div className="max-w-7xl mx-auto flex items-center justify-between">
-          <div className="flex items-center gap-3 md:gap-8">
+      {/* ─── FLOATING NAVIGATION ─── */}
+      <header className="fixed top-3 sm:top-5 left-0 right-0 mx-auto z-50 max-w-[95%] md:max-w-5xl rounded-2xl md:rounded-full border border-white/80 dark:border-white/[0.1] ring-1 ring-inset ring-white/50 dark:ring-white/[0.05] backdrop-blur-2xl backdrop-saturate-150 bg-white/80 dark:bg-[#060d1f]/80 shadow-[0_10px_35px_-10px_rgba(15,23,42,0.08)] dark:shadow-[0_14px_40px_-12px_rgba(0,0,0,0.55)] px-3.5 sm:px-5 py-2 sm:py-2.5">
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5 sm:gap-4">
             <button
               onClick={() => router.back()}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 sm:px-3 rounded-xl bg-white/80 dark:bg-white/[0.05] border border-slate-200/80 dark:border-white/[0.08] text-xs font-bold text-slate-700 dark:text-slate-200 hover:text-blue-600 dark:hover:text-blue-400 transition-all cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-100/80 dark:bg-white/[0.06] border border-slate-200/80 dark:border-white/[0.08] text-xs font-semibold text-slate-700 dark:text-slate-200 hover:text-blue-600 dark:hover:text-blue-400 transition-all cursor-pointer"
             >
-              <ChevronLeft className="w-4 h-4" />
+              <ChevronLeft className="w-3.5 h-3.5" />
               <span>Back</span>
             </button>
 
-            <Link href={hubLink} className="flex items-center gap-2.5 group">
-              <div className="p-1.5 rounded-xl bg-gradient-to-tr from-blue-500/10 via-indigo-500/10 to-emerald-500/10 border border-white/70 dark:border-white/[0.08]">
-                <img
-                  src="/logo.png"
-                  alt="CareCompass Logo"
-                  className="w-6 h-6 object-contain transition-transform duration-300 group-hover:scale-110"
-                />
-              </div>
-              <span className="text-base md:text-lg font-extrabold tracking-tight bg-gradient-to-r from-slate-900 via-blue-600 to-emerald-500 dark:from-white dark:via-blue-400 dark:to-emerald-400 bg-clip-text text-transparent">
+            <Link href={hubLink} className="flex items-center gap-2 group">
+              <img
+                src="/logo.png"
+                alt="CareCompass Logo"
+                className="w-7 h-7 object-contain transition-transform duration-300 group-hover:scale-105"
+              />
+              <span className="text-base md:text-lg font-bold tracking-tight bg-gradient-to-r from-blue-600 via-indigo-600 to-emerald-500 dark:from-blue-400 dark:via-indigo-300 dark:to-emerald-400 bg-clip-text text-transparent">
                 CareCompass
               </span>
             </Link>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2">
             <Link
               href={hubLink}
-              className="hidden sm:inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 text-white text-xs font-bold shadow-md shadow-blue-600/20 hover:opacity-95 transition-all"
+              className="hidden sm:inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-slate-900 dark:bg-white text-white dark:text-slate-950 text-xs font-semibold shadow-md hover:-translate-y-0.5 transition-all"
             >
               <span>{user ? "Dashboard" : "Get Started"}</span>
               <ArrowRight className="w-3.5 h-3.5" />
@@ -99,7 +97,7 @@ export default function AboutPage() {
             <button
               onClick={toggleTheme}
               aria-label="Toggle theme"
-              className="w-10 h-10 rounded-xl bg-white/80 dark:bg-white/[0.05] border border-slate-200/80 dark:border-white/[0.1] flex items-center justify-center hover:scale-105 active:scale-95 transition-all shadow-sm cursor-pointer"
+              className="w-9 h-9 rounded-full bg-white/80 dark:bg-white/[0.05] border border-slate-200/80 dark:border-white/[0.1] flex items-center justify-center hover:scale-105 active:scale-95 transition-all shadow-sm cursor-pointer"
             >
               {mounted && theme === "dark" ? (
                 <Sun className="w-4 h-4 text-amber-400" />
@@ -109,7 +107,7 @@ export default function AboutPage() {
             </button>
           </div>
         </div>
-      </nav>
+      </header>
 
       {/* ─── HERO SECTION ─── */}
       <section className="relative pt-24 sm:pt-32 md:pt-40 pb-10 sm:pb-16 md:pb-24 px-4 sm:px-6 overflow-hidden">
@@ -361,54 +359,63 @@ export default function AboutPage() {
       </section>
 
       {/* ─── CORE VALUES SECTION ─── */}
-      <section className="py-10 sm:py-16 md:py-24 px-4 sm:px-6 relative overflow-hidden bg-gradient-to-br from-blue-700 via-indigo-700 to-emerald-700 text-white">
-        <div className="pointer-events-none absolute -top-24 -left-24 w-96 h-96 rounded-full bg-white/10 blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-24 -right-24 w-96 h-96 rounded-full bg-emerald-400/20 blur-3xl" />
+      <section className="py-14 sm:py-20 md:py-24 px-4 sm:px-6">
+        <div className="max-w-6xl mx-auto relative overflow-hidden rounded-3xl md:rounded-[2.5rem] bg-slate-950 text-white border border-slate-800/80 dark:border-white/10 p-6 sm:p-10 md:p-14 shadow-2xl">
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-blue-600/25 via-indigo-600/20 to-emerald-500/25" />
+          <div
+            className="pointer-events-none absolute inset-0 opacity-20"
+            style={{
+              backgroundImage:
+                "linear-gradient(to right, rgba(255,255,255,0.08) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.08) 1px, transparent 1px)",
+              backgroundSize: "40px 40px",
+            }}
+          />
 
-        <div className="relative z-10 max-w-6xl mx-auto">
-          <div className="text-center max-w-2xl mx-auto mb-7 sm:mb-12 space-y-1.5 sm:space-y-2">
-            <span className="text-xs font-bold uppercase tracking-widest text-blue-200">
-              Our Principles
-            </span>
-            <h2 className="text-2xl sm:text-3xl md:text-5xl font-extrabold tracking-tight">
-              Built on three core pillars
-            </h2>
-          </div>
+          <div className="relative z-10">
+            <div className="text-center max-w-2xl mx-auto mb-8 sm:mb-12 space-y-2">
+              <span className="text-xs font-bold uppercase tracking-widest text-blue-300">
+                Our Principles
+              </span>
+              <h2 className="text-2xl sm:text-3xl md:text-5xl font-extrabold tracking-[-0.025em]">
+                Built on three core pillars
+              </h2>
+            </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5 sm:gap-6">
-            {[
-              {
-                icon: Lock,
-                title: "Data Ownership",
-                desc: "Your medical records, prescriptions, and emergency profile belong strictly to you.",
-              },
-              {
-                icon: HeartPulse,
-                title: "Clinical Clarity",
-                desc: "Transforming complex medical terminology into clear, actionable everyday guidance.",
-              },
-              {
-                icon: Zap,
-                title: "Instant Intelligence",
-                desc: "Fast, structured AI analysis when you need answers about reports or symptoms.",
-              },
-            ].map((v) => {
-              const Icon = v.icon;
-              return (
-                <div
-                  key={v.title}
-                  className="p-4 sm:p-7 rounded-2xl sm:rounded-3xl bg-white/10 backdrop-blur-xl border border-white/20 space-y-2 sm:space-y-3 hover:bg-white/15 transition-all"
-                >
-                  <div className="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center">
-                    <Icon className="w-5 h-5 text-white" />
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
+              {[
+                {
+                  icon: Lock,
+                  title: "Data Ownership",
+                  desc: "Your medical records, prescriptions, and emergency profile belong strictly to you.",
+                },
+                {
+                  icon: HeartPulse,
+                  title: "Clinical Clarity",
+                  desc: "Transforming complex medical terminology into clear, actionable everyday guidance.",
+                },
+                {
+                  icon: Zap,
+                  title: "Instant Intelligence",
+                  desc: "Fast, structured AI analysis when you need answers about reports or symptoms.",
+                },
+              ].map((v) => {
+                const Icon = v.icon;
+                return (
+                  <div
+                    key={v.title}
+                    className="p-5 sm:p-7 rounded-2xl sm:rounded-3xl bg-white/[0.06] backdrop-blur-xl border border-white/15 space-y-3 hover:bg-white/[0.1] transition-all"
+                  >
+                    <div className="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center">
+                      <Icon className="w-5 h-5 text-white" />
+                    </div>
+                    <h3 className="text-lg font-bold">{v.title}</h3>
+                    <p className="text-sm text-slate-300 leading-relaxed">
+                      {v.desc}
+                    </p>
                   </div>
-                  <h3 className="text-lg font-extrabold">{v.title}</h3>
-                  <p className="text-sm text-blue-100/90 leading-relaxed">
-                    {v.desc}
-                  </p>
-                </div>
-              );
-            })}
+                );
+              })}
+            </div>
           </div>
         </div>
       </section>
@@ -421,7 +428,7 @@ export default function AboutPage() {
         <div>
           <Link
             href={hubLink}
-            className="inline-flex items-center gap-2 px-7 py-3.5 rounded-2xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-bold text-xs md:text-sm shadow-lg shadow-blue-600/25 hover:-translate-y-0.5 transition-all"
+            className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-slate-900 dark:bg-white text-white dark:text-slate-950 font-bold text-xs md:text-sm shadow-lg hover:-translate-y-0.5 transition-all"
           >
             <span>{user ? "Return to Dashboard" : "Back to Home"}</span>
             <ArrowRight className="w-4 h-4" />
