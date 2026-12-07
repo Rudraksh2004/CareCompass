@@ -16,10 +16,12 @@ import {
   EyeOff,
   AlertCircle,
   Loader2,
-  ChevronDown,
+  Sparkles,
 } from "lucide-react";
 import AuthShell from "@/components/auth/AuthShell";
 import { getFirebaseAuthErrorMessage } from "@/lib/authErrors";
+
+const BLOOD_GROUPS = ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"];
 
 export default function SignupPage() {
   const router = useRouter();
@@ -75,25 +77,32 @@ export default function SignupPage() {
   };
 
   const baseInput =
-    "w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200/90 dark:border-white/[0.1] bg-white/90 dark:bg-white/[0.04] text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 transition-all";
+    "w-full pl-9 pr-3.5 py-2 rounded-xl border border-slate-200/90 dark:border-white/[0.1] bg-slate-50/70 dark:bg-white/[0.04] text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 text-sm focus:bg-white dark:focus:bg-white/[0.06] focus:outline-none focus:ring-4 focus:ring-emerald-500/15 focus:border-emerald-500 transition-all";
 
   return (
     <AuthShell mode="signup">
-      <div className="relative rounded-3xl p-[1px] bg-gradient-to-b from-white/90 via-slate-200/60 to-slate-200/30 dark:from-white/15 dark:via-white/5 dark:to-transparent shadow-[0_24px_60px_-15px_rgba(15,23,42,0.12)] dark:shadow-[0_30px_70px_-15px_rgba(0,0,0,0.65)] animate-fade-in-up">
+      <div className="relative rounded-3xl p-[1px] bg-gradient-to-b from-emerald-500/35 via-slate-200/70 to-slate-200/30 dark:from-emerald-400/25 dark:via-white/10 dark:to-transparent shadow-[0_28px_70px_-15px_rgba(16,185,129,0.16)] dark:shadow-[0_32px_80px_-15px_rgba(0,0,0,0.75)] animate-fade-in-up">
         <form
           onSubmit={handleSignup}
-          className="rounded-[calc(1.5rem-1px)] bg-white/85 dark:bg-[#080f1e]/85 backdrop-blur-2xl p-7 sm:p-8 border border-white/60 dark:border-white/[0.06]"
+          className="relative overflow-hidden rounded-[calc(1.5rem-1px)] bg-white/90 dark:bg-[#081020]/90 backdrop-blur-2xl p-5 sm:p-6 border border-white/70 dark:border-white/[0.06]"
         >
-          <div className="mb-6">
-            <h2 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
+          {/* Top specular highlight */}
+          <div className="pointer-events-none absolute inset-x-10 top-0 h-px bg-gradient-to-r from-transparent via-emerald-500/60 dark:via-emerald-400/50 to-transparent" />
+
+          <div className="mb-4">
+            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 mb-2">
+              <Sparkles className="w-3.5 h-3.5" />
+              <span>Free Personal Health Vault</span>
+            </div>
+            <h2 className="text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white">
               Create your account
             </h2>
-            <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
+            <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">
               Set up your personalized health profile in seconds.
             </p>
           </div>
 
-          <div className="space-y-4">
+          <div className="space-y-3">
             {/* Name + Age */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
               <div className="sm:col-span-2">
@@ -103,8 +112,8 @@ export default function SignupPage() {
                 >
                   Full name
                 </label>
-                <div className="relative">
-                  <User className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
+                <div className="group relative">
+                  <User className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 group-focus-within:text-emerald-500 transition-colors pointer-events-none" />
                   <input
                     id="signup-name"
                     type="text"
@@ -125,8 +134,8 @@ export default function SignupPage() {
                 >
                   Age
                 </label>
-                <div className="relative">
-                  <Calendar className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
+                <div className="group relative">
+                  <Calendar className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 group-focus-within:text-emerald-500 transition-colors pointer-events-none" />
                   <input
                     id="signup-age"
                     type="number"
@@ -142,38 +151,36 @@ export default function SignupPage() {
               </div>
             </div>
 
-            {/* Blood Group */}
+            {/* Blood Group Pill Selector */}
             <div>
               <div className="flex items-center justify-between mb-1.5">
-                <label
-                  htmlFor="signup-blood"
-                  className="block text-xs font-semibold text-slate-700 dark:text-slate-300"
-                >
+                <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 dark:text-slate-300">
+                  <Droplets className="w-3.5 h-3.5 text-rose-500" />
                   Blood group
-                </label>
+                </span>
                 <span className="text-[11px] text-slate-400 dark:text-slate-500">
                   Pre-fills Emergency ID
                 </span>
               </div>
-              <div className="relative">
-                <Droplets className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-rose-500/80 pointer-events-none" />
-                <select
-                  id="signup-blood"
-                  className="w-full pl-10 pr-10 py-2.5 rounded-xl border border-slate-200/90 dark:border-white/[0.1] bg-white/90 dark:bg-white/[0.04] text-slate-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 transition-all appearance-none cursor-pointer"
-                  value={bloodGroup}
-                  onChange={(e) => setBloodGroup(e.target.value)}
-                  required
-                >
-                  <option value="" className="dark:bg-slate-900">
-                    Select blood group
-                  </option>
-                  {["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"].map((bg) => (
-                    <option key={bg} value={bg} className="dark:bg-slate-900">
+              <div className="grid grid-cols-4 sm:grid-cols-8 gap-1.5 sm:gap-1">
+                {BLOOD_GROUPS.map((bg) => {
+                  const selected = bloodGroup === bg;
+                  return (
+                    <button
+                      key={bg}
+                      type="button"
+                      aria-pressed={selected}
+                      onClick={() => setBloodGroup(bg)}
+                      className={`py-1.5 rounded-lg text-[11px] font-bold border transition-all cursor-pointer ${
+                        selected
+                          ? "bg-emerald-600 text-white border-emerald-600 shadow-sm shadow-emerald-600/25 scale-[1.02]"
+                          : "bg-slate-50/70 dark:bg-white/[0.04] border-slate-200/90 dark:border-white/[0.1] text-slate-700 dark:text-slate-300 hover:border-emerald-500/40 hover:bg-emerald-50/50 dark:hover:bg-emerald-500/10"
+                      }`}
+                    >
                       {bg}
-                    </option>
-                  ))}
-                </select>
-                <ChevronDown className="absolute right-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
+                    </button>
+                  );
+                })}
               </div>
             </div>
 
@@ -185,8 +192,8 @@ export default function SignupPage() {
               >
                 Email address
               </label>
-              <div className="relative">
-                <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
+              <div className="group relative">
+                <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 group-focus-within:text-emerald-500 transition-colors pointer-events-none" />
                 <input
                   id="signup-email"
                   type="email"
@@ -208,14 +215,14 @@ export default function SignupPage() {
               >
                 Password
               </label>
-              <div className="relative">
-                <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
+              <div className="group relative">
+                <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 group-focus-within:text-emerald-500 transition-colors pointer-events-none" />
                 <input
                   id="signup-password"
                   type={showPassword ? "text" : "password"}
                   autoComplete="new-password"
                   placeholder="Create a strong password"
-                  className="w-full pl-10 pr-11 py-2.5 rounded-xl border border-slate-200/90 dark:border-white/[0.1] bg-white/90 dark:bg-white/[0.04] text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 transition-all"
+                  className="w-full pl-9 pr-10 py-2 rounded-xl border border-slate-200/90 dark:border-white/[0.1] bg-slate-50/70 dark:bg-white/[0.04] text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 text-sm focus:bg-white dark:focus:bg-white/[0.06] focus:outline-none focus:ring-4 focus:ring-emerald-500/15 focus:border-emerald-500 transition-all"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   required
@@ -224,7 +231,7 @@ export default function SignupPage() {
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
                   aria-label={showPassword ? "Hide password" : "Show password"}
-                  className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors cursor-pointer"
+                  className="absolute right-3.5 top-1/2 -translate-y-1/2 p-1 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-white/10 transition-colors cursor-pointer"
                 >
                   {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>
@@ -232,22 +239,29 @@ export default function SignupPage() {
 
               {/* Password strength meter */}
               {password.length > 0 && (
-                <div className="mt-2 flex items-center gap-2">
-                  <div className="flex-1 grid grid-cols-4 gap-1.5">
-                    {[1, 2, 3, 4].map((step) => (
-                      <div
-                        key={step}
-                        className={`h-1 rounded-full transition-colors duration-300 ${
-                          step <= passwordStrength.score
-                            ? passwordStrength.color.split(" ")[0]
-                            : "bg-slate-200 dark:bg-white/10"
-                        }`}
-                      />
-                    ))}
+                <div className="mt-2 space-y-1">
+                  <div className="flex items-center gap-2">
+                    <div className="flex-1 grid grid-cols-4 gap-1.5">
+                      {[1, 2, 3, 4].map((step) => (
+                        <div
+                          key={step}
+                          className={`h-1.5 rounded-full transition-colors duration-300 ${
+                            step <= passwordStrength.score
+                              ? passwordStrength.color.split(" ")[0]
+                              : "bg-slate-200 dark:bg-white/10"
+                          }`}
+                        />
+                      ))}
+                    </div>
+                    <span
+                      className={`text-[11px] font-semibold ${passwordStrength.color
+                        .split(" ")
+                        .slice(1)
+                        .join(" ")}`}
+                    >
+                      {passwordStrength.label}
+                    </span>
                   </div>
-                  <span className={`text-[11px] font-semibold ${passwordStrength.color.split(" ").slice(1).join(" ")}`}>
-                    {passwordStrength.label}
-                  </span>
                 </div>
               )}
             </div>
@@ -255,7 +269,7 @@ export default function SignupPage() {
 
           {/* Error */}
           {error && (
-            <div className="mt-4 rounded-xl border border-rose-200 dark:border-rose-500/25 bg-rose-50/90 dark:bg-rose-500/10 px-3.5 py-2.5 text-xs font-medium text-rose-600 dark:text-rose-400 flex items-center gap-2">
+            <div className="mt-4 rounded-xl border border-rose-200 dark:border-rose-500/25 bg-rose-50/90 dark:bg-rose-500/10 px-3.5 py-2.5 text-xs font-medium text-rose-600 dark:text-rose-400 flex items-center gap-2.5">
               <AlertCircle className="w-4 h-4 shrink-0" />
               <span>{error}</span>
             </div>
@@ -265,7 +279,7 @@ export default function SignupPage() {
           <button
             type="submit"
             disabled={loading}
-            className="mt-6 group w-full bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white py-3.5 rounded-xl font-semibold text-sm shadow-lg shadow-emerald-600/25 hover:shadow-emerald-600/35 active:scale-[0.99] transition-all disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-2 cursor-pointer"
+            className="mt-4 group w-full bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-600 hover:from-emerald-500 hover:via-teal-500 hover:to-emerald-500 text-white py-2.5 sm:py-3 rounded-xl font-semibold text-sm shadow-lg shadow-emerald-600/25 hover:shadow-xl hover:shadow-emerald-600/35 hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.99] transition-all duration-200 disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-2 cursor-pointer"
           >
             {loading ? (
               <>
@@ -281,7 +295,7 @@ export default function SignupPage() {
           </button>
 
           {/* Divider */}
-          <div className="flex items-center gap-3 my-5">
+          <div className="flex items-center gap-3 my-3.5">
             <div className="flex-1 h-px bg-slate-200/80 dark:bg-white/[0.08]" />
             <span className="text-[11px] text-slate-400 dark:text-slate-500 font-medium">
               Already have an account?
@@ -292,9 +306,10 @@ export default function SignupPage() {
           {/* Login Link */}
           <Link
             href="/auth/login"
-            className="w-full py-3 rounded-xl border border-slate-200/90 dark:border-white/[0.1] bg-white/70 dark:bg-white/[0.03] hover:bg-slate-50 dark:hover:bg-white/[0.06] text-sm font-semibold text-slate-700 dark:text-slate-200 flex items-center justify-center transition-all"
+            className="group w-full py-2.5 rounded-xl border border-slate-200/90 dark:border-white/[0.1] bg-white/75 dark:bg-white/[0.03] hover:bg-slate-50 dark:hover:bg-white/[0.07] hover:border-slate-300 dark:hover:border-white/20 text-sm font-semibold text-slate-700 dark:text-slate-200 flex items-center justify-center gap-1.5 transition-all"
           >
-            Sign In Instead
+            <span>Sign In Instead</span>
+            <ArrowRight className="w-3.5 h-3.5 text-slate-400 group-hover:text-slate-700 dark:group-hover:text-white group-hover:translate-x-0.5 transition-all" />
           </Link>
         </form>
       </div>
